@@ -19,21 +19,20 @@ const currentUser = z.object({
 export type LoginRequest = z.input<typeof loginRequest>;
 export type CurrentUser = z.infer<typeof currentUser>;
 
-export async function login(input: LoginRequest, signal?: AbortSignal): Promise<void> {
+export async function login(input: LoginRequest): Promise<void> {
   const payload = loginRequest.safeParse(input);
   if (!payload.success) throw new ApiError('invalid-input');
 
   await requestJson('/auth/login', sessionId, {
     method: 'POST',
     body: payload.data,
-    signal,
   });
 }
 
-export function getCurrentUser(signal?: AbortSignal): Promise<CurrentUser> {
+export function getCurrentUser(signal: AbortSignal): Promise<CurrentUser> {
   return requestJson('/user/getUserInfo', currentUser, { signal });
 }
 
-export async function logout(signal?: AbortSignal): Promise<void> {
-  await requestJson('/auth/logout', z.null(), { method: 'POST', signal });
+export async function logout(): Promise<void> {
+  await requestJson('/auth/logout', z.null(), { method: 'POST' });
 }

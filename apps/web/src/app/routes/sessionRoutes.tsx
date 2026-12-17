@@ -2,7 +2,6 @@ import { Alert, AlertDescription } from '@wisepen/base-components/components/ale
 import { Button } from '@wisepen/base-components/components/button';
 import { Spinner } from '@wisepen/base-components/components/spinner';
 import { useEffect, useRef } from 'react';
-import { flushSync } from 'react-dom';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { AppLayout } from '@/app/layouts/AppLayout';
 import { authSession, describeAuthError, LoginPage, type SessionState, useSession } from '@/features/auth';
@@ -10,20 +9,7 @@ import { authSession, describeAuthError, LoginPage, type SessionState, useSessio
 import { loginPathFor, readLoginTarget } from './authRedirect';
 
 export function SessionRoot() {
-  useEffect(() => {
-    const disconnect = authSession.connect();
-
-    function onPageHide(event: PageTransitionEvent) {
-      // 浏览器保存页面快照前移除身份与受保护内容。
-      if (event.persisted) flushSync(authSession.suspend);
-    }
-
-    window.addEventListener('pagehide', onPageHide);
-    return () => {
-      window.removeEventListener('pagehide', onPageHide);
-      disconnect();
-    };
-  }, []);
+  useEffect(authSession.connect, []);
 
   return <Outlet />;
 }

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 
 import { ApiError } from '@/apis/request';
 
@@ -22,7 +23,6 @@ export type SessionState =
 
 const listeners = new Set<() => void>();
 let state: SessionState = { status: 'checking' };
-let version = 0;
 let confirmed = false;
 let reading: { controller: AbortController; promise: Promise<void> } | undefined;
 let pendingLogin: Promise<void> | undefined;
@@ -45,7 +45,6 @@ function getSnapshot() {
 }
 
 function abandonRead() {
-  version += 1;
   const previous = reading;
   reading = undefined;
   previous?.controller.abort();
@@ -73,16 +72,15 @@ function confirmSession(afterLogin = false): Promise<void> {
   if (reading) return reading.promise;
 
   const controller = new AbortController();
-  const checkingVersion = version;
   const promise = getCurrentUser(controller.signal)
     .then(
       (user) => {
-        if (checkingVersion !== version) return;
+        if (reading?.controller !== controller) return;
         confirmed = true;
         publish({ status: 'authenticated', user, signOut: { status: 'idle' } });
       },
       (failure: unknown) => {
-        if (checkingVersion !== version) return;
+        if (reading?.controller !== controller) return;
         const error = asApiError(failure);
         if (error.kind === 'unauthorized' && !afterLogin) {
           const reason = confirmed ? 'expired' : 'initial';
@@ -103,10 +101,10 @@ function confirmSession(afterLogin = false): Promise<void> {
 }
 
 function retrySession() {
-  return confirmSession(state.status === 'error' && state.afterLogin);
+  if (state.status === 'error') return confirmSession(state.afterLogin);
 }
 
-function signIn(credentials: LoginRequest): Promise<void> {
+export function signIn(credentials: LoginRequest): Promise<void> {
   if (pendingLogin) return pendingLogin;
 
   pendingLogin = login(credentials)
@@ -126,21 +124,17 @@ async function signOut(): Promise<void> {
   const active = state;
   if (active.status !== 'authenticated' || active.signOut.status === 'pending') return;
 
-  const signingOutVersion = version;
-  publish({ ...active, signOut: { status: 'pending' } });
-  try {
-    await logout();
-  } catch (failure) {
-    if (signingOutVersion !== version) return;
-    const error = asApiError(failure);
-    if (error.kind !== 'unauthorized') {
-      const signOut: SignOutStatus =
-        error.kind === 'cancelled' ? { status: 'idle' } : { status: 'error', error };
-      publish({ ...active, signOut });
-      return;
-    }
+  const pending: SessionState = { ...active, signOut: { status: 'pending' } };
+  publish(pending);
+  const error = await logout().catch(asApiError);
+  if (state !== pending) return;
+  if (error && error.kind !== 'unauthorized') {
+    publish({
+      ...active,
+      signOut: error.kind === 'cancelled' ? { status: 'idle' } : { status: 'error', error },
+    });
+    return;
   }
-  if (signingOutVersion !== version) return;
   endSession('logout');
   signalOtherTabs('logout');
 }
@@ -169,6 +163,15 @@ function recheckRestoredPage(event: PageTransitionEvent) {
   if (event.persisted && state.status === 'checking') void confirmSession();
 }
 
+function hideCachedPage(event: PageTransitionEvent) {
+  if (!event.persisted || !confirmed) return;
+  // 浏览器保存页面快照前移除身份与受保护内容。
+  flushSync(() => {
+    abandonRead();
+    publish({ status: 'checking' });
+  });
+}
+
 function connect() {
   let connection: BroadcastChannel | undefined;
   try {
@@ -179,30 +182,23 @@ function connect() {
     // 当前页面的登录与退出不依赖跨标签页通信。
   }
   document.addEventListener('visibilitychange', recheckVisibleSession);
+  window.addEventListener('pagehide', hideCachedPage);
   window.addEventListener('pageshow', recheckRestoredPage);
   if (state.status === 'checking') void confirmSession();
 
   return () => {
     document.removeEventListener('visibilitychange', recheckVisibleSession);
+    window.removeEventListener('pagehide', hideCachedPage);
     window.removeEventListener('pageshow', recheckRestoredPage);
     if (channel === connection) channel = undefined;
     connection?.close();
   };
 }
 
-function suspend() {
-  if (!confirmed) return;
-  abandonRead();
-  publish({ status: 'checking' });
-}
-
 export const authSession = {
-  confirm: confirmSession,
   retry: retrySession,
-  signIn,
   signOut,
   connect,
-  suspend,
 };
 
 export function useSession() {

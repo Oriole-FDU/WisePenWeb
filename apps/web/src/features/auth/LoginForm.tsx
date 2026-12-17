@@ -12,7 +12,7 @@ import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '@/apis/request';
 import { describeAuthError } from './authError';
 import styles from './LoginPage.module.scss';
-import { authSession } from './session';
+import { signIn } from './session';
 
 export function LoginForm() {
   const id = useId();
@@ -40,7 +40,7 @@ export function LoginForm() {
 
     setPending(true);
     try {
-      await authSession.signIn({ account, password });
+      await signIn({ account, password });
     } catch (failure) {
       if (!(failure instanceof ApiError)) {
         setError('登录失败，请重试。');
