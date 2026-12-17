@@ -1,0 +1,234 @@
+.page {
+  --login-background: #fafefe;
+  --login-accent: #248286;
+  --login-accent-hover: #0c7478;
+  --login-tint: #e1f7f8;
+  --login-tint-light: #f3fbfb;
+  --login-tint-strong: #cef1f2;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 24px;
+  background: var(--login-background);
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 48rem;
+  min-height: 36rem;
+  gap: 0;
+  padding: 40px 32px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: none;
+}
+
+.header,
+.content {
+  width: 100%;
+  max-width: 40rem;
+  min-width: 0;
+  padding: 0;
+}
+
+.header {
+  gap: 0;
+}
+
+.logo {
+  display: block;
+  width: 149px;
+  height: auto;
+  margin-bottom: 24px;
+}
+
+.heading {
+  margin-bottom: 24px;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.submit {
+  width: 100%;
+  min-height: 44px;
+  color: #fff;
+  background-color: var(--login-accent);
+  font-weight: 700;
+
+  &:hover:not(:disabled) {
+    background-color: var(--login-accent-hover);
+  }
+}
+
+.agreement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  font-size: 0.875rem;
+}
+
+.agreementLink {
+  height: auto;
+  padding: 0;
+  border: 0;
+  color: #11777b;
+  font: inherit;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.background {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.topGlow,
+.rightGlow,
+.bottomGlow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(64px);
+  animation: loginPulse 4s ease-in-out infinite;
+}
+
+.topGlow {
+  top: -10rem;
+  left: -10rem;
+  width: 24rem;
+  height: 24rem;
+  background: radial-gradient(circle, var(--login-tint-strong), var(--login-tint));
+}
+
+.rightGlow {
+  top: 33.333%;
+  right: -8rem;
+  width: 20rem;
+  height: 20rem;
+  background: radial-gradient(circle, var(--login-tint), var(--login-tint-light));
+  animation-delay: 1s;
+}
+
+.bottomGlow {
+  bottom: -8rem;
+  left: 33.333%;
+  width: 24rem;
+  height: 24rem;
+  background: radial-gradient(circle, var(--login-tint-strong), var(--login-tint-light));
+  animation-delay: 2s;
+}
+
+.topLeftDot,
+.topRightDot,
+.bottomLeftDot,
+.bottomRightDot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--login-accent);
+  animation: loginFloat 3s ease-in-out infinite;
+}
+
+.topLeftDot {
+  top: 5rem;
+  left: 8%;
+}
+
+.topRightDot {
+  top: 33.333%;
+  right: 8%;
+  width: 12px;
+  height: 12px;
+  animation-delay: 0.5s;
+}
+
+.bottomLeftDot {
+  bottom: 25%;
+  left: 10%;
+  animation-delay: 1s;
+}
+
+.bottomRightDot {
+  top: 66.666%;
+  right: 10%;
+  width: 12px;
+  height: 12px;
+  background: #8acacd;
+  animation-delay: 1.5s;
+}
+
+.curve,
+.circle {
+  position: absolute;
+  fill: none;
+  stroke: var(--login-accent);
+  stroke-width: 2;
+  opacity: 0.3;
+}
+
+.curve {
+  top: 2.5rem;
+  right: 5rem;
+}
+
+.circle {
+  bottom: 5rem;
+  left: 5rem;
+}
+
+@keyframes loginPulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes loginFloat {
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@media (max-width: 768px) {
+  .background {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    align-items: flex-start;
+    padding: 10vh 16px 24px;
+  }
+
+  .sheet {
+    min-height: 0;
+    padding: 32px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .background > span {
+    animation: none;
+  }
+}

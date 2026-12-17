@@ -1,3 +1,3 @@
 export { describeAuthError } from './authError';
-export { LoginForm } from './LoginForm';
+export { LoginPage } from './LoginPage';
 export { authSession, type SessionState, useSession } from './session';

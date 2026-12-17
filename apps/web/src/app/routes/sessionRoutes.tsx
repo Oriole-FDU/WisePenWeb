@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { AppLayout } from '@/app/layouts/AppLayout';
-import { authSession, describeAuthError, LoginForm, type SessionState, useSession } from '@/features/auth';
+import { authSession, describeAuthError, LoginPage, type SessionState, useSession } from '@/features/auth';
 
 import { loginPathFor, readLoginTarget } from './authRedirect';
 
@@ -93,24 +93,20 @@ export function LoginRoute() {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center px-4 py-12">
-      <div className="grid w-full max-w-sm gap-5 rounded-xl border bg-card p-6 text-card-foreground shadow-sm sm:p-8">
-        <h1 className="text-2xl font-semibold">登录 WisePen</h1>
-        {session.status === 'error' && (
-          <div className="grid gap-3">
-            <Alert variant="destructive">
-              <AlertDescription>{describeAuthError(session.error)}</AlertDescription>
-            </Alert>
-            <RetryIdentity />
-          </div>
-        )}
-        {session.status === 'anonymous' && session.reason === 'expired' && (
-          <Alert>
-            <AlertDescription>会话已过期，请重新登录。</AlertDescription>
+    <LoginPage>
+      {session.status === 'error' && (
+        <div className="mb-5 grid gap-3">
+          <Alert variant="destructive">
+            <AlertDescription>{describeAuthError(session.error)}</AlertDescription>
           </Alert>
-        )}
-        <LoginForm />
-      </div>
-    </main>
+          <RetryIdentity />
+        </div>
+      )}
+      {session.status === 'anonymous' && session.reason === 'expired' && (
+        <Alert className="mb-5">
+          <AlertDescription>会话已过期，请重新登录。</AlertDescription>
+        </Alert>
+      )}
+    </LoginPage>
   );
 }
