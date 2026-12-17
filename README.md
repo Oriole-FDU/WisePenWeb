@@ -49,7 +49,7 @@ apps/web/src/
 └── constants/       # 全局常量
 ```
 
-组件与 Storybook 约定见 [基础组件指南](docs/components.md)，开发环境和检查命令见 [开发指南](docs/development.md)。
+组件与 Storybook 约定见 [基础组件指南](packages/base-components/docs/components.md)，开发环境和检查命令见 [开发指南](docs/development.md)。
 
 `@/` 指向 `apps/web/src/`。应用从 `@wisepen/base-components/components/<组件名>` 导入共用基础组件。
 

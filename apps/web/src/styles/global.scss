@@ -1,7 +1,11 @@
+@use 'sass:meta';
+
 @import 'tailwindcss' source('../');
 /* theme(inline) 让 Sass 保留导入，交由 Tailwind 处理动画指令。 */
 @import 'tw-animate-css' theme(inline);
-@import '@wisepen/base-components/styles.css';
+@include meta.load-css('@wisepen/base-components/styles.scss');
+
+@source '../../../../packages/base-components/src';
 
 @custom-variant dark (&:is(.dark *));
 

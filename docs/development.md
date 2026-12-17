@@ -54,7 +54,7 @@ pnpm start
 | `apps/web/src/main.tsx` | React 应用入口与挂载。 |
 | `apps/web/src/app/` | 应用页面、布局及路由参数与页面装配。 |
 | `apps/web/src/features/` | 按产品功能组织页面、组件、状态、请求和类型。 |
-| `packages/base-components/src/components/` | 通用基础组件，维护约定见[基础组件指南](components.md)。 |
+| `packages/base-components/src/components/` | 通用基础组件，维护约定见[基础组件指南](../packages/base-components/docs/components.md)。 |
 | `apps/web/src/apis/` | 通用请求、响应校验与错误分类。 |
 | `apps/web/src/hooks/` | 通用 React hooks。 |
 | `apps/web/src/lib/` | 基础设施和第三方库封装。 |
@@ -63,6 +63,6 @@ pnpm start
 | `apps/web/src/utils/` | 通用纯函数。 |
 | `apps/web/src/constants/` | 全局常量。 |
 
-应用内别名 `@/` 指向 `apps/web/src/`。跨功能调用应从对应功能的 `index.ts` 公开入口导入；应用内共用目录供 `app/` 和各功能使用。多个应用确实需要共享代码时，再考虑抽取为 workspace 包。组件分层、导入边界和 Storybook 约定见[基础组件指南](components.md)。
+应用内别名 `@/` 指向 `apps/web/src/`。跨功能调用应从对应功能的 `index.ts` 公开入口导入；应用内共用目录供 `app/` 和各功能使用。多个应用确实需要共享代码时，再考虑抽取为 workspace 包。组件分层、导入边界和 Storybook 约定见[基础组件指南](../packages/base-components/docs/components.md)。
 
 Web 应用使用 React、TypeScript、Rspack 和 Tailwind。组件局部样式可放在 `.module.scss` 文件中；全局样式入口由 Rspack 先通过 Sass 编译，再交给 Tailwind 处理。

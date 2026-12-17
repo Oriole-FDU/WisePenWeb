@@ -8,7 +8,7 @@
 - `apps/web/src/components/`：跨功能复用的组合组件，可组合基础组件，不包含某个 feature 的业务状态或请求。
 - `apps/web/src/features/<name>/`：属于单一业务功能的页面与组件。feature 之间通过对方的 `index.ts` 公开入口调用。
 
-`@wisepen/base-components` 是私有 pnpm 工作区包。Web 和 Storybook 通过 `@wisepen/base-components/components/<组件名>` 使用同一套组件。组件样式入口位于 `packages/base-components/src/styles/components.css`，由 Web 的全局样式导入。应用主题仍由 Web 提供。
+`@wisepen/base-components` 是私有 pnpm 工作区包。Web 和 Storybook 通过 `@wisepen/base-components/components/<组件名>` 使用同一套组件。组件样式入口位于 `packages/base-components/src/styles/components.scss`，由 Web 的全局样式导入。应用主题仍由 Web 提供。
 
 基础组件包不能依赖任何应用。Web 共用目录不能导入功能或应用层，功能也不能反向导入应用层。Biome 的导入边界插件检查别名和相对路径，并要求应用层和跨功能调用使用对应功能的 `index.ts`。之后 `scripts/check-import-boundaries.mjs` 再检查公共层到 `features/` 的静态导入、重导出和固定路径动态导入。
 
