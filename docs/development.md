@@ -36,7 +36,7 @@ pnpm start
 | 命令 | 用途 |
 | --- | --- |
 | `pnpm lint` | 使用 Biome 检查代码，并运行公共层导入边界检查；格式化检查关闭。 |
-| `pnpm typecheck` | 在 Web 应用包中运行 TypeScript 编译器进行类型检查。 |
+| `pnpm typecheck` | 检查 Web 应用和基础组件包的 TypeScript 类型。 |
 | `pnpm test` | 在 Web 应用包中运行 Rstest 测试。 |
 | `pnpm build` | 先运行类型检查，再构建 Web 应用生产版本。 |
 | `pnpm storybook` | 启动 Storybook，浏览基础与共享组件示例。 |
@@ -54,7 +54,7 @@ pnpm start
 | `apps/web/src/main.tsx` | React 应用入口与挂载。 |
 | `apps/web/src/app/` | 应用页面、布局及路由参数与页面装配。 |
 | `apps/web/src/features/` | 按产品功能组织页面、组件、状态、请求和类型。 |
-| `apps/web/src/components/base/` | 通用基础组件，维护约定见[基础组件指南](components.md)。 |
+| `packages/base-components/src/components/` | 通用基础组件，维护约定见[基础组件指南](components.md)。 |
 | `apps/web/src/apis/` | 通用请求、响应校验与错误分类。 |
 | `apps/web/src/hooks/` | 通用 React hooks。 |
 | `apps/web/src/lib/` | 基础设施和第三方库封装。 |

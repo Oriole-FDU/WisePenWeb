@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { Button } from '@wisepen/base-components/components/button';
+import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from '@wisepen/base-components/components/button-group';
+import { Calendar } from '@wisepen/base-components/components/calendar';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@wisepen/base-components/components/carousel';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@wisepen/base-components/components/command';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@wisepen/base-components/components/context-menu';
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@wisepen/base-components/components/input-group';
+import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarTrigger } from '@wisepen/base-components/components/menubar';
+import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '@wisepen/base-components/components/navigation-menu';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@wisepen/base-components/components/resizable';
 import { SearchIcon } from 'lucide-react';
-import { Button } from '../../components/base/button';
-import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from '../../components/base/button-group';
-import { Calendar } from '../../components/base/calendar';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '../../components/base/carousel';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../../components/base/command';
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '../../components/base/context-menu';
-import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '../../components/base/input-group';
-import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarTrigger } from '../../components/base/menubar';
-import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '../../components/base/navigation-menu';
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '../../components/base/resizable';
 
 const meta = { title: '基础组件/复合控件', parameters: { layout: 'padded' } } satisfies Meta;
 export default meta;

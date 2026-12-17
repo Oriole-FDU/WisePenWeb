@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Alert, AlertDescription, AlertTitle } from '../../components/base/alert';
-import { Button } from '../../components/base/button';
-import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack } from '../../components/base/progress';
-import { Spinner } from '../../components/base/spinner';
+import { Alert, AlertDescription, AlertTitle } from '@wisepen/base-components/components/alert';
+import { Button } from '@wisepen/base-components/components/button';
+import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack } from '@wisepen/base-components/components/progress';
+import { Spinner } from '@wisepen/base-components/components/spinner';
 
 const meta = { title: '基础组件/反馈', parameters: { layout: 'padded' } } satisfies Meta;
 export default meta;

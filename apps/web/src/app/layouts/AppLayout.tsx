@@ -1,8 +1,5 @@
-import { ChevronDownIcon } from 'lucide-react';
-import { Link, Outlet } from 'react-router';
-
-import { Alert, AlertDescription, AlertTitle } from '@/components/base/alert';
-import { Button } from '@/components/base/button';
+import { Alert, AlertDescription, AlertTitle } from '@wisepen/base-components/components/alert';
+import { Button } from '@wisepen/base-components/components/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,8 +7,10 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from '@/components/base/dropdown-menu';
-import { Spinner } from '@/components/base/spinner';
+} from '@wisepen/base-components/components/dropdown-menu';
+import { Spinner } from '@wisepen/base-components/components/spinner';
+import { ChevronDownIcon } from 'lucide-react';
+import { Link, Outlet } from 'react-router';
 import { authSession, describeAuthError, type SessionState } from '@/features/auth';
 
 import { HOME_PATH } from '../routes/authRedirect';

@@ -1,10 +1,9 @@
+import { Alert, AlertDescription } from '@wisepen/base-components/components/alert';
+import { Button } from '@wisepen/base-components/components/button';
+import { Field, FieldError, FieldLabel } from '@wisepen/base-components/components/field';
+import { Input } from '@wisepen/base-components/components/input';
 import { type FormEvent, useId, useState } from 'react';
-
 import { ApiError } from '@/apis/request';
-import { Alert, AlertDescription } from '@/components/base/alert';
-import { Button } from '@/components/base/button';
-import { Field, FieldError, FieldLabel } from '@/components/base/field';
-import { Input } from '@/components/base/input';
 
 import { describeAuthError } from './authError';
 import { authSession } from './session';

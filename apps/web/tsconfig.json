@@ -13,7 +13,8 @@
     "noUncheckedSideEffectImports": true,
     "types": [],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@wisepen/base-components/components": ["../../packages/base-components/src/components"]
     }
   },
   "include": ["src"]

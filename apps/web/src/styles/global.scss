@@ -3,6 +3,8 @@
 @import 'tw-animate-css' theme(inline);
 @import 'shadcn/tailwind.css';
 
+@source '../../../../packages/base-components/src/components';
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

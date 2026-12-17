@@ -29,7 +29,7 @@ pnpm storybook:build
 
 ## 目录结构
 
-根目录维护 pnpm 工作区、锁文件、Biome 和 Git 提交检查。Web 应用及其构建、测试和 shadcn/ui 配置放在 `apps/web/`。
+根目录维护 pnpm 工作区、锁文件、Biome 和 Git 提交检查。Web 应用、构建、测试和 Storybook 位于 `apps/web/`。共用基础组件位于 `packages/base-components/`。
 
 ```text
 apps/web/src/
@@ -42,7 +42,6 @@ apps/web/src/
 ├── features/        # 按产品功能放置页面、组件、状态、请求和类型
 ├── apis/            # 通用请求与响应处理
 ├── components/      # 跨功能组合组件
-│   └── base/        # shadcn/ui 通用基础组件
 ├── hooks/           # 通用 React hooks
 ├── lib/             # 基础设施和第三方库封装
 ├── types/           # 全局类型声明
@@ -52,12 +51,12 @@ apps/web/src/
 
 组件与 Storybook 约定见 [基础组件指南](docs/components.md)，开发环境和检查命令见 [开发指南](docs/development.md)。
 
-`@/` 指向 `apps/web/src/`。多个应用需要复用同一份代码时，再抽成工作区包。
+`@/` 指向 `apps/web/src/`。应用从 `@wisepen/base-components/components/<组件名>` 导入共用基础组件。
 
 `pnpm lint` 通过 `@/` 和相对路径判断模块归属。检查范围包括普通导入、类型导入、重新导出，以及路径固定的 `import()` 和 `require()`。
 
 - 同一功能内可以直接引用内部文件。`app/`、`main.tsx` 和其他功能通过该功能的 `index.ts` 导入，例如 `@/features/chat`。
-- `features/` 不能导入应用层（`app/` 和 `main.tsx`）。共用目录（如 `components/base/`、`hooks/` 和 `lib/`）不能导入应用层或 `features/`。
+- `features/` 不能导入应用层（`app/` 和 `main.tsx`）。共用目录（如 `components/`、`hooks/` 和 `lib/`）不能导入应用层或 `features/`。
 - `apis/`、`utils/` 和以 `Api.ts` 结尾的文件不能导入 `react`、`react-dom` 及其子路径。
 
-全局样式和 Tailwind、shadcn/ui 主题统一放在 `apps/web/src/styles/global.scss`。Rspack 先用 Sass 将入口编译为 CSS，再交给 Tailwind。Tailwind 扫描 Web 应用的 `src/` 中的工具类，组件的局部样式可放在 `.module.scss` 文件。
+全局样式和 Tailwind、shadcn/ui 主题统一放在 `apps/web/src/styles/global.scss`。Rspack 先用 Sass 将入口编译为 CSS，再交给 Tailwind。Tailwind 扫描 Web 源码和基础组件包中的工具类，组件的局部样式可放在 `.module.scss` 文件。

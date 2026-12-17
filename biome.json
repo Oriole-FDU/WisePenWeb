@@ -29,8 +29,8 @@
   "overrides": [
     {
       "includes": [
-        "apps/web/src/components/base/**/*.tsx",
-        "apps/web/src/hooks/use-mobile.ts",
+        "packages/base-components/src/components/**/*.tsx",
+        "packages/base-components/src/hooks/use-mobile.ts",
         "apps/web/src/hooks/use-highlighted-code.ts",
         "apps/web/src/lib/highlighter.tsx"
       ],
@@ -57,15 +57,18 @@
   "plugins": [
     {
       "path": "./biome/no-unnecessary-use-prefix.grit",
-      "includes": ["apps/web/src/**/*.{js,jsx,ts,tsx}"]
+      "includes": ["apps/web/src/**/*.{js,jsx,ts,tsx}", "packages/base-components/src/**/*.{js,jsx,ts,tsx}"]
     },
     {
       "path": "./biome/import-boundaries.js",
-      "includes": ["apps/web/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"]
+      "includes": [
+        "apps/web/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+        "packages/base-components/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"
+      ]
     },
     {
       "path": "./biome/react-effects/plugin.js",
-      "includes": ["apps/web/src/**/*.{js,jsx,ts,tsx}"]
+      "includes": ["apps/web/src/**/*.{js,jsx,ts,tsx}", "packages/base-components/src/**/*.{js,jsx,ts,tsx}"]
     }
   ]
 }

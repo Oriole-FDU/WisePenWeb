@@ -1,11 +1,10 @@
+import { Alert, AlertDescription } from '@wisepen/base-components/components/alert';
+import { Button } from '@wisepen/base-components/components/button';
+import { Spinner } from '@wisepen/base-components/components/spinner';
 import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { Outlet, useLocation, useNavigate } from 'react-router';
-
 import { AppLayout } from '@/app/layouts/AppLayout';
-import { Alert, AlertDescription } from '@/components/base/alert';
-import { Button } from '@/components/base/button';
-import { Spinner } from '@/components/base/spinner';
 import { authSession, describeAuthError, LoginForm, type SessionState, useSession } from '@/features/auth';
 
 import { loginPathFor, readLoginTarget } from './authRedirect';

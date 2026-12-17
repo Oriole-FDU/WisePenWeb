@@ -15,7 +15,7 @@
   "aliases": {
     "components": "@/components",
     "utils": "@/utils/cn",
-    "ui": "@/components/base",
+    "ui": "@wisepen/base-components/components",
     "lib": "@/lib",
     "hooks": "@/hooks"
   },

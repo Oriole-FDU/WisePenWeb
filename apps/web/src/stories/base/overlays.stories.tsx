@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@wisepen/base-components/components/alert-dialog';
+import { Button } from '@wisepen/base-components/components/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@wisepen/base-components/components/dialog';
+import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from '@wisepen/base-components/components/drawer';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@wisepen/base-components/components/dropdown-menu';
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@wisepen/base-components/components/hover-card';
+import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from '@wisepen/base-components/components/popover';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@wisepen/base-components/components/sheet';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@wisepen/base-components/components/tooltip';
 import { useState } from 'react';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../../components/base/alert-dialog';
-import { Button } from '../../components/base/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../../components/base/dialog';
-import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from '../../components/base/drawer';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../../components/base/dropdown-menu';
-import { HoverCard, HoverCardContent, HoverCardTrigger } from '../../components/base/hover-card';
-import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from '../../components/base/popover';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '../../components/base/sheet';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../components/base/tooltip';
 
 const meta = { title: '基础组件/弹层', parameters: { layout: 'centered' } } satisfies Meta;
 export default meta;

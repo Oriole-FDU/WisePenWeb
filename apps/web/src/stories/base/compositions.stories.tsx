@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from '@wisepen/base-components/components/attachment';
+import { Bubble, BubbleContent, BubbleGroup } from '@wisepen/base-components/components/bubble';
+import { CodeBlock, CodeBlockContent, CodeBlockHeader, CodeBlockTitle } from '@wisepen/base-components/components/code-block';
+import { Marker, MarkerContent, MarkerIcon } from '@wisepen/base-components/components/marker';
+import { Message, MessageAvatar, MessageContent, MessageFooter, MessageGroup, MessageHeader } from '@wisepen/base-components/components/message';
+import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from '@wisepen/base-components/components/trace';
 import { FileTextIcon, SparklesIcon } from 'lucide-react';
-import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from '../../components/base/attachment';
-import { Bubble, BubbleContent, BubbleGroup } from '../../components/base/bubble';
-import { CodeBlock, CodeBlockContent, CodeBlockHeader, CodeBlockTitle } from '../../components/base/code-block';
-import { Marker, MarkerContent, MarkerIcon } from '../../components/base/marker';
-import { Message, MessageAvatar, MessageContent, MessageFooter, MessageGroup, MessageHeader } from '../../components/base/message';
-import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from '../../components/base/trace';
 
 const meta = { title: '基础组件/内容组合', parameters: { layout: 'padded' } } satisfies Meta;
 export default meta;

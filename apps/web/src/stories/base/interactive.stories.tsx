@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { Button } from '@wisepen/base-components/components/button';
+import { type ChartConfig, ChartContainer } from '@wisepen/base-components/components/chart';
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from '@wisepen/base-components/components/combobox';
+import { DirectionProvider } from '@wisepen/base-components/components/direction';
+import { MessageScroller, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from '@wisepen/base-components/components/message-scroller';
+import { Questionnaire, QuestionnaireDescription, QuestionnaireItem, QuestionnaireNext, QuestionnaireProgress, QuestionnaireTitle } from '@wisepen/base-components/components/questionnaire';
+import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from '@wisepen/base-components/components/sidebar';
+import { Toaster, toast } from '@wisepen/base-components/components/toast';
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
-import { Button } from '../../components/base/button';
-import { type ChartConfig, ChartContainer } from '../../components/base/chart';
-import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from '../../components/base/combobox';
-import { DirectionProvider } from '../../components/base/direction';
-import { MessageScroller, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from '../../components/base/message-scroller';
-import { Questionnaire, QuestionnaireDescription, QuestionnaireItem, QuestionnaireNext, QuestionnaireProgress, QuestionnaireTitle } from '../../components/base/questionnaire';
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from '../../components/base/sidebar';
-import { Toaster, toast } from '../../components/base/toast';
 
 const meta = { title: '基础组件/交互与应用模式', parameters: { layout: 'padded' } } satisfies Meta;
 export default meta;

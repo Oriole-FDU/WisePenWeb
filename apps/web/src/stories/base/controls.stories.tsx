@@ -1,21 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { Badge } from '@wisepen/base-components/components/badge';
+import { Button } from '@wisepen/base-components/components/button';
+import { Checkbox } from '@wisepen/base-components/components/checkbox';
+import { Field, FieldDescription, FieldLabel } from '@wisepen/base-components/components/field';
+import { Input } from '@wisepen/base-components/components/input';
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@wisepen/base-components/components/input-otp';
+import { Label } from '@wisepen/base-components/components/label';
+import { NativeSelect, NativeSelectOption } from '@wisepen/base-components/components/native-select';
+import { RadioGroup, RadioGroupItem } from '@wisepen/base-components/components/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@wisepen/base-components/components/select';
+import { Slider } from '@wisepen/base-components/components/slider';
+import { Spinner } from '@wisepen/base-components/components/spinner';
+import { Switch } from '@wisepen/base-components/components/switch';
+import { Textarea } from '@wisepen/base-components/components/textarea';
+import { Toggle } from '@wisepen/base-components/components/toggle';
+import { ToggleGroup, ToggleGroupItem } from '@wisepen/base-components/components/toggle-group';
 import { useState } from 'react';
-import { Badge } from '../../components/base/badge';
-import { Button } from '../../components/base/button';
-import { Checkbox } from '../../components/base/checkbox';
-import { Field, FieldDescription, FieldLabel } from '../../components/base/field';
-import { Input } from '../../components/base/input';
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '../../components/base/input-otp';
-import { Label } from '../../components/base/label';
-import { NativeSelect, NativeSelectOption } from '../../components/base/native-select';
-import { RadioGroup, RadioGroupItem } from '../../components/base/radio-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/base/select';
-import { Slider } from '../../components/base/slider';
-import { Spinner } from '../../components/base/spinner';
-import { Switch } from '../../components/base/switch';
-import { Textarea } from '../../components/base/textarea';
-import { Toggle } from '../../components/base/toggle';
-import { ToggleGroup, ToggleGroupItem } from '../../components/base/toggle-group';
 
 const meta = { title: '基础组件/表单与操作', parameters: { layout: 'padded' } } satisfies Meta;
 

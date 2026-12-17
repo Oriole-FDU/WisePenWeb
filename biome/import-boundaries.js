@@ -2,6 +2,7 @@ import { ast, defineRule, registerDiagnostic } from '@biomejs/runtime/plugin';
 import { identifierName, literalName } from './literals.js';
 
 const SOURCE_ROOT = 'apps/web/src/';
+const BASE_COMPONENTS_ROOT = 'packages/base-components/';
 const EXPRESSION_WRAPPERS = new Set([
   'JS_PARENTHESIZED_EXPRESSION',
   'TS_AS_EXPRESSION',
@@ -49,12 +50,25 @@ function resolveImport(file, root, specifier) {
     if (part === '..') parts.pop();
     else if (part && part !== '.') parts.push(part);
   }
-  const target = parts.join('/');
-  if (target.startsWith(root)) return target.slice(root.length).split('/');
+  return parts.join('/');
 }
 
 function boundaryError(file, specifier) {
-  const root = file.slice(0, file.lastIndexOf(SOURCE_ROOT) + SOURCE_ROOT.length);
+  const componentsIndex = file.lastIndexOf(BASE_COMPONENTS_ROOT);
+  if (componentsIndex !== -1) {
+    const appsRoot = `${file.slice(0, componentsIndex)}apps/`;
+    if (
+      specifier.startsWith('@/') ||
+      /^wisepen-web(?:\/|$)/.test(specifier) ||
+      resolveImport(file, appsRoot, specifier)?.startsWith(appsRoot)
+    ) {
+      return '基础组件包不能依赖应用代码，请通过组件属性传入业务数据。';
+    }
+    return;
+  }
+
+  const workspace = file.slice(0, file.lastIndexOf(SOURCE_ROOT));
+  const root = workspace + SOURCE_ROOT;
   const [layer, feature] = file.slice(root.length).split('/');
   if (/^react(?:-dom)?(?:\/|$)/.test(specifier)) {
     if (layer === 'apis' || layer === 'utils' || file.endsWith('Api.ts')) {
@@ -64,8 +78,11 @@ function boundaryError(file, specifier) {
   }
 
   const resolved = resolveImport(file, root, specifier);
-  if (!resolved) return;
-  const [target, name, ...subpath] = resolved;
+  if (resolved?.startsWith(workspace + BASE_COMPONENTS_ROOT)) {
+    return '请通过 @wisepen/base-components 的公开入口导入共用组件。';
+  }
+  if (!resolved?.startsWith(root)) return;
+  const [target, name, ...subpath] = resolved.slice(root.length).split('/');
   const app = layer === 'app' || layer === 'main.tsx';
   if (!app && (target === 'app' || target === 'main' || target === 'main.tsx')) {
     return '业务和共用代码不能反向导入应用层，请由应用层组合。';
