@@ -3,5 +3,6 @@ import { defineConfig } from '@rstest/core';
 
 export default defineConfig({
   extends: withRspackConfig(),
+  passWithNoTests: true,
   testEnvironment: 'jsdom',
 });
