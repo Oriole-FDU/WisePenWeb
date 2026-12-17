@@ -31,8 +31,8 @@
       "includes": [
         "packages/base-components/src/components/**/*.tsx",
         "packages/base-components/src/hooks/use-mobile.ts",
-        "apps/web/src/hooks/use-highlighted-code.ts",
-        "apps/web/src/lib/highlighter.tsx"
+        "packages/base-components/src/hooks/use-highlighted-code.ts",
+        "packages/base-components/src/lib/highlighter.tsx"
       ],
       "assist": {
         "enabled": false

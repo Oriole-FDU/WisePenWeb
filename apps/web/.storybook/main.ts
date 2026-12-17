@@ -48,7 +48,7 @@ const reorderTailwindLoader = (): RsbuildPlugin => ({
 });
 
 const config: StorybookConfig = {
-  stories: ['../src/**/*.stories.@(ts|tsx)'],
+  stories: ['../../../packages/base-components/src/stories/**/*.stories.@(ts|tsx)'],
   addons: [],
   framework: {
     name: 'storybook-react-rsbuild',

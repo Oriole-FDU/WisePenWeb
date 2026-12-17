@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./components/*": "./src/components/*.tsx"
+    "./components/*": "./src/components/*.tsx",
+    "./styles.css": "./src/styles/components.css"
   },
   "scripts": {
     "typecheck": "tsc"
@@ -21,17 +22,27 @@
     "lucide-react": "^1.85.0",
     "react-day-picker": "^10.0.3",
     "react-resizable-panels": "^4.27.4",
-    "recharts": "3.8.0"
+    "recharts": "3.8.0",
+    "shiki": "^4.6.1"
   },
   "peerDependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@storybook/react": "10.6.10",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "shadcn": "4.23.1",
     "typescript": "5.9.3"
+  },
+  "imports": {
+    "#components/*": "./src/components/*.tsx",
+    "#hooks/*": "./src/hooks/*.ts",
+    "#lib/highlighter": "./src/lib/highlighter.tsx",
+    "#lib/*": "./src/lib/*.ts",
+    "#utils/*": "./src/utils/*.ts"
   }
 }
