@@ -12,9 +12,10 @@ import { type FormEvent, useId, useState } from 'react';
 import { ApiError } from '@/apis/request';
 import { describeAuthError } from './authError';
 import styles from './LoginPage.module.scss';
-import { signIn } from './session';
+import { useSession } from './session';
 
 export function LoginForm() {
+  const { signIn } = useSession();
   const id = useId();
   const accountId = `${id}-account`;
   const passwordId = `${id}-password`;

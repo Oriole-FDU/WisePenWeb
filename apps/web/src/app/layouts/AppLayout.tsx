@@ -11,14 +11,15 @@ import {
 import { Spinner } from '@wisepen/base-components/components/spinner';
 import { ChevronDownIcon } from 'lucide-react';
 import { Link, Outlet } from 'react-router';
-import { authSession, describeAuthError, type SessionState } from '@/features/auth';
+import { describeAuthError, type SessionState, useSession } from '@/features/auth';
 
 import { HOME_PATH } from '../routes/authRedirect';
 
 export function AppLayout({ session }: { session: Extract<SessionState, { status: 'authenticated' }> }) {
+  const { signOut } = useSession();
   const { userInfo } = session.user;
   const displayName = userInfo.nickname?.trim() || userInfo.username;
-  const { signOut } = session;
+  const signOutStatus = session.signOut;
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -39,8 +40,8 @@ export function AppLayout({ session }: { session: Extract<SessionState, { status
               <DropdownMenuGroup>
                 <DropdownMenuLabel className="break-all">{displayName}</DropdownMenuLabel>
                 <DropdownMenuItem
-                  disabled={signOut.status === 'pending'}
-                  onClick={() => void authSession.signOut()}
+                  disabled={signOutStatus.status === 'pending'}
+                  onClick={() => void signOut()}
                 >
                   退出登录
                 </DropdownMenuItem>
@@ -49,22 +50,22 @@ export function AppLayout({ session }: { session: Extract<SessionState, { status
           </DropdownMenu>
         </div>
       </header>
-      {signOut.status === 'pending' && (
+      {signOutStatus.status === 'pending' && (
         <div role="status" className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 pt-4 text-sm">
           <Spinner aria-hidden="true" />
           正在退出登录…
         </div>
       )}
-      {signOut.status === 'error' && (
+      {signOutStatus.status === 'error' && (
         <div className="mx-auto w-full max-w-5xl px-4 pt-4">
           <Alert variant="destructive">
             <AlertTitle>未能确认退出</AlertTitle>
-            <AlertDescription>{describeAuthError(signOut.error)}</AlertDescription>
+            <AlertDescription>{describeAuthError(signOutStatus.error)}</AlertDescription>
             <Button
               className="mt-2 w-fit"
               variant="outline"
               type="button"
-              onClick={() => void authSession.signOut()}
+              onClick={() => void signOut()}
             >
               重试退出
             </Button>

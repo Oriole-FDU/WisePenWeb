@@ -4,14 +4,16 @@ import { Spinner } from '@wisepen/base-components/components/spinner';
 import { useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { AppLayout } from '@/app/layouts/AppLayout';
-import { authSession, describeAuthError, LoginPage, type SessionState, useSession } from '@/features/auth';
+import { describeAuthError, LoginPage, SessionProvider, type SessionState, useSession } from '@/features/auth';
 
 import { loginPathFor, readLoginTarget } from './authRedirect';
 
 export function SessionRoot() {
-  useEffect(authSession.connect, []);
-
-  return <Outlet />;
+  return (
+    <SessionProvider>
+      <Outlet />
+    </SessionProvider>
+  );
 }
 
 function ReplaceRoute({ to }: { to: string }) {
@@ -26,8 +28,9 @@ function ReplaceRoute({ to }: { to: string }) {
 }
 
 function RetryIdentity() {
+  const { retry } = useSession();
   return (
-    <Button variant="outline" type="button" onClick={() => void authSession.retry()}>
+    <Button variant="outline" type="button" onClick={() => void retry()}>
       重新读取登录状态
     </Button>
   );
@@ -57,7 +60,7 @@ function SessionStatus({ session }: { session: Extract<SessionState, { status: '
 }
 
 export function RequireSession() {
-  const session = useSession();
+  const { session } = useSession();
   const location = useLocation();
   if (session.status === 'authenticated') return <AppLayout session={session} />;
   if (session.status === 'anonymous') {
@@ -67,7 +70,7 @@ export function RequireSession() {
 }
 
 export function LoginRoute() {
-  const session = useSession();
+  const { session } = useSession();
   const { search } = useLocation();
 
   if (session.status === 'authenticated') return <ReplaceRoute to={readLoginTarget(search)} />;
