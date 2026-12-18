@@ -27,7 +27,7 @@ function ReplaceRoute({ to }: { to: string }) {
 export function RequireSession() {
   const { session } = useSession();
   const location = useLocation();
-  if (session.status === 'authenticated') return <AppLayout key={session.user.userId} session={session} />;
+  if (session.status === 'authenticated') return <AppLayout key={session.user.userId} />;
   if (session.status === 'anonymous') {
     return <ReplaceRoute to={loginPathFor(location)} />;
   }

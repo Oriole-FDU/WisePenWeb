@@ -20,13 +20,17 @@ function RouteProblem({ title }: { title: string }) {
 
 export const appRoutes: RouteObject[] = [
   {
-    element: <SessionRoot />,
     errorElement: <RouteProblem title="页面加载失败" />,
     children: [
-      { path: LOGIN_PATH, element: <LoginRoute /> },
       {
-        element: <RequireSession />,
-        children: [{ path: HOME_PATH, element: <Page /> }],
+        element: <SessionRoot />,
+        children: [
+          { path: LOGIN_PATH, element: <LoginRoute /> },
+          {
+            element: <RequireSession />,
+            children: [{ path: HOME_PATH, element: <Page /> }],
+          },
+        ],
       },
       { path: '*', element: <RouteProblem title="找不到页面" /> },
     ],
