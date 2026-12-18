@@ -9,11 +9,12 @@ import {
   DialogTrigger,
 } from '@wisepen/base-components/components/dialog';
 import { ScrollArea } from '@wisepen/base-components/components/scroll-area';
+import type * as React from 'react';
 
 import { loginAgreement } from './login-agreement';
 import styles from './login-page.module.scss';
 
-export function LoginAgreementDialog() {
+export const LoginAgreementDialog: React.FC = () => {
   return (
     <p className={styles.agreement}>
       登录系统即视为接受
@@ -53,4 +54,4 @@ export function LoginAgreementDialog() {
       </Dialog>
     </p>
   );
-}
+};

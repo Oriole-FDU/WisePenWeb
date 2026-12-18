@@ -45,6 +45,43 @@ pnpm start
 
 `pnpm build` 已包含类型检查；需要单独查看类型问题时再运行 `pnpm typecheck`。代码风格与基础静态检查由 Biome 承担，公共层对业务 feature 的导入限制由仓库脚本补充。
 
+## React 组件与 TypeScript 类型
+
+`apps/web` 从 `react` 导入一次命名空间。只使用类型时写 `import type * as React from 'react'`。调用 Hook、`React.memo` 或使用 `React.StrictMode` 时写 `import * as React from 'react'`。通过 `React.useState` 和 `React.FormEvent` 访问成员。JSX 使用自动转换，单独写 JSX 无需导入 React。其他包沿用各自的导入写法。
+
+普通组件声明为具名 `const` 箭头函数。属性用同名的 `Props` 接口，需要子内容时显式声明 `children`。无属性的组件用 `React.FC`，同时省略参数。默认导出页面先声明组件，再单独导出。
+
+```tsx
+import type * as React from 'react';
+
+interface TitleProps {
+	title: string;
+	children: React.ReactNode;
+}
+
+const Title: React.FC<TitleProps> = ({ title, children }) => (
+	<header>
+		<h1>{title}</h1>
+		{children}
+	</header>
+);
+
+const Page: React.FC = () => <Title title="首页">欢迎回来</Title>;
+
+export default Page;
+```
+
+基础组件包之外的手写 TypeScript 用 `interface` 定义普通对象。普通扩展用 `extends`，例如 `interface DialogTitleProps extends TitleProps { description: string }`。联合、元组、条件与映射类型、需要保留的交叉类型和推导类型继续使用 `type`。
+
+`pnpm lint` 检查导入写法、组件声明与属性名称，以及普通对象的类型定义。组件检查依据同文件的 JSX 引用、React 组件类型，或组件函数直接返回的 JSX。`pnpm typecheck` 检查类型导入是否被用于运行时，例如 `import type * as React` 后调用 `React.useId()`。
+
+评审时核对下列需要调用方或类型上下文的写法。
+
+- 跨文件确认组件身份。`const Pending = () => null` 如果在另一个路由文件中以 `<Pending />` 使用，就按普通组件标注 `React.FC`。当前文件没有 JSX 返回值或 JSX 引用时，lint 无法确认它是组件。
+- 保留包装函数的返回类型。`const Search = createSearch()` 的组件属性由工厂确定。评审时看调用处，再决定是否能加标注。现有 `React.memo`、`React.lazy` 和 `React.forwardRef` 保留各自的包装行为。
+- 用调用处验证泛型推导。`const List = <T,>({ items, render }: ListProps<T>) => …` 由输入推导 `T`。例如传入 `items={[1]}` 时，`render` 的参数应推导为 `number`。检查这种调用后再调整声明，避免用 `React.FC` 或类型断言固定类型。
+- 改写前核对类型契约。`ReplaceRouteProps` 的两个分支要求不同的必填属性，保留联合类型。`CurrentUser` 通过 `z.infer` 与校验规则同步，保留推导。只有属性约束保持一致时，才把交叉类型改成接口扩展。
+
 ## 目录职责
 
 仓库根目录管理 pnpm workspace、依赖锁文件、Biome 和 Git 提交检查。当前应用位于 `apps/web/`。

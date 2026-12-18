@@ -9,11 +9,12 @@ import {
   DropdownMenuTrigger,
 } from '@wisepen/base-components/components/dropdown-menu';
 import { ChevronDownIcon } from 'lucide-react';
+import type * as React from 'react';
 
 import { currentUserQuery } from '../session/current-user-query';
 import { useSessionCanAct, useSessionStore } from '../session/session-store';
 
-export function AccountMenu() {
+export const AccountMenu: React.FC = () => {
   const userId = useSessionStore((state) => state.access.status === 'authenticated' ? state.access.userId : undefined);
   const signOut = useSessionStore((state) => state.signOut);
   const canAct = useSessionCanAct();
@@ -52,4 +53,4 @@ export function AccountMenu() {
       </DropdownMenuContent>
     </DropdownMenu>
   );
-}
+};

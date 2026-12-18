@@ -1,9 +1,10 @@
+import type * as React from 'react';
 import { Link, Outlet } from 'react-router';
 import { AccountMenu, IdentityRecoveryFeedback, SignOutFeedback, useSessionCanAct } from '@/features/auth';
 
 import { HOME_PATH } from '../routes/paths';
 
-export function AppLayout() {
+export const AppLayout: React.FC = () => {
   const canAct = useSessionCanAct();
   return (
     <div className="flex min-h-dvh flex-col">
@@ -24,4 +25,4 @@ export function AppLayout() {
       </div>
     </div>
   );
-}
+};

@@ -1,11 +1,16 @@
 import { Alert, AlertDescription, AlertTitle } from '@wisepen/base-components/components/alert';
 import { Button } from '@wisepen/base-components/components/button';
 import { Spinner } from '@wisepen/base-components/components/spinner';
+import type * as React from 'react';
 
 import { describeAuthError } from '../auth-errors';
 import { canSignOut, useSessionStore } from '../session/session-store';
 
-export function SignOutFeedback({ switchAccount = false }: { switchAccount?: boolean }) {
+interface SignOutFeedbackProps {
+  switchAccount?: boolean;
+}
+
+export const SignOutFeedback: React.FC<SignOutFeedbackProps> = ({ switchAccount = false }) => {
   const signOut = useSessionStore((state) => state.signOut);
   const status = useSessionStore((state) => state.signOutStatus);
   const canRetry = useSessionStore(canSignOut);
@@ -37,4 +42,4 @@ export function SignOutFeedback({ switchAccount = false }: { switchAccount?: boo
       </Button>
     </Alert>
   );
-}
+};

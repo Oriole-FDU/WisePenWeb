@@ -42,11 +42,11 @@ export class ApiError extends Error {
   }
 }
 
-type RequestOptions = {
+interface RequestOptions {
   method?: 'GET' | 'POST';
   body?: object;
   signal?: AbortSignal;
-};
+}
 
 export async function requestJson<T>(
   endpoint: `/${string}`,

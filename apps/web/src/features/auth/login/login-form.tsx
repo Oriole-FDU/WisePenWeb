@@ -8,27 +8,27 @@ import {
   InputGroupInput,
 } from '@wisepen/base-components/components/input-group';
 import { Eye, EyeOff, Lock, User } from 'lucide-react';
-import { type FormEvent, useId, useState } from 'react';
+import * as React from 'react';
 import { describeLoginError } from '../auth-errors';
 import { useSessionStore } from '../session/session-store';
 import styles from './login-page.module.scss';
 
-export function LoginForm() {
+export const LoginForm: React.FC = () => {
   const signIn = useSessionStore((state) => state.signIn);
   const pending = useSessionStore((state) => state.signingIn);
-  const id = useId();
+  const id = React.useId();
   const accountId = `${id}-account`;
   const passwordId = `${id}-password`;
-  const [fields, setFields] = useState<{ account?: string; password?: string }>({});
-  const [error, setError] = useState('');
-  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [fields, setFields] = React.useState<{ account?: string; password?: string }>({});
+  const [error, setError] = React.useState('');
+  const [passwordVisible, setPasswordVisible] = React.useState(false);
 
   function clearFieldError(field: keyof typeof fields) {
     setFields((current) => (current[field] ? { ...current, [field]: undefined } : current));
     setError('');
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
 
@@ -118,4 +118,4 @@ export function LoginForm() {
       </FieldGroup>
     </form>
   );
-}
+};

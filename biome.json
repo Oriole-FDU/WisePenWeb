@@ -28,6 +28,30 @@
   },
   "overrides": [
     {
+      "includes": ["**/*.{ts,tsx,mts,cts}", "!packages/base-components/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useConsistentTypeDefinitions": { "level": "error", "options": { "style": "interface" } }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/web/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": { "paths": { "react": { "allowImportNames": ["*"] } } }
+            },
+            "useImportType": "error"
+          }
+        }
+      }
+    },
+    {
       "includes": [
         "packages/base-components/src/components/**/*.tsx",
         "packages/base-components/src/hooks/use-mobile.ts",
@@ -69,6 +93,10 @@
     {
       "path": "./biome/react-effects/plugin.js",
       "includes": ["apps/web/src/**/*.{js,jsx,ts,tsx}", "packages/base-components/src/**/*.{js,jsx,ts,tsx}"]
+    },
+    {
+      "path": "./biome/web-react-conventions.js",
+      "includes": ["apps/web/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"]
     }
   ]
 }

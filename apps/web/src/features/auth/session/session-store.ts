@@ -18,12 +18,12 @@ type Arrival = 'regular' | 'resume' | 'home';
 type EndedSession = { kind: 'logout' } | { kind: 'expired'; userId: string; canResume: boolean };
 type PreviousIdentity = { kind: 'confirmed'; userId: string; arrival: Arrival } | EndedSession;
 
-export type AuthenticatedSession = {
+export interface AuthenticatedSession {
   status: 'authenticated';
   userId: string;
   arrival: Arrival;
   recovery?: IdentityRecovery;
-};
+}
 
 export type SessionAccess =
   | { status: 'checking' }
@@ -36,7 +36,7 @@ export type SessionAccess =
 
 type IdentityCheck = 'ordinary' | 'after-login' | SessionSignal;
 
-type SessionStore = {
+interface SessionStore {
   access: SessionAccess;
   signingIn: boolean;
   signOutStatus: SignOutStatus;
@@ -49,7 +49,7 @@ type SessionStore = {
   retryIdentity: () => Promise<void>;
   signIn: (credentials: LoginRequest) => Promise<void>;
   signOut: () => Promise<void>;
-};
+}
 
 const idleSignOut = { status: 'idle' } as const;
 

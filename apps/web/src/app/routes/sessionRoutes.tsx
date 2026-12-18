@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import * as React from 'react';
 import { createPath, Outlet, parsePath, useLocation, useNavigate, useOutletContext } from 'react-router';
 import { AppLayout } from '@/app/layouts/AppLayout';
 import {
@@ -13,15 +13,19 @@ import {
 import { loginPathFor, readLoginTarget, safeProtectedTarget } from './authRedirect';
 import { HOME_PATH, LOGIN_PATH } from './paths';
 
-type ExpiredTarget = { userId: string; path: string };
-type ReturnTarget = {
+interface ExpiredTarget {
+  userId: string;
+  path: string;
+}
+
+interface ReturnTarget {
   read: () => ExpiredTarget | undefined;
   save: (target?: ExpiredTarget) => void;
-};
+}
 
-export function SessionRoot() {
-  const saved = useRef<ExpiredTarget | undefined>(undefined);
-  const returnTarget = useMemo<ReturnTarget>(() => ({
+export const SessionRoot: React.FC = () => {
+  const saved = React.useRef<ExpiredTarget | undefined>(undefined);
+  const returnTarget = React.useMemo<ReturnTarget>(() => ({
     read: () => saved.current,
     save(target) {
       if (!target || saved.current?.userId !== target.userId) saved.current = target;
@@ -29,19 +33,21 @@ export function SessionRoot() {
   }), []);
   useSessionRoute();
   return <Outlet context={returnTarget} />;
-}
+};
 
-function ReplaceRoute(redirect: { to: string; remember?: ExpiredTarget } | { session: AuthenticatedSession }) {
+type ReplaceRouteProps = { to: string; remember?: ExpiredTarget } | { session: AuthenticatedSession };
+
+const ReplaceRoute: React.FC<ReplaceRouteProps> = (redirect) => {
   const location = useLocation();
   const navigate = useNavigate();
   const returnTarget = useOutletContext<ReturnTarget>();
   const completeArrival = useCompleteSessionArrival();
-  const requested = useRef('');
+  const requested = React.useRef('');
   const session = 'session' in redirect ? redirect.session : undefined;
   const to = 'to' in redirect ? redirect.to : undefined;
   const targetToRemember = 'to' in redirect ? redirect.remember : undefined;
 
-  useEffect(() => {
+  React.useEffect(() => {
     const request = `${location.key}:${to ?? `${session?.userId}:${session?.arrival}`}`;
     if (requested.current === request) return;
     requested.current = request;
@@ -56,9 +62,9 @@ function ReplaceRoute(redirect: { to: string; remember?: ExpiredTarget } | { ses
     void navigate(destination, { replace: true });
   }, [completeArrival, location, navigate, returnTarget, session, targetToRemember, to]);
   return null;
-}
+};
 
-export function RequireSession() {
+export const RequireSession: React.FC = () => {
   const session = useSessionAccess();
   const location = useLocation();
   if (session.status === 'authenticated') {
@@ -73,14 +79,14 @@ export function RequireSession() {
   }
   if (session.status === 'login-unconfirmed') return <ReplaceRoute to={LOGIN_PATH} />;
   return <SessionStatus session={session} />;
-}
+};
 
-export function LoginRoute() {
+export const LoginRoute: React.FC = () => {
   const session = useSessionAccess();
   const location = useLocation();
   const returnTarget = useOutletContext<ReturnTarget>();
   const signedOut = session.status === 'anonymous' && session.reason === 'logout';
-  useEffect(() => {
+  React.useEffect(() => {
     if (signedOut) returnTarget.save();
   }, [returnTarget, signedOut]);
 
@@ -93,4 +99,4 @@ export function LoginRoute() {
     return <ReplaceRoute to={LOGIN_PATH} />;
   }
   return <LoginPage session={session} />;
-}
+};

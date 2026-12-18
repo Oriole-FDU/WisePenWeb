@@ -1,5 +1,6 @@
 import { Alert, AlertDescription } from '@wisepen/base-components/components/alert';
 import { Card, CardContent, CardHeader } from '@wisepen/base-components/components/card';
+import type * as React from 'react';
 
 import { describeAuthError } from '../auth-errors';
 import { RetryIdentity, SessionStatus } from '../session/session-status';
@@ -10,7 +11,7 @@ import styles from './login-page.module.scss';
 
 const logo = new URL('./logo-full-aqua-light.svg', import.meta.url).href;
 
-function LoginBackground() {
+const LoginBackground: React.FC = () => {
   return (
     <div className={styles.background} aria-hidden="true">
       <span className={styles.topGlow} />
@@ -30,9 +31,13 @@ function LoginBackground() {
       </svg>
     </div>
   );
+};
+
+interface LoginPageProps {
+  session: Exclude<SessionAccess, { status: 'authenticated' }>;
 }
 
-export function LoginPage({ session }: { session: Exclude<SessionAccess, { status: 'authenticated' }> }) {
+export const LoginPage: React.FC<LoginPageProps> = ({ session }) => {
   if (session.status === 'checking' || session.status === 'error' || session.status === 'restricted') {
     return <SessionStatus session={session} />;
   }
@@ -67,4 +72,4 @@ export function LoginPage({ session }: { session: Exclude<SessionAccess, { statu
       </Card>
     </main>
   );
-}
+};

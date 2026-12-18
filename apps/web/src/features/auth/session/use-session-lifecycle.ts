@@ -1,10 +1,10 @@
-import { useEffect, useLayoutEffect } from 'react';
+import * as React from 'react';
 import { flushSync } from 'react-dom';
 
 import { useSessionStore } from './session-store';
 
 export function useSessionLifecycle() {
-  useEffect(() => {
+  React.useEffect(() => {
     const { setFrozen, setBroadcast, receiveSignal, becameVisible } = useSessionStore.getState();
     let channel: BroadcastChannel | undefined;
 
@@ -52,7 +52,7 @@ export function useSessionLifecycle() {
 }
 
 export function useSessionRoute() {
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     const { setActive } = useSessionStore.getState();
     setActive(true);
     return () => setActive(false);

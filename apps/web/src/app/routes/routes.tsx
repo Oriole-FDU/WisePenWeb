@@ -1,10 +1,15 @@
+import type * as React from 'react';
 import { Link, type RouteObject } from 'react-router';
 
 import { HOME_PATH, LOGIN_PATH } from './paths';
 import { protectedRoutes } from './protectedRoutes';
 import { LoginRoute, RequireSession, SessionRoot } from './sessionRoutes';
 
-function RouteProblem({ title }: { title: string }) {
+interface RouteProblemProps {
+  title: string;
+}
+
+const RouteProblem: React.FC<RouteProblemProps> = ({ title }) => {
   return (
     <main className="grid min-h-dvh place-items-center px-4 py-12">
       <div className="grid justify-items-center gap-4 text-center">
@@ -15,7 +20,7 @@ function RouteProblem({ title }: { title: string }) {
       </div>
     </main>
   );
-}
+};
 
 export const appRoutes: RouteObject[] = [
   {

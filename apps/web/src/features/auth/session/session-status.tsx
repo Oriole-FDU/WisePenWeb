@@ -2,13 +2,14 @@ import { useIsFetching } from '@tanstack/react-query';
 import { Alert, AlertDescription, AlertTitle } from '@wisepen/base-components/components/alert';
 import { Button } from '@wisepen/base-components/components/button';
 import { Spinner } from '@wisepen/base-components/components/spinner';
+import type * as React from 'react';
 
 import { SignOutFeedback } from '../account/sign-out-feedback';
 import { describeAuthError } from '../auth-errors';
 import { currentUserFilter } from './current-user-query';
 import { type SessionAccess, useSessionStore } from './session-store';
 
-export function RetryIdentity() {
+export const RetryIdentity: React.FC = () => {
   const retryIdentity = useSessionStore((state) => state.retryIdentity);
   const writing = useSessionStore((state) => state.signingIn || state.signOutStatus.status === 'pending');
   const reading = useIsFetching(currentUserFilter) > 0;
@@ -17,18 +18,18 @@ export function RetryIdentity() {
       重新读取登录状态
     </Button>
   );
-}
+};
 
-function CheckingIdentity() {
+const CheckingIdentity: React.FC = () => {
   return (
     <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
       <Spinner aria-hidden="true" />
       正在确认登录状态…
     </div>
   );
-}
+};
 
-export function IdentityRecoveryFeedback() {
+export const IdentityRecoveryFeedback: React.FC = () => {
   const recovery = useSessionStore((state) => state.access.status === 'authenticated' ? state.access.recovery : undefined);
   if (!recovery) return null;
   if (recovery.status === 'checking') return <CheckingIdentity />;
@@ -39,9 +40,13 @@ export function IdentityRecoveryFeedback() {
       <RetryIdentity />
     </Alert>
   );
+};
+
+interface SessionStatusProps {
+  session: Extract<SessionAccess, { status: 'checking' | 'error' | 'restricted' }>;
 }
 
-export function SessionStatus({ session }: { session: Extract<SessionAccess, { status: 'checking' | 'error' | 'restricted' }> }) {
+export const SessionStatus: React.FC<SessionStatusProps> = ({ session }) => {
   return (
     <main className="grid min-h-dvh place-items-center px-4 py-12">
       {session.status === 'checking' ? (
@@ -60,4 +65,4 @@ export function SessionStatus({ session }: { session: Extract<SessionAccess, { s
       )}
     </main>
   );
-}
+};
