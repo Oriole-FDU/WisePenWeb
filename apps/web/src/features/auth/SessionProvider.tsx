@@ -184,22 +184,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     function handleSignal({ data }: MessageEvent<unknown>) {
       if (operations.cached) return;
       if (data !== 'login' && data !== 'logout' && data !== 'expired') return;
+      if (data !== 'login' && !operations.confirmed && !operations.read && !operations.write) return;
+
       let reason: AnonymousReason = data === 'login' ? 'initial' : 'logout';
       if (data === 'expired' && operations.confirmed) reason = 'expired';
       cancelRead(operations);
       operations.confirmed = false;
+      setSession({ status: 'checking' });
 
+      const check = { anonymousReason: reason };
+      // 跨标签信号到达时 Cookie 可能已再次变化，在本页写入结束后读取当前身份。
       if (operations.write) {
-        // 写入响应仍可能修改 Cookie，等写入结束后再读取最新身份。
-        operations.write.recheck = { anonymousReason: reason };
-        setSession({ status: 'checking' });
-      } else if (data === 'login') {
-        setSession({ status: 'checking' });
-        void confirmSession(operations, { anonymousReason: reason });
+        operations.write.recheck = check;
       } else {
-        setSession((current) =>
-          current.status === 'anonymous' ? current : { status: 'anonymous', reason },
-        );
+        void confirmSession(operations, check);
       }
     }
 
