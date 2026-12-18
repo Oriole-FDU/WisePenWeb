@@ -1,8 +1,14 @@
-import type { ApiError } from '@/apis/request';
+import { ApiError } from '@/apis/request';
+
+export function describeLoginError(error: unknown): string {
+  if (!(error instanceof ApiError)) return '登录失败，请重试。';
+  if (error.kind === 'cancelled') return '';
+  if (error.code === 3121) return '账号已禁用。';
+  if (error.code === 3111 || error.kind === 'unauthorized') return '账号或密码错误。';
+  return describeAuthError(error);
+}
 
 export function describeAuthError(error: ApiError): string {
-  if (error.code === 3111) return '账号或密码错误。';
-  if (error.code === 3121) return '账号已禁用。';
   switch (error.kind) {
     case 'unauthorized':
       return '登录状态未生效。请重新读取登录状态，或重新登录。';

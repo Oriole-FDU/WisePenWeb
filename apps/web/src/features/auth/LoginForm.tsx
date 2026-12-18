@@ -9,8 +9,7 @@ import {
 } from '@wisepen/base-components/components/input-group';
 import { Eye, EyeOff, Lock, User } from 'lucide-react';
 import { type FormEvent, useId, useState } from 'react';
-import { ApiError } from '@/apis/request';
-import { describeAuthError } from './authError';
+import { describeLoginError } from './authError';
 import styles from './LoginPage.module.scss';
 import { useSession } from './session';
 
@@ -23,6 +22,11 @@ export function LoginForm() {
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
+
+  function clearFieldError(field: keyof typeof fields) {
+    setFields((current) => (current[field] ? { ...current, [field]: undefined } : current));
+    setError('');
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,13 +47,7 @@ export function LoginForm() {
     try {
       await signIn({ account, password });
     } catch (failure) {
-      if (!(failure instanceof ApiError)) {
-        setError('登录失败，请重试。');
-      } else if (failure.kind === 'unauthorized' && failure.code !== 3121) {
-        setError('账号或密码错误。');
-      } else if (failure.kind !== 'cancelled') {
-        setError(describeAuthError(failure));
-      }
+      setError(describeLoginError(failure));
     } finally {
       setPending(false);
     }
@@ -74,6 +72,7 @@ export function LoginForm() {
               disabled={pending}
               aria-invalid={Boolean(fields.account)}
               aria-describedby={fields.account ? `${accountId}-error` : undefined}
+              onChange={() => clearFieldError('account')}
             />
           </InputGroup>
           <FieldError id={`${accountId}-error`}>{fields.account}</FieldError>
@@ -94,6 +93,7 @@ export function LoginForm() {
               disabled={pending}
               aria-invalid={Boolean(fields.password)}
               aria-describedby={fields.password ? `${passwordId}-error` : undefined}
+              onChange={() => clearFieldError('password')}
             />
             <InputGroupAddon align="inline-end">
               <InputGroupButton

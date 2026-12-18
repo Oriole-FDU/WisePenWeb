@@ -1,3 +1,4 @@
+import { Alert, AlertDescription } from '@wisepen/base-components/components/alert';
 import { Button } from '@wisepen/base-components/components/button';
 import { Card, CardContent, CardHeader } from '@wisepen/base-components/components/card';
 import {
@@ -10,10 +11,12 @@ import {
   DialogTrigger,
 } from '@wisepen/base-components/components/dialog';
 import { ScrollArea } from '@wisepen/base-components/components/scroll-area';
-import type { ReactNode } from 'react';
+import { describeAuthError } from './authError';
 import { LoginForm } from './LoginForm';
 import styles from './LoginPage.module.scss';
 import { loginAgreement } from './loginAgreement';
+import { RetryIdentity, SessionStatus } from './SessionStatus';
+import { useSession } from './session';
 
 const logo = new URL('./logo-full-aqua-light.svg', import.meta.url).href;
 
@@ -81,7 +84,15 @@ function LoginAgreement() {
   );
 }
 
-export function LoginPage({ children }: { children?: ReactNode }) {
+export function LoginPage() {
+  const { session } = useSession();
+  if (
+    session.status === 'checking' ||
+    (session.status === 'error' && !(session.afterLogin && session.error.kind === 'unauthorized'))
+  ) {
+    return <SessionStatus session={session} />;
+  }
+
   return (
     <main className={styles.page}>
       <LoginBackground />
@@ -93,7 +104,19 @@ export function LoginPage({ children }: { children?: ReactNode }) {
           </h1>
         </CardHeader>
         <CardContent className={styles.content}>
-          {children}
+          {session.status === 'error' && (
+            <div className="mb-5 grid gap-3">
+              <Alert variant="destructive">
+                <AlertDescription>{describeAuthError(session.error)}</AlertDescription>
+              </Alert>
+              <RetryIdentity />
+            </div>
+          )}
+          {session.status === 'anonymous' && session.reason === 'expired' && (
+            <Alert className="mb-5">
+              <AlertDescription>会话已过期，请重新登录。</AlertDescription>
+            </Alert>
+          )}
           <LoginForm />
           <LoginAgreement />
         </CardContent>

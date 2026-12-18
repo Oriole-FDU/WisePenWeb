@@ -120,13 +120,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   async function signIn(credentials: LoginRequest) {
     const operations = activeOperations.current;
     if (!operations || operations.cached) return;
-    return runWrite(operations, () => login(credentials), (error) => {
-      if (error) throw error;
-      operations.confirmed = false;
-      broadcast(operations, 'login');
-      setSession({ status: 'checking' });
-      return confirmSession(operations, { afterLogin: true });
-    });
+    return runWrite(
+      operations,
+      () => {
+        setSession((current) =>
+          current.status === 'error' && current.afterLogin
+            ? { status: 'anonymous', reason: 'initial' }
+            : current,
+        );
+        return login(credentials);
+      },
+      (error) => {
+        if (error) throw error;
+        operations.confirmed = false;
+        broadcast(operations, 'login');
+        setSession({ status: 'checking' });
+        return confirmSession(operations, { afterLogin: true });
+      },
+    );
   }
 
   async function signOut() {
