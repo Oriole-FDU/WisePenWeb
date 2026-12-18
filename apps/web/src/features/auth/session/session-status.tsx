@@ -2,8 +2,8 @@ import { Alert, AlertDescription } from '@wisepen/base-components/components/ale
 import { Button } from '@wisepen/base-components/components/button';
 import { Spinner } from '@wisepen/base-components/components/spinner';
 
-import { describeAuthError } from './authError';
-import { type SessionState, useSession } from './session';
+import { describeAuthError } from '../auth-errors';
+import { type SessionState, useSession } from './session-context';
 
 export function RetryIdentity() {
   const { retry } = useSession();

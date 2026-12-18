@@ -69,9 +69,14 @@ function boundaryError(file, specifier) {
 
   const workspace = file.slice(0, file.lastIndexOf(SOURCE_ROOT));
   const root = workspace + SOURCE_ROOT;
-  const [layer, feature] = file.slice(root.length).split('/');
+  const [layer, feature, directory] = file.slice(root.length).split('/');
   if (/^react(?:-dom)?(?:\/|$)/.test(specifier)) {
-    if (layer === 'apis' || layer === 'utils' || file.endsWith('Api.ts')) {
+    if (
+      layer === 'apis' ||
+      layer === 'utils' ||
+      (layer === 'features' && directory === 'apis') ||
+      file.endsWith('Api.ts')
+    ) {
       return '工具和 API 层保持为纯 TypeScript，把 React 相关代码移到组件或 Hook。';
     }
     return;

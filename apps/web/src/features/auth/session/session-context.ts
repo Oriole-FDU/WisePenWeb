@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 
 import type { ApiError } from '@/apis/request';
 
-import type { CurrentUser, LoginRequest } from './authApi';
+import type { CurrentUser, LoginRequest } from '../apis/session-api';
 
 export type SignOutStatus = { status: 'idle' | 'pending' } | { status: 'error'; error: ApiError };
 export type AnonymousReason = 'initial' | 'logout' | 'expired';

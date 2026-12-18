@@ -11,12 +11,12 @@ import {
   DialogTrigger,
 } from '@wisepen/base-components/components/dialog';
 import { ScrollArea } from '@wisepen/base-components/components/scroll-area';
-import { describeAuthError } from './authError';
-import { LoginForm } from './LoginForm';
-import styles from './LoginPage.module.scss';
-import { loginAgreement } from './loginAgreement';
-import { RetryIdentity, SessionStatus } from './SessionStatus';
-import { useSession } from './session';
+import { describeAuthError } from '../auth-errors';
+import { useSession } from '../session/session-context';
+import { RetryIdentity, SessionStatus } from '../session/session-status';
+import { loginAgreement } from './login-agreement';
+import { LoginForm } from './login-form';
+import styles from './login-page.module.scss';
 
 const logo = new URL('./logo-full-aqua-light.svg', import.meta.url).href;
 

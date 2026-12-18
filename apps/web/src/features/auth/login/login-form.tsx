@@ -9,9 +9,9 @@ import {
 } from '@wisepen/base-components/components/input-group';
 import { Eye, EyeOff, Lock, User } from 'lucide-react';
 import { type FormEvent, useId, useState } from 'react';
-import { describeLoginError } from './authError';
-import styles from './LoginPage.module.scss';
-import { useSession } from './session';
+import { describeLoginError } from '../auth-errors';
+import { useSession } from '../session/session-context';
+import styles from './login-page.module.scss';
 
 export function LoginForm() {
   const { signIn } = useSession();

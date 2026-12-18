@@ -57,6 +57,6 @@ apps/web/src/
 
 - 同一功能内可以直接引用内部文件。`app/`、`main.tsx` 和其他功能通过该功能的 `index.ts` 导入，例如 `@/features/chat`。
 - `features/` 不能导入应用层（`app/` 和 `main.tsx`）。共用目录（如 `components/`、`hooks/` 和 `lib/`）不能导入应用层或 `features/`。
-- `apis/`、`utils/` 和以 `Api.ts` 结尾的文件不能导入 `react`、`react-dom` 及其子路径。
+- `apps/web/src` 下的 `apis/` 和 `utils/`、功能内的 `apis/`、以 `Api.ts` 结尾的文件均不能导入 `react`、`react-dom` 及其子路径。
 
 全局样式和 Tailwind、shadcn/ui 主题统一放在 `apps/web/src/styles/global.scss`。Rspack 先用 Sass 将入口编译为 CSS，再交给 Tailwind。Tailwind 扫描 Web 源码和基础组件包中的工具类，组件的局部样式可放在 `.module.scss` 文件。

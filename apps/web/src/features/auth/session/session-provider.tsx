@@ -3,8 +3,13 @@ import { flushSync } from 'react-dom';
 
 import { ApiError } from '@/apis/request';
 
-import { getCurrentUser, type LoginRequest, login, logout } from './authApi';
-import { type AnonymousReason, SessionContext, type SessionState, type SignOutStatus } from './session';
+import { getCurrentUser, type LoginRequest, login, logout } from '../apis/session-api';
+import {
+  type AnonymousReason,
+  SessionContext,
+  type SessionState,
+  type SignOutStatus,
+} from './session-context';
 
 type SessionSignal = 'login' | 'logout' | 'expired';
 
