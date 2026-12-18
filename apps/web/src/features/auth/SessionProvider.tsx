@@ -4,17 +4,23 @@ import { flushSync } from 'react-dom';
 import { ApiError } from '@/apis/request';
 
 import { getCurrentUser, type LoginRequest, login, logout } from './authApi';
-import { SessionContext, type SessionState, type SignOutStatus } from './session';
+import { type AnonymousReason, SessionContext, type SessionState, type SignOutStatus } from './session';
 
 type SessionSignal = 'login' | 'logout' | 'expired';
 
+type IdentityCheck = {
+  afterLogin?: boolean;
+  anonymousReason?: AnonymousReason;
+};
+
 type SessionWrite = {
   promise: Promise<void>;
-  superseded?: boolean;
+  recheck?: IdentityCheck;
 };
 
 type SessionOperations = {
   confirmed: boolean;
+  cached: boolean;
   read?: { controller: AbortController; promise: Promise<void> };
   write?: SessionWrite;
   channel?: BroadcastChannel;
@@ -42,37 +48,46 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<SessionState>({ status: 'checking' });
   const activeOperations = useRef<SessionOperations | null>(null);
 
-  const confirmSession = useCallback((operations: SessionOperations, afterLogin = false) => {
-    if (operations.read) return operations.read.promise;
+  const confirmSession = useCallback(
+    (operations: SessionOperations, { afterLogin = false, anonymousReason }: IdentityCheck = {}) => {
+      if (operations.read) return operations.read.promise;
 
-    const controller = new AbortController();
-    const promise = getCurrentUser(controller.signal)
-      .then(
-        (user) => {
-          if (operations.read?.controller !== controller) return;
-          operations.confirmed = true;
-          setSession({ status: 'authenticated', user, signOut: { status: 'idle' } });
-        },
-        (failure: unknown) => {
-          if (operations.read?.controller !== controller) return;
-          const error = asApiError(failure);
-          if (error.kind === 'unauthorized' && !afterLogin) {
-            const reason = operations.confirmed ? 'expired' : 'initial';
-            operations.confirmed = false;
-            setSession({ status: 'anonymous', reason });
-            if (reason === 'expired') broadcast(operations, reason);
-          } else if (error.kind !== 'cancelled') {
-            setSession({ status: 'error', error, afterLogin });
-          }
-        },
-      )
-      .finally(() => {
-        if (operations.read?.controller === controller) operations.read = undefined;
-      });
+      const controller = new AbortController();
+      const promise = getCurrentUser(controller.signal)
+        .then(
+          (user) => {
+            if (operations.read?.controller !== controller) return;
+            operations.confirmed = true;
+            setSession((current) => ({
+              status: 'authenticated',
+              user,
+              signOut: current.status === 'authenticated' && current.user.userId === user.userId
+                ? current.signOut
+                : { status: 'idle' },
+            }));
+          },
+          (failure: unknown) => {
+            if (operations.read?.controller !== controller) return;
+            const error = asApiError(failure);
+            if (error.kind === 'unauthorized' && !afterLogin) {
+              const reason = anonymousReason ?? (operations.confirmed ? 'expired' : 'initial');
+              operations.confirmed = false;
+              setSession({ status: 'anonymous', reason });
+              if (anonymousReason === undefined && reason === 'expired') broadcast(operations, reason);
+            } else if (error.kind !== 'cancelled') {
+              setSession({ status: 'error', error, afterLogin });
+            }
+          },
+        )
+        .finally(() => {
+          if (operations.read?.controller === controller) operations.read = undefined;
+        });
 
-    operations.read = { controller, promise };
-    return promise;
-  }, []);
+      operations.read = { controller, promise };
+      return promise;
+    },
+    [],
+  );
 
   function runWrite(
     operations: SessionOperations,
@@ -87,7 +102,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         .then((error) => {
           if (operations.write !== write) return;
           operations.write = undefined;
-          if (write.superseded) return;
+          if (operations.cached) return;
+          if (write.recheck) return confirmSession(operations, write.recheck);
           return applyResult(error);
         }),
     };
@@ -103,19 +119,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   async function signIn(credentials: LoginRequest) {
     const operations = activeOperations.current;
-    if (!operations) return;
+    if (!operations || operations.cached) return;
     return runWrite(operations, () => login(credentials), (error) => {
       if (error) throw error;
       operations.confirmed = false;
       broadcast(operations, 'login');
       setSession({ status: 'checking' });
-      return confirmSession(operations, true);
+      return confirmSession(operations, { afterLogin: true });
     });
   }
 
   async function signOut() {
     const operations = activeOperations.current;
-    if (!operations || operations.write || session.status !== 'authenticated') return;
+    if (!operations?.confirmed || operations.cached || operations.write || session.status !== 'authenticated') {
+      return;
+    }
     setSignOutStatus({ status: 'pending' });
     return runWrite(operations, logout, (error) => {
       if (error && error.kind !== 'unauthorized') {
@@ -130,36 +148,43 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   function retry() {
     const operations = activeOperations.current;
-    if (operations && !operations.write && session.status === 'error') {
+    if (operations && !operations.cached && !operations.write && session.status === 'error') {
       setSession({ status: 'checking' });
-      return confirmSession(operations, session.afterLogin);
+      return confirmSession(operations, { afterLogin: session.afterLogin });
     }
   }
 
   const recheckVisibleSession = useEffectEvent((operations: SessionOperations) => {
     if (
       document.visibilityState === 'visible' &&
+      operations.confirmed &&
+      !operations.cached &&
       !operations.write &&
-      (session.status === 'checking' || session.status === 'authenticated')
+      session.status === 'authenticated'
     ) {
-      if (session.status === 'authenticated') setSession({ status: 'checking' });
       void confirmSession(operations);
     }
   });
 
   useEffect(() => {
-    const operations: SessionOperations = { confirmed: false };
+    const operations: SessionOperations = { confirmed: false, cached: false };
     activeOperations.current = operations;
 
     function handleSignal({ data }: MessageEvent<unknown>) {
+      if (operations.cached) return;
       if (data !== 'login' && data !== 'logout' && data !== 'expired') return;
-      if (operations.write) operations.write.superseded = true;
+      let reason: AnonymousReason = data === 'login' ? 'initial' : 'logout';
+      if (data === 'expired' && operations.confirmed) reason = 'expired';
       cancelRead(operations);
-      const reason = data === 'expired' && operations.confirmed ? 'expired' : 'logout';
       operations.confirmed = false;
-      if (data === 'login') {
+
+      if (operations.write) {
+        // 写入响应仍可能修改 Cookie，等写入结束后再读取最新身份。
+        operations.write.recheck = { anonymousReason: reason };
         setSession({ status: 'checking' });
-        void confirmSession(operations);
+      } else if (data === 'login') {
+        setSession({ status: 'checking' });
+        void confirmSession(operations, { anonymousReason: reason });
       } else {
         setSession((current) =>
           current.status === 'anonymous' ? current : { status: 'anonymous', reason },
@@ -172,17 +197,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
 
     function hideCachedPage(event: PageTransitionEvent) {
-      if (!event.persisted || !operations.confirmed) return;
+      if (!event.persisted) return;
+      operations.cached = true;
+      cancelRead(operations);
+      if (operations.write) operations.write.recheck ??= {};
       // 浏览器保存页面快照前移除身份与受保护内容。
-      flushSync(() => {
-        cancelRead(operations);
-        if (operations.write) operations.write.superseded = true;
-        setSession({ status: 'checking' });
-      });
+      flushSync(() => setSession({ status: 'checking' }));
     }
 
     function restoreCachedPage(event: PageTransitionEvent) {
-      if (event.persisted) void confirmSession(operations);
+      if (!event.persisted) return;
+      operations.cached = false;
+      if (!operations.write) void confirmSession(operations);
     }
 
     try {
