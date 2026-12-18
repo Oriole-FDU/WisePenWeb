@@ -10,17 +10,17 @@ import {
 import { Eye, EyeOff, Lock, User } from 'lucide-react';
 import { type FormEvent, useId, useState } from 'react';
 import { describeLoginError } from '../auth-errors';
-import { useSession } from '../session/session-context';
+import { useSessionStore } from '../session/session-store';
 import styles from './login-page.module.scss';
 
 export function LoginForm() {
-  const { signIn } = useSession();
+  const signIn = useSessionStore((state) => state.signIn);
+  const pending = useSessionStore((state) => state.signingIn);
   const id = useId();
   const accountId = `${id}-account`;
   const passwordId = `${id}-password`;
   const [fields, setFields] = useState<{ account?: string; password?: string }>({});
   const [error, setError] = useState('');
-  const [pending, setPending] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
 
   function clearFieldError(field: keyof typeof fields) {
@@ -32,7 +32,8 @@ export function LoginForm() {
     event.preventDefault();
     if (pending) return;
 
-    const values = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const values = new FormData(form);
     const account = String(values.get('account') ?? '').trim();
     const password = String(values.get('password') ?? '');
     const validation = {
@@ -43,13 +44,10 @@ export function LoginForm() {
     setError('');
     if (validation.account || validation.password) return;
 
-    setPending(true);
     try {
       await signIn({ account, password });
     } catch (failure) {
-      setError(describeLoginError(failure));
-    } finally {
-      setPending(false);
+      if (form.isConnected) setError(describeLoginError(failure));
     }
   }
 

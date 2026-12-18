@@ -1,9 +1,10 @@
 import { Link, Outlet } from 'react-router';
-import { AccountMenu, SignOutFeedback } from '@/features/auth';
+import { AccountMenu, IdentityRecoveryFeedback, SignOutFeedback, useSessionCanAct } from '@/features/auth';
 
-import { HOME_PATH } from '../routes/authRedirect';
+import { HOME_PATH } from '../routes/paths';
 
 export function AppLayout() {
+  const canAct = useSessionCanAct();
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b bg-card text-card-foreground">
@@ -14,8 +15,13 @@ export function AppLayout() {
           <AccountMenu />
         </div>
       </header>
-      <SignOutFeedback />
-      <Outlet />
+      <div className="mx-auto grid w-full max-w-5xl gap-3 px-4 pt-4 empty:hidden">
+        <IdentityRecoveryFeedback />
+        <SignOutFeedback />
+      </div>
+      <div className="flex flex-1 flex-col" inert={!canAct}>
+        <Outlet />
+      </div>
     </div>
   );
 }

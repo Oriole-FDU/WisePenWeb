@@ -1,9 +1,12 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 
 import { appRoutes } from '@/app/routes/routes';
+import { useSessionLifecycle } from '@/features/auth';
+import { queryClient } from '@/lib/query-client';
 import '@/styles/global.scss';
 
 const root = document.getElementById('root');
@@ -13,8 +16,15 @@ if (!root) {
 
 const router = createBrowserRouter(appRoutes);
 
+function AppRouter() {
+  useSessionLifecycle();
+  return <RouterProvider router={router} />;
+}
+
 createRoot(root).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <QueryClientProvider client={queryClient}>
+      <AppRouter />
+    </QueryClientProvider>
   </StrictMode>,
 );

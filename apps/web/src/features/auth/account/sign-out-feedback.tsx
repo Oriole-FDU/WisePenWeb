@@ -3,32 +3,38 @@ import { Button } from '@wisepen/base-components/components/button';
 import { Spinner } from '@wisepen/base-components/components/spinner';
 
 import { describeAuthError } from '../auth-errors';
-import { useSession } from '../session/session-context';
+import { canSignOut, useSessionStore } from '../session/session-store';
 
-export function SignOutFeedback() {
-  const { session, signOut } = useSession();
-  if (session.status !== 'authenticated') return null;
-
-  const status = session.signOut;
+export function SignOutFeedback({ switchAccount = false }: { switchAccount?: boolean }) {
+  const signOut = useSessionStore((state) => state.signOut);
+  const status = useSessionStore((state) => state.signOutStatus);
+  const canRetry = useSessionStore(canSignOut);
   if (status.status === 'pending') {
     return (
-      <div role="status" className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 pt-4 text-sm">
+      <div role="status" className="flex items-center gap-2 text-sm">
         <Spinner aria-hidden="true" />
         正在退出登录…
       </div>
     );
   }
-  if (status.status !== 'error') return null;
+  if (status.status !== 'error') {
+    return switchAccount ? (
+      <Button variant="outline" type="button" disabled={!canRetry} onClick={() => void signOut()}>
+        退出并切换账号
+      </Button>
+    ) : null;
+  }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pt-4">
-      <Alert variant="destructive">
-        <AlertTitle>未能确认退出</AlertTitle>
-        <AlertDescription>{describeAuthError(status.error)}</AlertDescription>
-        <Button className="mt-2 w-fit" variant="outline" type="button" onClick={() => void signOut()}>
-          重试退出
-        </Button>
-      </Alert>
-    </div>
+    <Alert variant="destructive">
+      <AlertTitle>未能确认退出</AlertTitle>
+      <AlertDescription>
+        {describeAuthError(status.error)}
+        {status.result === 'unconfirmed' && <p>请先重新读取登录状态。</p>}
+      </AlertDescription>
+      <Button className="mt-2 w-fit" variant="outline" type="button" disabled={!canRetry} onClick={() => void signOut()}>
+        重试退出
+      </Button>
+    </Alert>
   );
 }

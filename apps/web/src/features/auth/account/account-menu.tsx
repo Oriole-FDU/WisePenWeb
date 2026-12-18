@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { Button } from '@wisepen/base-components/components/button';
 import {
   DropdownMenu,
@@ -9,32 +10,44 @@ import {
 } from '@wisepen/base-components/components/dropdown-menu';
 import { ChevronDownIcon } from 'lucide-react';
 
-import { useSession } from '../session/session-context';
+import { currentUserQuery } from '../session/current-user-query';
+import { useSessionCanAct, useSessionStore } from '../session/session-store';
 
 export function AccountMenu() {
-  const { session, signOut } = useSession();
-  if (session.status !== 'authenticated') return null;
+  const userId = useSessionStore((state) => state.access.status === 'authenticated' ? state.access.userId : undefined);
+  const signOut = useSessionStore((state) => state.signOut);
+  const canAct = useSessionCanAct();
+  const { data: displayName } = useQuery({
+    ...currentUserQuery,
+    enabled: false,
+    select: (user) => user.userId === userId ? user.userInfo.nickname?.trim() || user.userInfo.username : undefined,
+  });
+  if (!displayName) return null;
 
-  const { nickname, username } = session.user.userInfo;
-  const displayName = nickname?.trim() || username;
+  const label = (
+    <>
+      <span className="min-w-0 truncate">{displayName}</span>
+      <ChevronDownIcon aria-hidden="true" />
+    </>
+  );
+  const className = 'max-w-56 min-w-0 shrink';
+  const menuName = `账号菜单，${displayName}`;
+  if (!canAct) {
+    return <Button disabled variant="outline" className={className} aria-label={menuName}>{label}</Button>;
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="outline" className="max-w-56 min-w-0 shrink" />}
-        aria-label={`账号菜单，${displayName}`}
+        render={<Button variant="outline" className={className} />}
+        aria-label={menuName}
       >
-        <span className="min-w-0 truncate">{displayName}</span>
-        <ChevronDownIcon aria-hidden="true" />
+        {label}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="break-all">{displayName}</DropdownMenuLabel>
-          <DropdownMenuItem
-            disabled={session.signOut.status === 'pending'}
-            onClick={() => void signOut()}
-          >
-            退出登录
-          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => void signOut()}>退出登录</DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
