@@ -32,7 +32,7 @@ export const ForumDraftsPage: React.FC = () => {
             return (
               <article
                 key={draft.id}
-                className="rounded-lg px-4 py-4 transition-colors hover:bg-neutral-50 focus-within:bg-neutral-50"
+                className="px-4 py-4 transition-colors hover:bg-neutral-50 focus-within:bg-neutral-50"
               >
                 <Link
                   to={editPath}
