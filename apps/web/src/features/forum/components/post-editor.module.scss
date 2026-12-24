@@ -1,0 +1,107 @@
+.editor {
+  :global(.tiptap) {
+    min-height: 200px;
+    padding: 16px;
+    color: var(--foreground);
+    font-size: 15px;
+    line-height: 1.75;
+    outline: none;
+  }
+
+  :global(.tiptap > :first-child) {
+    margin-top: 0;
+  }
+
+  :global(.tiptap > :last-child) {
+    margin-bottom: 0;
+  }
+
+  :global(.tiptap p) {
+    margin: 0.5em 0;
+  }
+
+  :global(.tiptap h2) {
+    margin: 1em 0 0.45em;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  :global(.tiptap h3) {
+    margin: 0.9em 0 0.4em;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  :global(.tiptap ul) {
+    margin: 0.5em 0;
+    padding-left: 1.5em;
+    list-style: disc;
+  }
+
+  :global(.tiptap ol) {
+    margin: 0.5em 0;
+    padding-left: 1.5em;
+    list-style: decimal;
+  }
+
+  :global(.tiptap blockquote) {
+    margin: 0.75em 0;
+    padding-left: 12px;
+    border-left: 3px solid var(--border);
+    color: var(--muted-foreground);
+  }
+
+  :global(.tiptap code) {
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: var(--muted);
+    font-size: 0.9em;
+  }
+
+  :global(.tiptap pre) {
+    margin: 0.75em 0;
+    padding: 12px 14px;
+    overflow-x: auto;
+    border-radius: 8px;
+    background: #171717;
+    color: #fafafa;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  :global(.tiptap pre code) {
+    padding: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  :global(.tiptap a) {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  :global(.tiptap img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 12px 0;
+    border-radius: 8px;
+  }
+
+  :global(.tiptap hr) {
+    margin: 1em 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  :global(.tiptap p.is-editor-empty:first-child::before) {
+    float: left;
+    height: 0;
+    color: var(--muted-foreground);
+    content: attr(data-placeholder);
+    pointer-events: none;
+  }
+}
