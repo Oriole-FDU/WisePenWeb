@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 
 import type { ForumCommunity } from '../forum-community';
 import { forumCommunityPath } from '../forum-routes';
-import { ForumCommunityIcon } from './forum-community-icon';
+import { ForumCommunityAvatar } from './forum-community-avatar';
 
 interface ForumCommunityCardProps {
   community: ForumCommunity;
@@ -30,9 +30,7 @@ export const ForumCommunityCard: React.FC<ForumCommunityCardProps> = ({
         className="absolute inset-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       />
       <div className="pointer-events-none relative z-10 flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-600 [&_svg]:size-5">
-          <ForumCommunityIcon icon={community.icon} />
-        </span>
+        <ForumCommunityAvatar community={community} size="lg" />
         <div className="min-w-0 flex-1">
           <h3 className="m-0 truncate text-base leading-6 font-semibold text-foreground group-hover/card:underline group-hover/card:underline-offset-[3px]">
             {community.name}

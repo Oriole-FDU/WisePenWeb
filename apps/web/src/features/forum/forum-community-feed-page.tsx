@@ -5,7 +5,7 @@ import { useParams } from 'react-router';
 
 import { ForumBackButton } from './components/forum-back-button';
 import { ForumColumn } from './components/forum-column';
-import { ForumCommunityIcon } from './components/forum-community-icon';
+import { ForumCommunityAvatar } from './components/forum-community-avatar';
 import { ForumPostItem } from './components/forum-post-item';
 import {
   type ForumCommunityId,
@@ -14,6 +14,7 @@ import {
   writeJoinedCommunities,
 } from './forum-community';
 import { forumFeedPosts } from './forum-feed';
+import { useRecentCommunitiesStore } from './forum-recent-communities';
 import { FORUM_COMMUNITIES_PATH, forumPostPath } from './forum-routes';
 
 export const ForumCommunityFeedPage: React.FC = () => {
@@ -22,6 +23,11 @@ export const ForumCommunityFeedPage: React.FC = () => {
   const [joinedCommunities, setJoinedCommunities] = React.useState<
     ReadonlySet<ForumCommunityId>
   >(() => new Set(readJoinedCommunities()));
+  const visitCommunity = useRecentCommunitiesStore((state) => state.visitCommunity);
+
+  React.useEffect(() => {
+    if (community) visitCommunity(community.id);
+  }, [community, visitCommunity]);
 
   if (!community) {
     return (
@@ -59,9 +65,7 @@ export const ForumCommunityFeedPage: React.FC = () => {
       </div>
       <header className="mx-4 flex items-start justify-between gap-4 border-b pb-5">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-600 [&_svg]:size-5">
-            <ForumCommunityIcon icon={community.icon} />
-          </span>
+          <ForumCommunityAvatar community={community} size="lg" className="size-11" />
           <div className="min-w-0">
             <h1 className="m-0 text-xl font-semibold tracking-tight text-foreground">
               {community.name}

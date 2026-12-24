@@ -17,7 +17,7 @@ import { type PublicProfile, UserAvatar } from '@/features/auth';
 import { getForumCommunityById } from '../forum-community';
 import type { ForumPost, ForumPostContent } from '../forum-post';
 import { forumCommunityPath } from '../forum-routes';
-import { ForumCommunityIcon } from './forum-community-icon';
+import { ForumCommunityAvatar } from './forum-community-avatar';
 
 interface ForumPostItemProps {
   author?: PublicProfile;
@@ -164,9 +164,7 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
             to={forumCommunityPath(community.slug)}
             className="group/community inline-flex min-w-0 items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
           >
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-neutral-500 [&_svg]:size-3.5">
-              <ForumCommunityIcon icon={community.icon} />
-            </span>
+            <ForumCommunityAvatar community={community} size="sm" />
             <span className="truncate text-sm font-semibold text-foreground group-hover/community:underline group-hover/community:underline-offset-[3px]">
               {community.name}
             </span>

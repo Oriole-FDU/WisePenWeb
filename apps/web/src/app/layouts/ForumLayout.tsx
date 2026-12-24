@@ -19,7 +19,13 @@ import { Bell, Bookmark, FilePenLine, History, House, Plus, UsersRound } from 'l
 import type * as React from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { ProfileMenu } from '@/features/auth';
-import { ForumSearch } from '@/features/forum';
+import {
+  ForumCommunityAvatar,
+  ForumSearch,
+  forumCommunityPath,
+  getForumCommunityById,
+  useRecentCommunitiesStore,
+} from '@/features/forum';
 import { useUnreadNotificationCount } from '@/features/notifications';
 
 import {
@@ -42,11 +48,13 @@ function sidebarDefaultOpen(): boolean {
 
 const headerIconButtonClass = cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'rounded-full');
 const FORUM_SIDEBAR_WIDTH = '18rem';
-const forumSidebarItemClass = 'h-10 text-base group-data-[collapsible=icon]:text-sm';
+const forumSidebarItemClass = 'h-9 gap-2 text-[15px] group-data-[collapsible=icon]:text-sm';
 
 export const ForumLayout: React.FC = () => {
   const { pathname } = useLocation();
   const unreadCount = useUnreadNotificationCount();
+  const recentCommunityIds = useRecentCommunitiesStore((state) => state.communityIds);
+  const recentCommunities = recentCommunityIds.map(getForumCommunityById);
   const isForumHome = pathname === FORUM_PATH;
   const isCommunities =
     pathname === FORUM_COMMUNITIES_PATH || pathname.startsWith(`${FORUM_COMMUNITIES_PATH}/`);
@@ -190,6 +198,28 @@ export const ForumLayout: React.FC = () => {
                     </nav>
                   </SidebarGroupContent>
                 </SidebarGroup>
+                {recentCommunities.length > 0 && (
+                  <SidebarGroup className="gap-1 p-4 pt-2 group-data-[collapsible=icon]:hidden">
+                    <SidebarGroupLabel className="h-8 px-2 text-sm">最近访问</SidebarGroupLabel>
+                    <SidebarGroupContent>
+                      <nav aria-label="最近访问的社区">
+                        <SidebarMenu className="gap-1">
+                          {recentCommunities.map((community) => (
+                            <SidebarMenuItem key={community.id}>
+                              <SidebarMenuButton
+                                render={<NavLink to={forumCommunityPath(community.slug)} />}
+                                className={cn(forumSidebarItemClass, 'text-muted-foreground')}
+                              >
+                                <ForumCommunityAvatar community={community} size="sm" />
+                                <span className="truncate">{community.name}</span>
+                              </SidebarMenuButton>
+                            </SidebarMenuItem>
+                          ))}
+                        </SidebarMenu>
+                      </nav>
+                    </SidebarGroupContent>
+                  </SidebarGroup>
+                )}
               </SidebarContent>
               <SidebarRail aria-label="展开或收起侧边栏" title="展开或收起侧边栏" />
             </Sidebar>

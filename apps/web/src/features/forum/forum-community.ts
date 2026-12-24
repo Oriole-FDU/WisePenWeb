@@ -44,38 +44,12 @@ export const forumCommunityIds = [
 ] as const;
 
 export type ForumCommunityId = (typeof forumCommunityIds)[number];
-export type ForumCommunityIconName =
-  | 'code'
-  | 'server'
-  | 'brain'
-  | 'smartphone'
-  | 'git-branch'
-  | 'binary'
-  | 'palette'
-  | 'sparkles'
-  | 'camera'
-  | 'pen'
-  | 'type'
-  | 'brush'
-  | 'campus'
-  | 'users'
-  | 'briefcase'
-  | 'book-open'
-  | 'plane'
-  | 'heart-handshake'
-  | 'gamepad'
-  | 'film'
-  | 'music'
-  | 'library'
-  | 'dumbbell'
-  | 'utensils';
 
 export interface ForumCommunity {
   id: ForumCommunityId;
   slug: string;
   name: string;
   description: string;
-  icon: ForumCommunityIconName;
   categoryId: ForumCommunityCategoryId;
   featured?: boolean;
   memberCount: number;
@@ -89,7 +63,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'frontend',
     name: '前端开发',
     description: '工程实践、组件设计与协作经验',
-    icon: 'code',
     categoryId: 'tech',
     featured: true,
     memberCount: 1284,
@@ -101,7 +74,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'backend',
     name: '后端与架构',
     description: '服务架构、数据库与稳定性实践',
-    icon: 'server',
     categoryId: 'tech',
     memberCount: 968,
     tags: ['后端', '分布式', '数据库'],
@@ -112,7 +84,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'ai',
     name: '人工智能',
     description: '大模型、机器学习与前沿应用',
-    icon: 'brain',
     categoryId: 'tech',
     featured: true,
     memberCount: 2140,
@@ -124,7 +95,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'mobile',
     name: '移动开发',
     description: 'iOS、Android 与跨端开发',
-    icon: 'smartphone',
     categoryId: 'tech',
     memberCount: 764,
     tags: ['iOS', 'Android', '跨端'],
@@ -135,7 +105,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'open-source',
     name: '开源项目',
     description: '项目协作、维护经验与贡献入门',
-    icon: 'git-branch',
     categoryId: 'tech',
     memberCount: 586,
     tags: ['开源', 'GitHub', '协作'],
@@ -146,7 +115,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'algorithms',
     name: '算法与竞赛',
     description: '算法训练、题解交流与竞赛组队',
-    icon: 'binary',
     categoryId: 'tech',
     memberCount: 1127,
     tags: ['算法', '题解', '竞赛'],
@@ -157,7 +125,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'design',
     name: '设计交流',
     description: '界面、交互与视觉表达',
-    icon: 'palette',
     categoryId: 'design',
     featured: true,
     memberCount: 936,
@@ -169,7 +136,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'showcase',
     name: '作品分享',
     description: '阶段性作品与创作过程',
-    icon: 'sparkles',
     categoryId: 'design',
     memberCount: 642,
     tags: ['项目', '创作过程', '复盘'],
@@ -180,7 +146,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'photography',
     name: '摄影记录',
     description: '光影、构图与校园影像记录',
-    icon: 'camera',
     categoryId: 'design',
     featured: true,
     memberCount: 528,
@@ -192,7 +157,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'writing',
     name: '写作与表达',
     description: '长文写作、叙事与编辑经验',
-    icon: 'pen',
     categoryId: 'design',
     memberCount: 873,
     tags: ['写作', '叙事', '编辑'],
@@ -203,7 +167,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'typography',
     name: '字体与排版',
     description: '字体选择、版式节奏与阅读体验',
-    icon: 'type',
     categoryId: 'design',
     memberCount: 412,
     tags: ['字体', '版式', '阅读'],
@@ -214,7 +177,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'illustration',
     name: '插画与手绘',
     description: '插画创作、手绘练习与灵感整理',
-    icon: 'brush',
     categoryId: 'design',
     memberCount: 679,
     tags: ['插画', '手绘', '灵感'],
@@ -225,7 +187,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'campus',
     name: '校园生活',
     description: '校园见闻与日常记录',
-    icon: 'campus',
     categoryId: 'campus',
     featured: true,
     memberCount: 1856,
@@ -237,7 +198,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'clubs',
     name: '社团活动',
     description: '社团招新、活动预告与现场记录',
-    icon: 'users',
     categoryId: 'campus',
     memberCount: 742,
     tags: ['社团', '活动', '招新'],
@@ -248,7 +208,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'career',
     name: '求职实习',
     description: '简历、面试与实习求职经验',
-    icon: 'briefcase',
     categoryId: 'campus',
     featured: true,
     memberCount: 1930,
@@ -260,7 +219,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'postgraduate',
     name: '考研交流',
     description: '备考计划、资料互助与上岸复盘',
-    icon: 'book-open',
     categoryId: 'campus',
     memberCount: 1408,
     tags: ['考研', '备考', '经验'],
@@ -271,7 +229,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'study-abroad',
     name: '留学申请',
     description: '院校申请、语言考试与海外生活',
-    icon: 'plane',
     categoryId: 'campus',
     memberCount: 465,
     tags: ['留学', '申请', '语言'],
@@ -282,7 +239,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'volunteer',
     name: '志愿公益',
     description: '志愿活动、公益项目与经历分享',
-    icon: 'heart-handshake',
     categoryId: 'campus',
     memberCount: 521,
     tags: ['志愿', '公益', '服务'],
@@ -293,7 +249,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'games',
     name: '游戏交流',
     description: '主机、独立游戏与联机搭子',
-    icon: 'gamepad',
     categoryId: 'interest',
     memberCount: 3204,
     tags: ['主机', '独立游戏', '联机'],
@@ -304,7 +259,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'films',
     name: '影视讨论',
     description: '电影、剧集与影像评论',
-    icon: 'film',
     categoryId: 'interest',
     memberCount: 2675,
     tags: ['电影', '剧集', '影评'],
@@ -315,7 +269,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'music',
     name: '音乐分享',
     description: '歌单、现场演出与乐器练习',
-    icon: 'music',
     categoryId: 'interest',
     memberCount: 1596,
     tags: ['歌单', '现场', '乐器'],
@@ -326,7 +279,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'reading',
     name: '阅读打卡',
     description: '读书笔记、书单与共读计划',
-    icon: 'library',
     categoryId: 'interest',
     memberCount: 1104,
     tags: ['读书', '书单', '共读'],
@@ -337,7 +289,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'fitness',
     name: '运动健身',
     description: '跑步、力量训练与运动搭子',
-    icon: 'dumbbell',
     categoryId: 'interest',
     memberCount: 1382,
     tags: ['跑步', '健身', '运动'],
@@ -348,7 +299,6 @@ export const forumCommunities: readonly ForumCommunity[] = [
     slug: 'food',
     name: '美食探店',
     description: '食堂测评、探店记录与下厨日常',
-    icon: 'utensils',
     categoryId: 'interest',
     memberCount: 2270,
     tags: ['食堂', '探店', '下厨'],
@@ -358,7 +308,7 @@ export const forumCommunities: readonly ForumCommunity[] = [
 
 export const defaultJoinedCommunities: readonly ForumCommunityId[] = ['frontend', 'design'];
 
-function isForumCommunityId(value: unknown): value is ForumCommunityId {
+export function isForumCommunityId(value: unknown): value is ForumCommunityId {
   return typeof value === 'string' && forumCommunityIds.includes(value as ForumCommunityId);
 }
 
