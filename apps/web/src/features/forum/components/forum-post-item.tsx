@@ -1,0 +1,192 @@
+import { Button } from '@wisepen/base-components/components/button';
+import { Toggle } from '@wisepen/base-components/components/toggle';
+import {
+  Bookmark,
+  Ellipsis,
+  Hash,
+  Heart,
+  Image as ImageIcon,
+  MessageCircle,
+  Play,
+  Share2,
+} from 'lucide-react';
+import * as React from 'react';
+
+import type { ForumPost, ForumPostContent } from '../forum-post';
+
+interface ForumPostItemProps {
+  post: ForumPost;
+  onComment?: (postId: string) => void;
+  onMore?: (postId: string) => void;
+  onShare?: (postId: string) => void;
+}
+
+interface ImagePlaceholderProps {
+  alt: string;
+}
+
+interface VideoPlaceholderProps {
+  alt: string;
+  duration: string;
+}
+
+interface PostBodyProps {
+  content: ForumPostContent;
+}
+
+const ImagePlaceholder: React.FC<ImagePlaceholderProps> = ({ alt }) => {
+  return (
+    <div
+      role="img"
+      aria-label={alt}
+      className="relative aspect-[16/9] overflow-hidden rounded-md border border-neutral-200 bg-neutral-100"
+    >
+      <div className="absolute inset-0 bg-linear-to-br from-neutral-100 via-neutral-50 to-white" />
+      <div className="absolute -top-16 -left-10 size-56 rounded-full bg-white/80 blur-3xl" />
+      <div className="absolute right-0 -bottom-20 size-64 rounded-full bg-neutral-200/60 blur-3xl" />
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center">
+        <div className="flex size-14 items-center justify-center rounded-2xl border border-neutral-200 bg-white/80 text-neutral-600 shadow-sm backdrop-blur-sm">
+          <ImageIcon aria-hidden="true" className="size-6" />
+        </div>
+        <span className="text-sm font-medium text-neutral-600">图片占位</span>
+        <span className="max-w-sm text-xs text-neutral-500">{alt}</span>
+      </div>
+    </div>
+  );
+};
+
+const VideoPlaceholder: React.FC<VideoPlaceholderProps> = ({ alt, duration }) => {
+  return (
+    <div
+      role="img"
+      aria-label={alt}
+      className="relative aspect-video overflow-hidden rounded-md bg-linear-to-br from-neutral-900 via-neutral-950 to-neutral-900 text-white"
+    >
+      <div className="absolute -top-8 -left-12 size-56 rounded-full bg-white/10 blur-3xl" />
+      <div className="absolute right-0 -bottom-16 size-64 rounded-full bg-white/5 blur-3xl" />
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+        <span className="flex size-14 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
+          <Play aria-hidden="true" className="ml-0.5 size-6 fill-current" />
+        </span>
+        <span className="text-sm font-medium text-white/90">视频占位</span>
+      </div>
+      <span className="absolute right-3 bottom-3 rounded-md bg-black/55 px-2 py-0.5 text-xs font-medium text-white tabular-nums">
+        {duration}
+      </span>
+    </div>
+  );
+};
+
+const PostBody: React.FC<PostBodyProps> = ({ content }) => {
+  if (content.kind === 'image') {
+    return <ImagePlaceholder alt={content.alt} />;
+  }
+  if (content.kind === 'video') {
+    return <VideoPlaceholder alt={content.alt} duration={content.duration} />;
+  }
+  return (
+    <p className="m-0 text-[15px] leading-7 text-foreground">{content.excerpt}</p>
+  );
+};
+
+export const ForumPostItem: React.FC<ForumPostItemProps> = ({
+  post,
+  onComment,
+  onMore,
+  onShare,
+}) => {
+  const [liked, setLiked] = React.useState(false);
+  const [bookmarked, setBookmarked] = React.useState(false);
+  const likeCount = post.stats.likes + (liked ? 1 : 0);
+  const titleId = `post-title-${post.id}`;
+
+  return (
+    <article
+      id={`post-${post.id}`}
+      aria-labelledby={titleId}
+      className="pt-6 pb-4 first:pt-2 last:pb-6"
+    >
+      <header className="flex min-w-0 items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="flex size-6 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-neutral-500"
+        >
+          <Hash className="size-3.5" />
+        </span>
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate text-sm font-semibold text-foreground">{post.forum}</span>
+          <span aria-hidden="true" className="text-xs text-muted-foreground">
+            ·
+          </span>
+          <time className="shrink-0 text-xs text-muted-foreground">{post.publishedAt}</time>
+        </div>
+      </header>
+      <h2
+        id={titleId}
+        className="mt-3 mb-0 text-lg leading-7 font-semibold tracking-tight text-foreground sm:text-xl sm:leading-8"
+      >
+        {post.title}
+      </h2>
+      <div className="mt-2.5">
+        <PostBody content={post.content} />
+      </div>
+      <footer className="mt-4 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-0.5">
+          <Toggle
+            pressed={liked}
+            onPressedChange={setLiked}
+            size="sm"
+            aria-label={liked ? '取消点赞' : '点赞'}
+            className="rounded-full px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary"
+          >
+            <Heart aria-hidden="true" className={liked ? 'fill-current' : undefined} />
+            <span className="tabular-nums">{likeCount}</span>
+          </Toggle>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label={`查看评论，共 ${post.stats.comments} 条`}
+            onClick={() => onComment?.(post.id)}
+            className="rounded-full px-2.5 text-muted-foreground hover:text-foreground"
+          >
+            <MessageCircle aria-hidden="true" />
+            <span className="tabular-nums">{post.stats.comments}</span>
+          </Button>
+        </div>
+        <div className="flex items-center gap-0.5">
+          <Toggle
+            pressed={bookmarked}
+            onPressedChange={setBookmarked}
+            size="sm"
+            aria-label={bookmarked ? '取消收藏' : '收藏'}
+            className="size-7 min-w-0 rounded-full px-0 text-muted-foreground hover:bg-muted hover:text-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary"
+          >
+            <Bookmark aria-hidden="true" className={bookmarked ? 'fill-current' : undefined} />
+          </Toggle>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="分享帖子"
+            onClick={() => onShare?.(post.id)}
+            className="rounded-full text-muted-foreground hover:text-foreground"
+          >
+            <Share2 aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="更多操作"
+            title="更多操作"
+            onClick={() => onMore?.(post.id)}
+            className="rounded-full text-muted-foreground hover:text-foreground"
+          >
+            <Ellipsis aria-hidden="true" />
+          </Button>
+        </div>
+      </footer>
+    </article>
+  );
+};

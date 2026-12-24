@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { createPath, Outlet, parsePath, useLocation, useNavigate, useOutletContext } from 'react-router';
-import { AppLayout } from '@/app/layouts/AppLayout';
 import {
   type AuthenticatedSession,
   LoginPage,
@@ -68,7 +67,7 @@ export const RequireSession: React.FC = () => {
   const session = useSessionAccess();
   const location = useLocation();
   if (session.status === 'authenticated') {
-    return session.arrival === 'regular' ? <AppLayout key={session.userId} /> : <ReplaceRoute session={session} />;
+    return session.arrival === 'regular' ? <Outlet key={session.userId} /> : <ReplaceRoute session={session} />;
   }
   if (session.status === 'anonymous') {
     if (session.reason === 'initial') return <ReplaceRoute to={loginPathFor(location)} />;

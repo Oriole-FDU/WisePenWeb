@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { Button } from '@wisepen/base-components/components/button';
 import {
   DropdownMenu,
@@ -11,18 +10,13 @@ import {
 import { ChevronDownIcon } from 'lucide-react';
 import type * as React from 'react';
 
-import { currentUserQuery } from '../session/current-user-query';
 import { useSessionCanAct, useSessionStore } from '../session/session-store';
+import { useCurrentUserDisplayName } from '../session/use-current-user';
 
 export const AccountMenu: React.FC = () => {
-  const userId = useSessionStore((state) => state.access.status === 'authenticated' ? state.access.userId : undefined);
   const signOut = useSessionStore((state) => state.signOut);
   const canAct = useSessionCanAct();
-  const { data: displayName } = useQuery({
-    ...currentUserQuery,
-    enabled: false,
-    select: (user) => user.userId === userId ? user.userInfo.nickname?.trim() || user.userInfo.username : undefined,
-  });
+  const displayName = useCurrentUserDisplayName();
   if (!displayName) return null;
 
   const label = (
