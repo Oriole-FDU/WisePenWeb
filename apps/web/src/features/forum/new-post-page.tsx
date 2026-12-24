@@ -1,20 +1,35 @@
 import { Button } from '@wisepen/base-components/components/button';
-import { Field, FieldGroup, FieldLabel } from '@wisepen/base-components/components/field';
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@wisepen/base-components/components/field';
 import { Input } from '@wisepen/base-components/components/input';
 import {
   NativeSelect,
   NativeSelectOption,
 } from '@wisepen/base-components/components/native-select';
-import { Check, Save, Send } from 'lucide-react';
+import { Check, FileText, Image as ImageIcon, Save, Send } from 'lucide-react';
 import * as React from 'react';
 import { useSearchParams } from 'react-router';
 
 import { ForumBackButton } from './components/forum-back-button';
 import { ForumColumn } from './components/forum-column';
+import { PostAttachments } from './components/post-attachments';
 import { PostEditor } from './components/post-editor';
 import {
+  formatAttachmentType,
+  formatFileSize,
+  type PostAttachment,
+} from './forum-attachments';
+import {
+  type ForumCommunityId,
+  forumCommunities,
+  getForumCommunityById,
+} from './forum-community';
+import {
   deletePostDraft,
-  FORUMS,
   type PostDraft,
   readPostDrafts,
   savePostDraft,
@@ -26,9 +41,15 @@ const LOCAL_POSTS_KEY = 'wisepen:forum:local-posts';
 interface LocalPostPayload {
   id: string;
   title: string;
-  forum: string;
+  communityId: ForumCommunityId;
   contentMarkdown: string;
+  attachments: PostAttachment[];
   createdAt: string;
+}
+
+interface FormErrors {
+  title?: string;
+  body?: string;
 }
 
 function saveLocalPost(post: LocalPostPayload) {
@@ -50,21 +71,46 @@ export const NewPostPage: React.FC = () => {
   );
   const [draftId, setDraftId] = React.useState<string | null>(initialDraft?.id ?? null);
   const [title, setTitle] = React.useState(initialDraft?.title ?? '');
-  const [forum, setForum] = React.useState(initialDraft?.forum ?? FORUMS[0]);
+  const [communityId, setCommunityId] = React.useState<ForumCommunityId>(
+    initialDraft?.communityId ?? forumCommunities[0].id,
+  );
   const [markdown, setMarkdown] = React.useState(initialDraft?.contentMarkdown ?? '');
+  const [attachments, setAttachments] = React.useState<PostAttachment[]>(
+    initialDraft?.attachments ?? [],
+  );
+  const [errors, setErrors] = React.useState<FormErrors>({});
   const [published, setPublished] = React.useState<LocalPostPayload | null>(null);
   const [draftSaved, setDraftSaved] = React.useState(false);
-  const canPublish = title.trim().length > 0 && markdown.trim().length > 0;
-  const canSaveDraft = title.trim().length > 0 || markdown.trim().length > 0;
+  const canSaveDraft =
+    title.trim().length > 0 || markdown.trim().length > 0 || attachments.length > 0;
+
+  function clearFieldError(field: keyof FormErrors) {
+    setErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canPublish) return;
+    const trimmedTitle = title.trim();
+    const nextErrors: FormErrors = {
+      title:
+        trimmedTitle.length < 5 || trimmedTitle.length > 80 ? '标题需为 5–80 个字符' : undefined,
+      body: markdown.trim() ? undefined : '请输入正文',
+    };
+    setErrors(nextErrors);
+    if (nextErrors.title || nextErrors.body) return;
+
     const post: LocalPostPayload = {
       id: `local-${Date.now()}`,
-      title: title.trim(),
-      forum,
+      title: trimmedTitle,
+      communityId,
       contentMarkdown: markdown,
+      attachments: attachments.map(({ id, name, type, size, kind }) => ({
+        id,
+        name,
+        type,
+        size,
+        kind,
+      })),
       createdAt: new Date().toISOString(),
     };
     saveLocalPost(post);
@@ -81,8 +127,15 @@ export const NewPostPage: React.FC = () => {
     savePostDraft({
       id: nextDraftId,
       title,
-      forum,
+      communityId,
       contentMarkdown: markdown,
+      attachments: attachments.map(({ id, name, type, size, kind }) => ({
+        id,
+        name,
+        type,
+        size,
+        kind,
+      })),
       updatedAt: new Date().toISOString(),
     });
     setDraftId(nextDraftId);
@@ -101,18 +154,42 @@ export const NewPostPage: React.FC = () => {
               </span>
               帖子已发布
             </h1>
-            <p className="m-0 mt-1.5 text-sm text-muted-foreground">
-              正文已按 Markdown 格式保存，后续可由接口直接接收 contentMarkdown。
-            </p>
           </header>
           <div className="mt-6 rounded-lg border bg-neutral-50/60 p-4">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
               <span className="font-semibold text-foreground">{published.title}</span>
-              <span className="text-xs text-muted-foreground">· {published.forum}</span>
+              <span className="text-xs text-muted-foreground">
+                · {getForumCommunityById(published.communityId).name}
+              </span>
             </div>
             <pre className="m-0 mt-3 overflow-x-auto rounded-md bg-neutral-950 p-3 text-xs leading-6 text-neutral-100">
               {published.contentMarkdown}
             </pre>
+            {published.attachments.length > 0 && (
+              <ul
+                aria-label="已发布附件"
+                className="m-0 mt-3 list-none divide-y divide-border border-t p-0"
+              >
+                {published.attachments.map((attachment) => (
+                  <li
+                    key={attachment.id}
+                    className="flex items-center gap-2 py-2 text-xs text-muted-foreground"
+                  >
+                    {attachment.kind === 'image' ? (
+                      <ImageIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                    ) : (
+                      <FileText aria-hidden="true" className="size-3.5 shrink-0" />
+                    )}
+                    <span className="min-w-0 flex-1 truncate font-medium text-foreground">
+                      {attachment.name}
+                    </span>
+                    <span className="shrink-0">
+                      {formatAttachmentType(attachment)} · {formatFileSize(attachment.size)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button
@@ -121,6 +198,8 @@ export const NewPostPage: React.FC = () => {
               onClick={() => {
                 setTitle('');
                 setMarkdown('');
+                setAttachments([]);
+                setErrors({});
                 setDraftId(null);
                 setDraftSaved(false);
                 setPublished(null);
@@ -143,48 +222,62 @@ export const NewPostPage: React.FC = () => {
         </div>
         <FieldGroup className="mt-6 gap-5">
           <Field className="gap-2">
-            <FieldLabel htmlFor="new-post-forum">发布到</FieldLabel>
+            <FieldLabel htmlFor="new-post-community">社区</FieldLabel>
             <NativeSelect
-              id="new-post-forum"
-              value={forum}
+              id="new-post-community"
+              value={communityId}
               className="w-44"
               onChange={(event) => {
-                setForum(event.target.value);
+                setCommunityId(event.target.value as ForumCommunityId);
                 setDraftSaved(false);
               }}
             >
-              {FORUMS.map((item) => (
-                <NativeSelectOption key={item} value={item}>
-                  {item}
+              {forumCommunities.map((community) => (
+                <NativeSelectOption key={community.id} value={community.id}>
+                  {community.name}
                 </NativeSelectOption>
               ))}
             </NativeSelect>
           </Field>
-          <Field className="gap-2">
+          <Field className="gap-2" data-invalid={Boolean(errors.title)}>
             <FieldLabel htmlFor="new-post-title">标题</FieldLabel>
             <Input
               id="new-post-title"
               name="post-title"
               autoComplete="off"
               value={title}
-              maxLength={120}
+              maxLength={80}
               placeholder="输入标题"
               className="h-11 text-base font-medium"
+              aria-invalid={Boolean(errors.title)}
+              aria-describedby={errors.title ? 'new-post-title-error' : undefined}
               onChange={(event) => {
                 setTitle(event.target.value);
                 setDraftSaved(false);
+                clearFieldError('title');
               }}
             />
+            <FieldError id="new-post-title-error">{errors.title}</FieldError>
           </Field>
-          <Field className="gap-2">
+          <Field className="gap-2" data-invalid={Boolean(errors.body)}>
             <FieldLabel htmlFor="new-post-body">正文</FieldLabel>
             <PostEditor
               initialMarkdown={initialDraft?.contentMarkdown ?? ''}
+              invalid={Boolean(errors.body)}
               onChange={(nextMarkdown) => {
                 setMarkdown(nextMarkdown);
                 setDraftSaved(false);
+                clearFieldError('body');
               }}
             />
+            <PostAttachments
+              initialAttachments={initialDraft?.attachments ?? []}
+              onChange={(nextAttachments) => {
+                setAttachments(nextAttachments);
+                setDraftSaved(false);
+              }}
+            />
+            <FieldError id="new-post-body-error">{errors.body}</FieldError>
           </Field>
         </FieldGroup>
         <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -199,7 +292,7 @@ export const NewPostPage: React.FC = () => {
               <Save aria-hidden="true" />
               保存草稿
             </Button>
-            <Button type="submit" disabled={!canPublish}>
+            <Button type="submit">
               <Send aria-hidden="true" />
               发布帖子
             </Button>

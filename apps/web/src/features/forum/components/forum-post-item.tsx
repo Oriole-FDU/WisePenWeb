@@ -4,8 +4,6 @@ import { cn } from 'cn';
 import {
   Bookmark,
   Ellipsis,
-  Hash,
-  Heart,
   Image as ImageIcon,
   MessageCircle,
   Play,
@@ -13,10 +11,16 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 import { Link } from 'react-router';
+import { type PublicProfile, UserAvatar } from '@/features/auth';
 
+import { getForumCommunityById } from '../forum-community';
 import type { ForumPost, ForumPostContent } from '../forum-post';
+import { forumCommunityPath } from '../forum-routes';
+import { ForumCommunityIcon } from './forum-community-icon';
 
 interface ForumPostItemProps {
+  author?: PublicProfile;
+  authorHref?: string;
   defaultBookmarked?: boolean;
   href?: string;
   post: ForumPost;
@@ -95,6 +99,8 @@ const PostBody: React.FC<PostBodyProps> = ({ content }) => {
 };
 
 export const ForumPostItem: React.FC<ForumPostItemProps> = ({
+  author,
+  authorHref,
   defaultBookmarked = false,
   href,
   post,
@@ -103,27 +109,11 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
   onMore,
   onShare,
 }) => {
-  const [liked, setLiked] = React.useState(false);
   const [bookmarked, setBookmarked] = React.useState(defaultBookmarked);
-  const likeCount = post.stats.likes + (liked ? 1 : 0);
   const titleId = `post-title-${post.id}`;
+  const community = getForumCommunityById(post.communityId);
   const postContent = (
     <>
-      <header className="flex min-w-0 items-center gap-2">
-        <span
-          aria-hidden="true"
-          className="flex size-6 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-neutral-500"
-        >
-          <Hash className="size-3.5" />
-        </span>
-        <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-sm font-semibold text-foreground">{post.forum}</span>
-          <span aria-hidden="true" className="text-xs text-muted-foreground">
-            ·
-          </span>
-          <time className="shrink-0 text-xs text-muted-foreground">{post.publishedAt}</time>
-        </div>
-      </header>
       <h2
         id={titleId}
         className="mt-3 mb-0 text-lg leading-7 font-semibold tracking-tight text-foreground decoration-current decoration-1 underline-offset-[3px] group-hover/post-link:underline group-focus-visible/post-link:underline sm:text-xl sm:leading-8"
@@ -149,6 +139,40 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
             'transition-colors duration-150 hover:bg-neutral-50 focus-within:bg-neutral-50 active:bg-neutral-100',
         )}
       >
+        <header className="flex min-w-0 items-center gap-1.5">
+          {author && authorHref && (
+            <>
+              <Link
+                to={authorHref}
+                aria-label={`查看 ${author.displayName} 的主页`}
+                className="group/author inline-flex min-w-0 items-center gap-1.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
+              >
+                <UserAvatar profile={author} size="sm" />
+                <span className="truncate text-sm font-medium text-foreground group-hover/author:underline group-hover/author:underline-offset-[3px]">
+                  {author.displayName}
+                </span>
+              </Link>
+              <span aria-hidden="true" className="text-xs text-muted-foreground">
+                ·
+              </span>
+            </>
+          )}
+          <Link
+            to={forumCommunityPath(community.slug)}
+            className="group/community inline-flex min-w-0 items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
+          >
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-neutral-500 [&_svg]:size-3.5">
+              <ForumCommunityIcon icon={community.icon} />
+            </span>
+            <span className="truncate text-sm font-semibold text-foreground group-hover/community:underline group-hover/community:underline-offset-[3px]">
+              {community.name}
+            </span>
+          </Link>
+          <span aria-hidden="true" className="text-xs text-muted-foreground">
+            ·
+          </span>
+          <time className="shrink-0 text-xs text-muted-foreground">{post.publishedAt}</time>
+        </header>
         {href ? (
           <Link
             to={href}
@@ -160,29 +184,17 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
           postContent
         )}
         <footer className="mt-4 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-0.5">
-            <Toggle
-              pressed={liked}
-              onPressedChange={setLiked}
-              size="sm"
-              aria-label={liked ? '取消点赞' : '点赞'}
-              className="rounded-full px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary"
-            >
-              <Heart aria-hidden="true" className={liked ? 'fill-current' : undefined} />
-              <span className="tabular-nums">{likeCount}</span>
-            </Toggle>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              aria-label={`查看评论，共 ${post.stats.comments} 条`}
-              onClick={() => onComment?.(post.id)}
-              className="rounded-full px-2.5 text-muted-foreground hover:text-foreground"
-            >
-              <MessageCircle aria-hidden="true" />
-              <span className="tabular-nums">{post.stats.comments}</span>
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label={`查看评论，共 ${post.stats.comments} 条`}
+            onClick={() => onComment?.(post.id)}
+            className="rounded-full px-2.5 text-muted-foreground hover:text-foreground"
+          >
+            <MessageCircle aria-hidden="true" />
+            <span className="tabular-nums">{post.stats.comments}</span>
+          </Button>
           <div className="flex items-center gap-0.5">
             <Toggle
               pressed={bookmarked}

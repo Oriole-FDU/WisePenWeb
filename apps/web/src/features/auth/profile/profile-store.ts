@@ -1,9 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-interface ProfileOverrides {
+export interface ProfileOverrides {
   displayName?: string;
   bio?: string;
+  avatar?: string;
 }
 
 interface ProfileStore extends ProfileOverrides {

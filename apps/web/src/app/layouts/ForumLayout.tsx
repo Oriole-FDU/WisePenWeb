@@ -15,19 +15,21 @@ import {
 } from '@wisepen/base-components/components/sidebar';
 import { TooltipProvider } from '@wisepen/base-components/components/tooltip';
 import { cn } from 'cn';
-import { Bell, Bookmark, FilePenLine, History, House, Plus } from 'lucide-react';
+import { Bell, Bookmark, FilePenLine, History, House, Plus, UsersRound } from 'lucide-react';
 import type * as React from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { ProfileMenu } from '@/features/auth';
 import { ForumSearch } from '@/features/forum';
 
 import {
+  FORUM_COMMUNITIES_PATH,
   FORUM_DRAFTS_PATH,
   FORUM_FAVORITES_PATH,
   FORUM_HISTORY_PATH,
   FORUM_NEW_POST_PATH,
   FORUM_PATH,
   NOTIFICATIONS_PATH,
+  PROFILE_PATH,
   SETTINGS_PATH,
 } from '../routes/paths';
 import { AppFrame } from './AppFrame';
@@ -42,6 +44,8 @@ const headerIconButtonClass = cn(buttonVariants({ variant: 'ghost', size: 'icon'
 export const ForumLayout: React.FC = () => {
   const { pathname } = useLocation();
   const isForumHome = pathname === FORUM_PATH;
+  const isCommunities =
+    pathname === FORUM_COMMUNITIES_PATH || pathname.startsWith(`${FORUM_COMMUNITIES_PATH}/`);
   const isFavorites = pathname === FORUM_FAVORITES_PATH;
   const isDrafts = pathname === FORUM_DRAFTS_PATH;
   const isHistory = pathname === FORUM_HISTORY_PATH;
@@ -81,7 +85,10 @@ export const ForumLayout: React.FC = () => {
                   >
                     <Bell aria-hidden="true" />
                   </Link>
-                  <ProfileMenu settingsHref={SETTINGS_PATH} />
+                  <ProfileMenu
+                    profileHref={PROFILE_PATH}
+                    settingsHref={SETTINGS_PATH}
+                  />
                 </div>
               </div>
             </header>
@@ -103,6 +110,16 @@ export const ForumLayout: React.FC = () => {
                           >
                             <House aria-hidden="true" />
                             <span>论坛首页</span>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                          <SidebarMenuButton
+                            render={<NavLink to={FORUM_COMMUNITIES_PATH} />}
+                            isActive={isCommunities}
+                            tooltip="社区"
+                          >
+                            <UsersRound aria-hidden="true" />
+                            <span>社区</span>
                           </SidebarMenuButton>
                         </SidebarMenuItem>
                         <SidebarMenuItem>

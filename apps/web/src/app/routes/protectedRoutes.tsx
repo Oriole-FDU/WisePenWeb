@@ -4,6 +4,8 @@ import { AppLayout } from '@/app/layouts/AppLayout';
 import { ForumLayout } from '@/app/layouts/ForumLayout';
 import Page from '@/app/page';
 import {
+  ForumCommunityFeedPage,
+  ForumCommunityPage,
   ForumDraftsPage,
   ForumFavoritesPage,
   ForumHistoryPage,
@@ -12,9 +14,10 @@ import {
   NewPostPage,
 } from '@/features/forum';
 import { NotificationsPage } from '@/features/notifications';
+import { ProfilePage } from '@/features/profile';
 import { SettingsPage } from '@/features/settings';
 
-import { FORUM_PATH, HOME_PATH, NOTIFICATIONS_PATH, SETTINGS_PATH } from './paths';
+import { FORUM_PATH, HOME_PATH, NOTIFICATIONS_PATH, PROFILE_PATH, SETTINGS_PATH } from './paths';
 
 export const protectedRoutes: RouteObject[] = [
   {
@@ -28,6 +31,13 @@ export const protectedRoutes: RouteObject[] = [
         path: FORUM_PATH,
         children: [
           { index: true, Component: ForumPage },
+          {
+            path: 'communities',
+            children: [
+              { index: true, Component: ForumCommunityPage },
+              { path: ':communitySlug', Component: ForumCommunityFeedPage },
+            ],
+          },
           { path: 'drafts', Component: ForumDraftsPage },
           { path: 'favorites', Component: ForumFavoritesPage },
           { path: 'history', Component: ForumHistoryPage },
@@ -35,6 +45,8 @@ export const protectedRoutes: RouteObject[] = [
           { path: 'posts/:postId', Component: ForumPostDetailPage },
         ],
       },
+      { path: PROFILE_PATH, Component: ProfilePage },
+      { path: `${PROFILE_PATH}/:username`, Component: ProfilePage },
       { path: SETTINGS_PATH, Component: SettingsPage },
       { path: NOTIFICATIONS_PATH, Component: NotificationsPage },
     ],

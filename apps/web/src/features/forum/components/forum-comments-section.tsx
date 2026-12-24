@@ -39,7 +39,6 @@ export const ForumCommentsSection: React.FC<ForumCommentsSectionProps> = ({
         },
         publishedAt: '刚刚',
         content,
-        likes: 0,
       },
       ...current,
     ]);

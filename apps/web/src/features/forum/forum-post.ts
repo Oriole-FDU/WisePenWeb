@@ -1,3 +1,5 @@
+import type { ForumCommunityId } from './forum-community';
+
 export type ForumPostContent =
   | {
       kind: 'text';
@@ -14,13 +16,13 @@ export type ForumPostContent =
     };
 
 export interface ForumPostStats {
-  likes: number;
   comments: number;
 }
 
 export interface ForumPost {
   id: string;
-  forum: string;
+  authorUid: string;
+  communityId: ForumCommunityId;
   publishedAt: string;
   title: string;
   content: ForumPostContent;

@@ -1,5 +1,11 @@
 import * as React from 'react';
 import { useParams } from 'react-router';
+import {
+  getPublicProfile,
+  type PublicProfile,
+  useCurrentUserProfile,
+  userProfilePath,
+} from '@/features/auth';
 
 import { ForumBackButton } from './components/forum-back-button';
 import { ForumColumn } from './components/forum-column';
@@ -12,7 +18,21 @@ import { FORUM_HOME_PATH } from './forum-routes';
 
 export const ForumPostDetailPage: React.FC = () => {
   const { postId } = useParams();
+  const currentProfile = useCurrentUserProfile();
   const post = forumFeedPosts.find((item) => item.id === postId);
+  let author: PublicProfile | undefined;
+  if (post) {
+    if (currentProfile.username === post.authorUid) {
+      author = {
+        username: post.authorUid,
+        displayName: currentProfile.displayName ?? post.authorUid,
+        avatar: currentProfile.avatar,
+        bio: currentProfile.bio,
+      };
+    } else {
+      author = getPublicProfile(post.authorUid);
+    }
+  }
   React.useEffect(() => {
     if (post) recordPostView(post.id);
   }, [post]);
@@ -33,7 +53,11 @@ export const ForumPostDetailPage: React.FC = () => {
     <ForumColumn className="py-4 sm:py-6">
       <ForumBackButton to={FORUM_HOME_PATH} />
       <div className="mt-2">
-        <ForumPostItem post={post} />
+        <ForumPostItem
+          post={post}
+          author={author}
+          authorHref={author ? userProfilePath(author.username) : undefined}
+        />
       </div>
       <ForumCommentsSection
         key={post.id}

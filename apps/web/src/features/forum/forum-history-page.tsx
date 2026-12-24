@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Link } from 'react-router';
 
 import { ForumColumn } from './components/forum-column';
+import { getForumCommunityById } from './forum-community';
 import { forumFeedPosts } from './forum-feed';
 import {
   clearRecentPostViews,
@@ -69,7 +70,9 @@ export const ForumHistoryPage: React.FC = () => {
                   className="group/history block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
                 >
                   <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                    <span className="font-medium text-foreground">{entry.post.forum}</span>
+                    <span className="font-medium text-foreground">
+                      {getForumCommunityById(entry.post.communityId).name}
+                    </span>
                     <span aria-hidden="true">·</span>
                     <time>浏览于 {formatViewedAt(entry.view.viewedAt)}</time>
                   </div>
@@ -96,7 +99,7 @@ export const ForumHistoryPage: React.FC = () => {
             </p>
           </div>
           <Link to={FORUM_HOME_PATH} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-            去论坛看看
+            去社区看看
           </Link>
         </div>
       )}

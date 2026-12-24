@@ -8,7 +8,7 @@ import { forumPostPath } from './forum-routes';
 export const ForumPage: React.FC = () => {
   return (
     <ForumColumn>
-      <section aria-label="论坛帖子" className="divide-y divide-border">
+      <section aria-label="社区帖子" className="divide-y divide-border">
         {forumFeedPosts.map((post) => (
           <ForumPostItem key={post.id} post={post} href={forumPostPath(post.id)} />
         ))}

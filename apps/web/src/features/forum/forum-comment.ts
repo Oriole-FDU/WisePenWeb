@@ -1,4 +1,5 @@
 export interface ForumCommentAuthor {
+  uid?: string;
   username: string;
   avatarUrl?: string;
   avatarClassName?: string;
@@ -9,6 +10,5 @@ export interface ForumComment {
   author: ForumCommentAuthor;
   publishedAt: string;
   content: string;
-  likes: number;
   replies?: ForumComment[];
 }

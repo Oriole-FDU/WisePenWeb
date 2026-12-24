@@ -2,108 +2,169 @@ import { Button } from '@wisepen/base-components/components/button';
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from '@wisepen/base-components/components/field';
 import { Input } from '@wisepen/base-components/components/input';
 import { Textarea } from '@wisepen/base-components/components/textarea';
-import { Check } from 'lucide-react';
+import { Check, Pencil } from 'lucide-react';
 import * as React from 'react';
-import { UserAvatar, useCurrentUserProfile, useProfileStore } from '@/features/auth';
-import { FORUM_HOME_PATH, ForumBackButton, ForumColumn } from '@/features/forum';
+import {
+  AVATAR_ACCEPT,
+  PROFILE_PATH,
+  readAvatarAsDataUrl,
+  UserAvatar,
+  useCurrentUserProfile,
+  useProfileStore,
+  validateAvatarFile,
+} from '@/features/auth';
+import { ForumBackButton, ForumColumn } from '@/features/forum';
 
 export const SettingsPage: React.FC = () => {
   const profile = useCurrentUserProfile();
   const storedBio = useProfileStore((state) => state.bio);
+  const storedAvatar = useProfileStore((state) => state.avatar);
   const updateProfile = useProfileStore((state) => state.updateProfile);
   const [displayName, setDisplayName] = React.useState(profile.nickname ?? '');
   const [bio, setBio] = React.useState(storedBio ?? '');
+  const [avatar, setAvatar] = React.useState<string | undefined>(storedAvatar);
+  const [avatarError, setAvatarError] = React.useState<string>();
+  const [avatarPending, setAvatarPending] = React.useState(false);
   const [saved, setSaved] = React.useState(false);
+  const avatarInputId = React.useId();
+  const avatarErrorId = `${avatarInputId}-error`;
+  const usernameDescriptionId = React.useId();
+  const avatarInputRef = React.useRef<HTMLInputElement>(null);
+
+  async function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    setSaved(false);
+    const validationError = validateAvatarFile(file);
+    if (validationError) {
+      input.value = '';
+      setAvatarError(validationError);
+      return;
+    }
+
+    setAvatarError(undefined);
+    setAvatarPending(true);
+    try {
+      setAvatar(await readAvatarAsDataUrl(file));
+    } catch {
+      input.value = '';
+      setAvatarError('图片读取失败，请重试');
+    } finally {
+      setAvatarPending(false);
+    }
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (avatarPending) return;
+
+    const nextDisplayName = displayName.trim();
+    const nextBio = bio.trim();
     updateProfile({
-      displayName: displayName.trim() || undefined,
-      bio: bio.trim() || undefined,
+      displayName: nextDisplayName || undefined,
+      bio: nextBio || undefined,
+      avatar,
     });
+    setDisplayName(nextDisplayName);
+    setBio(nextBio);
+    setAvatarError(undefined);
     setSaved(true);
   }
 
   return (
     <ForumColumn className="py-4 sm:py-6">
-      <div className="px-4 pb-10">
+      <div className="px-4 pb-6">
         <div className="pb-3">
-          <ForumBackButton to={FORUM_HOME_PATH} />
+          <ForumBackButton to={PROFILE_PATH} />
         </div>
-        <header className="border-b pb-5">
-        <h1 className="m-0 text-2xl font-semibold tracking-tight text-foreground">编辑个人资料</h1>
-        <p className="m-0 mt-1.5 text-sm text-muted-foreground">
-          管理你在论坛中展示的个人信息。
-        </p>
-      </header>
-      <form onSubmit={handleSubmit} className="mt-6 space-y-6">
-        <div className="flex items-center gap-4 rounded-lg border bg-neutral-50/60 p-4">
-          <UserAvatar />
-          <div className="min-w-0">
-            <p className="m-0 truncate text-sm font-semibold text-foreground">
-              {profile.displayName ?? '用户'}
-            </p>
-            {profile.username && (
-              <p className="m-0 mt-0.5 truncate text-xs text-muted-foreground">@{profile.username}</p>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <FieldGroup className="gap-6">
+            <div className="space-y-2">
+              <div className="flex items-start gap-4">
+                <div className="shrink-0 space-y-2">
+                  <FieldLabel htmlFor={avatarInputId}>头像</FieldLabel>
+                  <div className="group/avatar relative w-fit">
+                    <UserAvatar profile={{ avatar, displayName: profile.displayName }} size="xl" />
+                    <input
+                      ref={avatarInputRef}
+                      id={avatarInputId}
+                      type="file"
+                      accept={AVATAR_ACCEPT}
+                      disabled={avatarPending}
+                      aria-busy={avatarPending}
+                      aria-invalid={Boolean(avatarError)}
+                      aria-describedby={avatarError ? avatarErrorId : undefined}
+                      className="sr-only"
+                      onChange={(event) => void handleAvatarChange(event)}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon-sm"
+                      disabled={avatarPending}
+                      aria-label="更换头像"
+                      title="更换头像"
+                      onClick={() => avatarInputRef.current?.click()}
+                      className="absolute right-0 bottom-0 rounded-full bg-background opacity-0 shadow-sm transition-opacity group-hover/avatar:opacity-100 group-focus-within/avatar:opacity-100 focus-visible:opacity-100"
+                    >
+                      <Pencil aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+                <Field className="min-w-0 flex-1 gap-2">
+                  <FieldLabel htmlFor="settings-username">用户名</FieldLabel>
+                  <Input
+                    id="settings-username"
+                    value={displayName}
+                    maxLength={32}
+                    aria-describedby={profile.username ? usernameDescriptionId : undefined}
+                    onChange={(event) => {
+                      setDisplayName(event.target.value);
+                      setSaved(false);
+                    }}
+                  />
+                  {profile.username && (
+                    <FieldDescription id={usernameDescriptionId} className="mt-0 text-xs">
+                      @{profile.username}
+                    </FieldDescription>
+                  )}
+                </Field>
+              </div>
+              <FieldError id={avatarErrorId}>{avatarError}</FieldError>
+            </div>
+            <Field className="gap-2">
+              <FieldLabel htmlFor="settings-bio">个人简介</FieldLabel>
+              <Textarea
+                id="settings-bio"
+                value={bio}
+                maxLength={160}
+                className="min-h-24 resize-none"
+                onChange={(event) => {
+                  setBio(event.target.value);
+                  setSaved(false);
+                }}
+              />
+            </Field>
+          </FieldGroup>
+          <div className="flex items-center justify-end gap-4">
+            {saved && (
+              <span role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Check aria-hidden="true" className="size-4" />
+                已保存
+              </span>
             )}
+            <Button type="submit" disabled={avatarPending}>
+              保存修改
+            </Button>
           </div>
-        </div>
-        <FieldGroup className="gap-5">
-          <Field className="gap-2">
-            <FieldLabel htmlFor="settings-username">用户名</FieldLabel>
-            <Input
-              id="settings-username"
-              value={profile.username ?? ''}
-              readOnly
-              disabled
-              className="bg-neutral-50"
-            />
-            <FieldDescription>用户名用于登录和身份识别，暂时不可修改。</FieldDescription>
-          </Field>
-          <Field className="gap-2">
-            <FieldLabel htmlFor="settings-display-name">显示名称</FieldLabel>
-            <Input
-              id="settings-display-name"
-              value={displayName}
-              maxLength={32}
-              placeholder="输入显示名称"
-              onChange={(event) => {
-                setDisplayName(event.target.value);
-                setSaved(false);
-              }}
-            />
-            <FieldDescription>留空时会使用账号默认名称。</FieldDescription>
-          </Field>
-          <Field className="gap-2">
-            <FieldLabel htmlFor="settings-bio">个人简介</FieldLabel>
-            <Textarea
-              id="settings-bio"
-              value={bio}
-              maxLength={160}
-              placeholder="简单介绍一下自己"
-              className="min-h-24 resize-none"
-              onChange={(event) => {
-                setBio(event.target.value);
-                setSaved(false);
-              }}
-            />
-            <FieldDescription>{bio.length}/160</FieldDescription>
-          </Field>
-        </FieldGroup>
-        <div className="flex items-center justify-end gap-3 border-t pt-5">
-          {saved && (
-            <span role="status" className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Check aria-hidden="true" className="size-4" />
-              已保存
-            </span>
-          )}
-          <Button type="submit">保存修改</Button>
-        </div>
         </form>
       </div>
     </ForumColumn>

@@ -8,6 +8,9 @@ export interface CurrentUserProfile {
   username?: string;
   nickname?: string;
   displayName?: string;
+  defaultDisplayName?: string;
+  avatar?: string;
+  bio?: string;
 }
 
 export function useCurrentUserProfile(): CurrentUserProfile {
@@ -20,11 +23,17 @@ export function useCurrentUserProfile(): CurrentUserProfile {
     select: (user) => (user.userId === userId ? user.userInfo : undefined),
   });
   const displayNameOverride = useProfileStore((state) => state.displayName?.trim());
-  const nickname = displayNameOverride || data?.nickname?.trim() || undefined;
+  const avatar = useProfileStore((state) => state.avatar?.trim() || undefined);
+  const bio = useProfileStore((state) => state.bio?.trim() || undefined);
+  const accountNickname = data?.nickname?.trim() || undefined;
+  const nickname = displayNameOverride || accountNickname;
   return {
     username: data?.username,
     nickname,
     displayName: nickname || data?.username,
+    defaultDisplayName: accountNickname || data?.username,
+    avatar,
+    bio,
   };
 }
 

@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Link } from 'react-router';
 
 import { ForumColumn } from './components/forum-column';
+import { getForumCommunityById } from './forum-community';
 import {
   deletePostDraft,
   draftPreview,
@@ -38,7 +39,9 @@ export const ForumDraftsPage: React.FC = () => {
                   className="group/draft block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
                 >
                   <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                    <span className="font-medium text-foreground">{draft.forum}</span>
+                    <span className="font-medium text-foreground">
+                      {getForumCommunityById(draft.communityId).name}
+                    </span>
                     <span aria-hidden="true">·</span>
                     <time>更新于 {formatDraftTime(draft.updatedAt)}</time>
                   </div>

@@ -1,16 +1,34 @@
-const POST_DRAFTS_KEY = 'wisepen:forum:post-drafts';
+import { type PostAttachment, parsePostAttachments } from './forum-attachments';
+import {
+  type ForumCommunityId,
+  findForumCommunityByName,
+  forumCommunityIds,
+} from './forum-community';
 
-export const FORUMS = ['前端开发', '设计交流', '作品分享', '校园生活'];
+export type { PostAttachment } from './forum-attachments';
+
+const POST_DRAFTS_KEY = 'wisepen:forum:post-drafts';
 
 export interface PostDraft {
   id: string;
   title: string;
-  forum: string;
+  communityId: ForumCommunityId;
   contentMarkdown: string;
+  attachments: PostAttachment[];
   updatedAt: string;
 }
 
-function isPostDraft(value: unknown): value is PostDraft {
+interface StoredPostDraft {
+  id: string;
+  title: string;
+  contentMarkdown: string;
+  communityId?: unknown;
+  forum?: unknown;
+  attachments?: unknown;
+  updatedAt: string;
+}
+
+function isStoredPostDraft(value: unknown): value is StoredPostDraft {
   return (
     value !== null &&
     typeof value === 'object' &&
@@ -18,13 +36,22 @@ function isPostDraft(value: unknown): value is PostDraft {
     typeof value.id === 'string' &&
     'title' in value &&
     typeof value.title === 'string' &&
-    'forum' in value &&
-    typeof value.forum === 'string' &&
     'contentMarkdown' in value &&
     typeof value.contentMarkdown === 'string' &&
     'updatedAt' in value &&
     typeof value.updatedAt === 'string'
   );
+}
+
+function resolveCommunityId(value: unknown): ForumCommunityId {
+  if (typeof value === 'string') {
+    if (forumCommunityIds.includes(value as ForumCommunityId)) {
+      return value as ForumCommunityId;
+    }
+    const legacyCommunity = findForumCommunityByName(value);
+    if (legacyCommunity) return legacyCommunity.id;
+  }
+  return forumCommunityIds[0];
 }
 
 export function readPostDrafts(): PostDraft[] {
@@ -34,10 +61,14 @@ export function readPostDrafts(): PostDraft[] {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return parsed
-      .filter(isPostDraft)
+      .filter(isStoredPostDraft)
       .map((draft) => ({
-        ...draft,
-        forum: FORUMS.includes(draft.forum) ? draft.forum : FORUMS[0],
+        id: draft.id,
+        title: draft.title,
+        communityId: resolveCommunityId(draft.communityId ?? draft.forum),
+        contentMarkdown: draft.contentMarkdown,
+        updatedAt: draft.updatedAt,
+        attachments: parsePostAttachments(draft.attachments),
       }))
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   } catch {
@@ -54,9 +85,14 @@ function writePostDrafts(drafts: PostDraft[]) {
 }
 
 export function savePostDraft(draft: PostDraft): PostDraft[] {
-  const next = [draft, ...readPostDrafts().filter((item) => item.id !== draft.id)].sort((a, b) =>
-    b.updatedAt.localeCompare(a.updatedAt),
-  );
+  const storedDraft: PostDraft = {
+    ...draft,
+    attachments: parsePostAttachments(draft.attachments),
+  };
+  const next = [
+    storedDraft,
+    ...readPostDrafts().filter((item) => item.id !== storedDraft.id),
+  ].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   writePostDrafts(next);
   return next;
 }

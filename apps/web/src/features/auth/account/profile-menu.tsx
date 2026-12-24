@@ -6,7 +6,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@wisepen/base-components/components/dropdown-menu';
-import { LogOut, UserPen } from 'lucide-react';
+import { LogOut, Settings, UserRound } from 'lucide-react';
 import type * as React from 'react';
 import { Link } from 'react-router';
 
@@ -15,10 +15,11 @@ import { useCurrentUserProfile } from '../session/use-current-user';
 import { UserAvatar } from './user-avatar';
 
 interface ProfileMenuProps {
+  profileHref: string;
   settingsHref: string;
 }
 
-export const ProfileMenu: React.FC<ProfileMenuProps> = ({ settingsHref }) => {
+export const ProfileMenu: React.FC<ProfileMenuProps> = ({ profileHref, settingsHref }) => {
   const profile = useCurrentUserProfile();
   const signOut = useSessionStore((state) => state.signOut);
   const canSignOutNow = useSessionStore(canSignOut);
@@ -36,11 +37,11 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({ settingsHref }) => {
         }
         aria-label={`个人菜单，${label}`}
       >
-        <UserAvatar />
+        <UserAvatar profile={profile} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-64 p-1.5">
         <div className="flex items-center gap-3 px-2 py-2">
-          <UserAvatar />
+          <UserAvatar profile={profile} />
           <div className="min-w-0">
             <p className="m-0 truncate text-sm font-semibold text-foreground">{label}</p>
             {profile.username && (
@@ -50,9 +51,13 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({ settingsHref }) => {
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
+          <DropdownMenuItem render={<Link to={profileHref} />}>
+            <UserRound aria-hidden="true" />
+            个人主页
+          </DropdownMenuItem>
           <DropdownMenuItem render={<Link to={settingsHref} />}>
-            <UserPen aria-hidden="true" />
-            编辑详情
+            <Settings aria-hidden="true" />
+            设置
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"

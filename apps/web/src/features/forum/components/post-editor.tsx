@@ -33,10 +33,15 @@ import styles from './post-editor.module.scss';
 
 interface PostEditorProps {
   initialMarkdown?: string;
+  invalid?: boolean;
   onChange: (markdown: string) => void;
 }
 
-export const PostEditor: React.FC<PostEditorProps> = ({ initialMarkdown = '', onChange }) => {
+export const PostEditor: React.FC<PostEditorProps> = ({
+  initialMarkdown = '',
+  invalid = false,
+  onChange,
+}) => {
   const [linkOpen, setLinkOpen] = React.useState(false);
   const [linkUrl, setLinkUrl] = React.useState('');
   const [imageOpen, setImageOpen] = React.useState(false);
@@ -118,7 +123,12 @@ export const PostEditor: React.FC<PostEditorProps> = ({ initialMarkdown = '', on
 
   return (
     <>
-      <div className="overflow-hidden rounded-lg border border-input bg-white">
+      <div
+        aria-invalid={invalid || undefined}
+        className={`overflow-hidden rounded-lg border bg-white ${
+          invalid ? 'border-destructive' : 'border-input'
+        }`}
+      >
         <div className="flex flex-wrap items-center gap-0.5 border-b bg-neutral-50/70 p-1.5">
           <Toggle
             size="sm"

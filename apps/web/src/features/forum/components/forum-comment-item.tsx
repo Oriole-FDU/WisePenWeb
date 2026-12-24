@@ -1,9 +1,10 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@wisepen/base-components/components/avatar';
 import { Button } from '@wisepen/base-components/components/button';
-import { Toggle } from '@wisepen/base-components/components/toggle';
 import { cn } from 'cn';
-import { Ellipsis, Heart, MessageCircle } from 'lucide-react';
-import * as React from 'react';
+import { Ellipsis, MessageCircle } from 'lucide-react';
+import type * as React from 'react';
+import { Link } from 'react-router';
+import { userProfilePath } from '@/features/auth';
 
 import type { ForumComment } from '../forum-comment';
 
@@ -20,9 +21,7 @@ export const ForumCommentItem: React.FC<ForumCommentItemProps> = ({
   onMore,
   onReply,
 }) => {
-  const [liked, setLiked] = React.useState(false);
   const initial = Array.from(comment.author.username)[0] ?? '?';
-  const likeCount = comment.likes + (liked ? 1 : 0);
 
   return (
     <article
@@ -39,34 +38,31 @@ export const ForumCommentItem: React.FC<ForumCommentItemProps> = ({
         </Avatar>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="text-sm font-medium text-foreground">{comment.author.username}</span>
+            {comment.author.uid ? (
+              <Link
+                to={userProfilePath(comment.author.uid)}
+                className="rounded-sm text-sm font-medium text-foreground underline-offset-[3px] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                {comment.author.username}
+              </Link>
+            ) : (
+              <span className="text-sm font-medium text-foreground">{comment.author.username}</span>
+            )}
             <time className="text-xs text-muted-foreground">{comment.publishedAt}</time>
           </div>
           <p className="mt-1.5 mb-0 text-sm leading-6 text-foreground">{comment.content}</p>
           <div className="mt-2 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-0.5">
-              <Toggle
-                pressed={liked}
-                onPressedChange={setLiked}
-                size="sm"
-                aria-label={liked ? '取消点赞' : '点赞评论'}
-                className="rounded-full px-2 text-muted-foreground hover:bg-muted hover:text-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary"
-              >
-                <Heart aria-hidden="true" className={liked ? 'fill-current' : undefined} />
-                <span className="text-xs tabular-nums">{likeCount}</span>
-              </Toggle>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                aria-label="回复评论"
-                title="回复"
-                onClick={() => onReply?.(comment.id)}
-                className="rounded-full px-2 text-muted-foreground hover:text-foreground"
-              >
-                <MessageCircle aria-hidden="true" />
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label="回复评论"
+              title="回复"
+              onClick={() => onReply?.(comment.id)}
+              className="rounded-full px-2 text-muted-foreground hover:text-foreground"
+            >
+              <MessageCircle aria-hidden="true" />
+            </Button>
             <Button
               type="button"
               variant="ghost"
