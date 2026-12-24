@@ -92,7 +92,7 @@ export const ForumCommunityFeedPage: React.FC = () => {
           size="sm"
           aria-label={membershipLabel}
           title={membershipLabel}
-          className="shrink-0 rounded-full px-2.5 text-muted-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary"
+          className="shrink-0 rounded-full px-2.5 text-muted-foreground aria-pressed:bg-signal-soft aria-pressed:text-signal-ink hover:aria-pressed:bg-signal-soft hover:aria-pressed:text-signal-ink"
         >
           {joined ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
           {joined ? '已加入' : '加入'}

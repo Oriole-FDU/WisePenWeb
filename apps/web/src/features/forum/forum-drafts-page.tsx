@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Link } from 'react-router';
 
 import { ForumColumn } from './components/forum-column';
+import { ForumPageHeading } from './components/forum-page-heading';
 import { getForumCommunityById } from './forum-community';
 import {
   deletePostDraft,
@@ -24,8 +25,9 @@ export const ForumDraftsPage: React.FC = () => {
 
   return (
     <ForumColumn className="py-4 sm:py-6">
+      <ForumPageHeading id="drafts-title" title="草稿箱" className="mx-4" />
       {drafts.length > 0 ? (
-        <section aria-label="草稿箱" className="divide-y divide-border">
+        <section aria-labelledby="drafts-title" className="divide-y divide-border">
           {drafts.map((draft) => {
             const preview = draftPreview(draft.contentMarkdown);
             const editPath = forumDraftEditPath(draft.id);

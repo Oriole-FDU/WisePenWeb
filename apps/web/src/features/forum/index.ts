@@ -2,6 +2,7 @@ export { ForumBackButton } from './components/forum-back-button';
 export { ForumColumn } from './components/forum-column';
 export { ForumCommentItem } from './components/forum-comment-item';
 export { ForumCommentsSection } from './components/forum-comments-section';
+export { ForumPageHeading } from './components/forum-page-heading';
 export { ForumPostItem } from './components/forum-post-item';
 export { ForumSearch } from './components/forum-search';
 export { ForumCommunityFeedPage } from './forum-community-feed-page';

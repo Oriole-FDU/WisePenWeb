@@ -16,6 +16,7 @@ export type ForumPostContent =
     };
 
 export interface ForumPostStats {
+  likes: number;
   comments: number;
 }
 

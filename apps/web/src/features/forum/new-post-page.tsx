@@ -14,8 +14,8 @@ import { Check, FileText, Image as ImageIcon, Save, Send } from 'lucide-react';
 import * as React from 'react';
 import { useSearchParams } from 'react-router';
 
-import { ForumBackButton } from './components/forum-back-button';
 import { ForumColumn } from './components/forum-column';
+import { ForumPageHeading } from './components/forum-page-heading';
 import { PostAttachments } from './components/post-attachments';
 import { PostEditor } from './components/post-editor';
 import {
@@ -146,16 +146,14 @@ export const NewPostPage: React.FC = () => {
   if (published) {
     return (
       <ForumColumn className="py-4 sm:py-6">
+        <ForumPageHeading
+          id="new-post-published-title"
+          title="帖子已发布"
+          backTo={FORUM_HOME_PATH}
+          className="mx-4"
+        />
         <div className="px-4 pb-10">
-          <header className="border-b pb-5">
-            <h1 className="m-0 flex items-center gap-2 text-2xl font-semibold tracking-tight text-foreground">
-              <span className="flex size-7 items-center justify-center rounded-full bg-neutral-100 text-neutral-600">
-                <Check aria-hidden="true" className="size-4" />
-              </span>
-              帖子已发布
-            </h1>
-          </header>
-          <div className="mt-6 rounded-lg border bg-neutral-50/60 p-4">
+          <div className="rounded-lg border bg-neutral-50/60 p-4">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
               <span className="font-semibold text-foreground">{published.title}</span>
               <span className="text-xs text-muted-foreground">
@@ -207,7 +205,6 @@ export const NewPostPage: React.FC = () => {
             >
               继续发帖
             </Button>
-            <ForumBackButton to={FORUM_HOME_PATH} />
           </div>
         </div>
       </ForumColumn>
@@ -216,11 +213,14 @@ export const NewPostPage: React.FC = () => {
 
   return (
     <ForumColumn className="py-4 sm:py-6">
+      <ForumPageHeading
+        id="new-post-page-title"
+        title="发帖"
+        backTo={FORUM_HOME_PATH}
+        className="mx-4"
+      />
       <form onSubmit={handleSubmit} autoComplete="off" className="px-4 pb-6">
-        <div className="pb-3">
-          <ForumBackButton to={FORUM_HOME_PATH} />
-        </div>
-        <FieldGroup className="mt-6 gap-5">
+        <FieldGroup className="gap-5">
           <Field className="gap-2">
             <FieldLabel htmlFor="new-post-community">社区</FieldLabel>
             <NativeSelect
@@ -282,13 +282,21 @@ export const NewPostPage: React.FC = () => {
         </FieldGroup>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           {draftSaved && (
-            <span role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span
+              role="status"
+              className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            >
               <Check aria-hidden="true" className="size-3.5" />
               草稿已保存
             </span>
           )}
           <div className="ml-auto flex items-center gap-2">
-            <Button type="button" variant="outline" disabled={!canSaveDraft} onClick={handleSaveDraft}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!canSaveDraft}
+              onClick={handleSaveDraft}
+            >
               <Save aria-hidden="true" />
               保存草稿
             </Button>

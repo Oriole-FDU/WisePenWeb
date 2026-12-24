@@ -20,6 +20,7 @@ import type * as React from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { ProfileMenu } from '@/features/auth';
 import { ForumSearch } from '@/features/forum';
+import { useUnreadNotificationCount } from '@/features/notifications';
 
 import {
   FORUM_COMMUNITIES_PATH,
@@ -40,9 +41,12 @@ function sidebarDefaultOpen(): boolean {
 }
 
 const headerIconButtonClass = cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'rounded-full');
+const FORUM_SIDEBAR_WIDTH = '18rem';
+const forumSidebarItemClass = 'h-10 text-base group-data-[collapsible=icon]:text-sm';
 
 export const ForumLayout: React.FC = () => {
   const { pathname } = useLocation();
+  const unreadCount = useUnreadNotificationCount();
   const isForumHome = pathname === FORUM_PATH;
   const isCommunities =
     pathname === FORUM_COMMUNITIES_PATH || pathname.startsWith(`${FORUM_COMMUNITIES_PATH}/`);
@@ -52,7 +56,11 @@ export const ForumLayout: React.FC = () => {
 
   return (
     <TooltipProvider>
-      <SidebarProvider className="block" defaultOpen={sidebarDefaultOpen()}>
+      <SidebarProvider
+        className="block"
+        defaultOpen={sidebarDefaultOpen()}
+        style={{ '--sidebar-width': FORUM_SIDEBAR_WIDTH } as React.CSSProperties}
+      >
         <AppFrame
           header={
             <header className="sticky top-0 z-20 h-14 border-b bg-card text-card-foreground">
@@ -79,11 +87,17 @@ export const ForumLayout: React.FC = () => {
                   </Link>
                   <Link
                     to={NOTIFICATIONS_PATH}
-                    aria-label="通知"
-                    title="通知"
-                    className={headerIconButtonClass}
+                    aria-label={unreadCount > 0 ? `通知，${unreadCount} 条未读` : '通知'}
+                    title={unreadCount > 0 ? `通知，${unreadCount} 条未读` : '通知'}
+                    className={cn(headerIconButtonClass, 'relative')}
                   >
                     <Bell aria-hidden="true" />
+                    {unreadCount > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-signal ring-2 ring-card"
+                      />
+                    )}
                   </Link>
                   <ProfileMenu
                     profileHref={PROFILE_PATH}
@@ -97,19 +111,23 @@ export const ForumLayout: React.FC = () => {
           <div className="flex min-h-0 flex-1">
             <Sidebar collapsible="icon" className="top-14 h-[calc(100svh_-_3.5rem)]">
               <SidebarContent>
-                <SidebarGroup>
-                  <SidebarGroupLabel>导航</SidebarGroupLabel>
+                <SidebarGroup className="gap-1 p-4 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-2">
+                  <SidebarGroupLabel className="h-8 px-2 text-sm">导航</SidebarGroupLabel>
                   <SidebarGroupContent>
                     <nav aria-label="论坛导航">
-                      <SidebarMenu>
+                      <SidebarMenu className="gap-1 group-data-[collapsible=icon]:gap-0">
                         <SidebarMenuItem>
                           <SidebarMenuButton
                             render={<NavLink to={FORUM_PATH} end />}
                             isActive={isForumHome}
-                            tooltip="论坛首页"
+                            tooltip="首页"
+                            className={cn(
+                              forumSidebarItemClass,
+                              isForumHome && '[&>svg]:text-signal-ink',
+                            )}
                           >
                             <House aria-hidden="true" />
-                            <span>论坛首页</span>
+                            <span>首页</span>
                           </SidebarMenuButton>
                         </SidebarMenuItem>
                         <SidebarMenuItem>
@@ -117,6 +135,10 @@ export const ForumLayout: React.FC = () => {
                             render={<NavLink to={FORUM_COMMUNITIES_PATH} />}
                             isActive={isCommunities}
                             tooltip="社区"
+                            className={cn(
+                              forumSidebarItemClass,
+                              isCommunities && '[&>svg]:text-signal-ink',
+                            )}
                           >
                             <UsersRound aria-hidden="true" />
                             <span>社区</span>
@@ -127,6 +149,10 @@ export const ForumLayout: React.FC = () => {
                             render={<NavLink to={FORUM_HISTORY_PATH} />}
                             isActive={isHistory}
                             tooltip="最近浏览"
+                            className={cn(
+                              forumSidebarItemClass,
+                              isHistory && '[&>svg]:text-signal-ink',
+                            )}
                           >
                             <History aria-hidden="true" />
                             <span>最近浏览</span>
@@ -137,6 +163,10 @@ export const ForumLayout: React.FC = () => {
                             render={<NavLink to={FORUM_FAVORITES_PATH} />}
                             isActive={isFavorites}
                             tooltip="我的收藏"
+                            className={cn(
+                              forumSidebarItemClass,
+                              isFavorites && '[&>svg]:text-signal-ink',
+                            )}
                           >
                             <Bookmark aria-hidden="true" />
                             <span>我的收藏</span>
@@ -147,6 +177,10 @@ export const ForumLayout: React.FC = () => {
                             render={<NavLink to={FORUM_DRAFTS_PATH} />}
                             isActive={isDrafts}
                             tooltip="草稿箱"
+                            className={cn(
+                              forumSidebarItemClass,
+                              isDrafts && '[&>svg]:text-signal-ink',
+                            )}
                           >
                             <FilePenLine aria-hidden="true" />
                             <span>草稿箱</span>
