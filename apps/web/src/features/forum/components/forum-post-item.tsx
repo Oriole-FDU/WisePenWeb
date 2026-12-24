@@ -17,8 +17,10 @@ import { Link } from 'react-router';
 import type { ForumPost, ForumPostContent } from '../forum-post';
 
 interface ForumPostItemProps {
+  defaultBookmarked?: boolean;
   href?: string;
   post: ForumPost;
+  onBookmarkChange?: (bookmarked: boolean) => void;
   onComment?: (postId: string) => void;
   onMore?: (postId: string) => void;
   onShare?: (postId: string) => void;
@@ -93,14 +95,16 @@ const PostBody: React.FC<PostBodyProps> = ({ content }) => {
 };
 
 export const ForumPostItem: React.FC<ForumPostItemProps> = ({
+  defaultBookmarked = false,
   href,
   post,
+  onBookmarkChange,
   onComment,
   onMore,
   onShare,
 }) => {
   const [liked, setLiked] = React.useState(false);
-  const [bookmarked, setBookmarked] = React.useState(false);
+  const [bookmarked, setBookmarked] = React.useState(defaultBookmarked);
   const likeCount = post.stats.likes + (liked ? 1 : 0);
   const titleId = `post-title-${post.id}`;
   const postContent = (
@@ -182,7 +186,10 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
           <div className="flex items-center gap-0.5">
             <Toggle
               pressed={bookmarked}
-              onPressedChange={setBookmarked}
+              onPressedChange={(nextBookmarked) => {
+                setBookmarked(nextBookmarked);
+                onBookmarkChange?.(nextBookmarked);
+              }}
               size="sm"
               aria-label={bookmarked ? '取消收藏' : '收藏'}
               className="size-7 min-w-0 rounded-full px-0 text-muted-foreground hover:bg-muted hover:text-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary"

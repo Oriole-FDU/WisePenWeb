@@ -16,7 +16,7 @@ export const AppFrame: React.FC<AppFrameProps> = ({ children, header }) => {
         <IdentityRecoveryFeedback />
         <SignOutFeedback />
       </div>
-      <div className="flex flex-1 flex-col" inert={!canAct}>
+      <div className="flex flex-1 flex-col bg-white" inert={!canAct}>
         {children ?? <Outlet />}
       </div>
     </div>

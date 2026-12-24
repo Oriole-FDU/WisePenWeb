@@ -1,10 +1,5 @@
 import { buttonVariants } from '@wisepen/base-components/components/button';
 import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from '@wisepen/base-components/components/input-group';
-import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
@@ -20,12 +15,16 @@ import {
 } from '@wisepen/base-components/components/sidebar';
 import { TooltipProvider } from '@wisepen/base-components/components/tooltip';
 import { cn } from 'cn';
-import { Bell, House, Plus, Search } from 'lucide-react';
+import { Bell, Bookmark, FilePenLine, History, House, Plus } from 'lucide-react';
 import type * as React from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import { UserAvatar } from '@/features/auth';
+import { ProfileMenu } from '@/features/auth';
+import { ForumSearch } from '@/features/forum';
 
 import {
+  FORUM_DRAFTS_PATH,
+  FORUM_FAVORITES_PATH,
+  FORUM_HISTORY_PATH,
   FORUM_NEW_POST_PATH,
   FORUM_PATH,
   NOTIFICATIONS_PATH,
@@ -43,6 +42,9 @@ const headerIconButtonClass = cn(buttonVariants({ variant: 'ghost', size: 'icon'
 export const ForumLayout: React.FC = () => {
   const { pathname } = useLocation();
   const isForumHome = pathname === FORUM_PATH;
+  const isFavorites = pathname === FORUM_FAVORITES_PATH;
+  const isDrafts = pathname === FORUM_DRAFTS_PATH;
+  const isHistory = pathname === FORUM_HISTORY_PATH;
 
   return (
     <TooltipProvider>
@@ -58,17 +60,10 @@ export const ForumLayout: React.FC = () => {
                     title="展开或收起侧边栏"
                   />
                   <Link to={FORUM_PATH} className="shrink-0 rounded-sm text-lg font-semibold">
-                    WisePen
+                    Forum
                   </Link>
                 </div>
-                <search className="pointer-events-none absolute right-36 left-32 flex justify-end md:left-4 md:right-4 md:justify-center">
-                  <InputGroup className="pointer-events-auto h-9 w-full max-w-md rounded-full bg-muted/50">
-                    <InputGroupAddon>
-                      <Search aria-hidden="true" />
-                    </InputGroupAddon>
-                    <InputGroupInput type="search" name="q" placeholder="搜索" aria-label="搜索" />
-                  </InputGroup>
-                </search>
+                <ForumSearch />
                 <div className="relative z-10 ml-auto flex shrink-0 items-center gap-2">
                   <Link
                     to={FORUM_NEW_POST_PATH}
@@ -86,14 +81,7 @@ export const ForumLayout: React.FC = () => {
                   >
                     <Bell aria-hidden="true" />
                   </Link>
-                  <Link
-                    to={SETTINGS_PATH}
-                    aria-label="个人设置"
-                    title="个人设置"
-                    className="inline-flex size-8 shrink-0 rounded-full outline-none transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-                  >
-                    <UserAvatar />
-                  </Link>
+                  <ProfileMenu settingsHref={SETTINGS_PATH} />
                 </div>
               </div>
             </header>
@@ -115,6 +103,36 @@ export const ForumLayout: React.FC = () => {
                           >
                             <House aria-hidden="true" />
                             <span>论坛首页</span>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                          <SidebarMenuButton
+                            render={<NavLink to={FORUM_HISTORY_PATH} />}
+                            isActive={isHistory}
+                            tooltip="最近浏览"
+                          >
+                            <History aria-hidden="true" />
+                            <span>最近浏览</span>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                          <SidebarMenuButton
+                            render={<NavLink to={FORUM_FAVORITES_PATH} />}
+                            isActive={isFavorites}
+                            tooltip="我的收藏"
+                          >
+                            <Bookmark aria-hidden="true" />
+                            <span>我的收藏</span>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                          <SidebarMenuButton
+                            render={<NavLink to={FORUM_DRAFTS_PATH} />}
+                            isActive={isDrafts}
+                            tooltip="草稿箱"
+                          >
+                            <FilePenLine aria-hidden="true" />
+                            <span>草稿箱</span>
                           </SidebarMenuButton>
                         </SidebarMenuItem>
                       </SidebarMenu>

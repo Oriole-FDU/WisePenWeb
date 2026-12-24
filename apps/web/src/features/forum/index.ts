@@ -1,6 +1,13 @@
+export { ForumBackButton } from './components/forum-back-button';
+export { ForumColumn } from './components/forum-column';
 export { ForumCommentItem } from './components/forum-comment-item';
 export { ForumCommentsSection } from './components/forum-comments-section';
 export { ForumPostItem } from './components/forum-post-item';
+export { ForumSearch } from './components/forum-search';
+export { ForumDraftsPage } from './forum-drafts-page';
+export { ForumFavoritesPage } from './forum-favorites-page';
+export { ForumHistoryPage } from './forum-history-page';
 export { ForumPage } from './forum-page';
 export { ForumPostDetailPage } from './forum-post-detail-page';
+export { FORUM_HOME_PATH } from './forum-routes';
 export { NewPostPage } from './new-post-page';
