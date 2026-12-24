@@ -13,6 +13,7 @@ export const forumFeedPosts: ForumPost[] = [
         '最近在重构社区的帖子卡片，发现作者信息、媒体内容和底部操作如果都揉在一起，复用起来会很吃力。想听听大家平时怎么拆分这类组件。',
     },
     stats: {
+      likes: 86,
       comments: 4,
     },
   },
@@ -27,6 +28,7 @@ export const forumFeedPosts: ForumPost[] = [
       alt: '新版界面配色与卡片层次预览',
     },
     stats: {
+      likes: 128,
       comments: 3,
     },
   },
@@ -42,6 +44,7 @@ export const forumFeedPosts: ForumPost[] = [
       duration: '02:18',
     },
     stats: {
+      likes: 142,
       comments: 2,
     },
   },
@@ -56,6 +59,7 @@ export const forumFeedPosts: ForumPost[] = [
       alt: '傍晚图书馆靠窗座位的校园随手拍',
     },
     stats: {
+      likes: 73,
       comments: 2,
     },
   },

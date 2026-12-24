@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Link } from 'react-router';
 
 import { ForumColumn } from './components/forum-column';
+import { ForumPageHeading } from './components/forum-page-heading';
 import { getForumCommunityById } from './forum-community';
 import { forumFeedPosts } from './forum-feed';
 import {
@@ -45,9 +46,12 @@ export const ForumHistoryPage: React.FC = () => {
 
   return (
     <ForumColumn className="py-4 sm:py-6">
-      {entries.length > 0 ? (
-        <>
-          <div className="flex justify-end px-4 pb-1">
+      <ForumPageHeading
+        id="recent-history-title"
+        title="最近浏览"
+        className="mx-4"
+        actions={
+          entries.length > 0 ? (
             <Button
               type="button"
               variant="ghost"
@@ -58,35 +62,37 @@ export const ForumHistoryPage: React.FC = () => {
               <Trash2 aria-hidden="true" />
               清空浏览记录
             </Button>
-          </div>
-          <section aria-label="最近浏览" className="divide-y divide-border">
-            {entries.map((entry) => (
-              <article
-                key={entry.post.id}
-                className="px-4 py-4 transition-colors hover:bg-neutral-50 focus-within:bg-neutral-50"
+          ) : undefined
+        }
+      />
+      {entries.length > 0 ? (
+        <section aria-labelledby="recent-history-title" className="divide-y divide-border">
+          {entries.map((entry) => (
+            <article
+              key={entry.post.id}
+              className="px-4 py-4 transition-colors hover:bg-neutral-50 focus-within:bg-neutral-50"
+            >
+              <Link
+                to={forumPostPath(entry.post.id)}
+                className="group/history block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
               >
-                <Link
-                  to={forumPostPath(entry.post.id)}
-                  className="group/history block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
-                >
-                  <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                    <span className="font-medium text-foreground">
-                      {getForumCommunityById(entry.post.communityId).name}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <time>浏览于 {formatViewedAt(entry.view.viewedAt)}</time>
-                  </div>
-                  <h2 className="mt-2 mb-0 text-base leading-7 font-semibold text-foreground group-hover/history:underline group-hover/history:underline-offset-[3px]">
-                    {entry.post.title}
-                  </h2>
-                  <p className="mt-1.5 mb-0 line-clamp-2 text-sm leading-6 text-muted-foreground">
-                    {postSummary(entry)}
-                  </p>
-                </Link>
-              </article>
-            ))}
-          </section>
-        </>
+                <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                  <span className="font-medium text-foreground">
+                    {getForumCommunityById(entry.post.communityId).name}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <time>浏览于 {formatViewedAt(entry.view.viewedAt)}</time>
+                </div>
+                <h2 className="mt-2 mb-0 text-base leading-7 font-semibold text-foreground group-hover/history:underline group-hover/history:underline-offset-[3px]">
+                  {entry.post.title}
+                </h2>
+                <p className="mt-1.5 mb-0 line-clamp-2 text-sm leading-6 text-muted-foreground">
+                  {postSummary(entry)}
+                </p>
+              </Link>
+            </article>
+          ))}
+        </section>
       ) : (
         <div className="flex flex-col items-center gap-3 px-4 py-16 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-neutral-100 text-neutral-500">

@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Link } from 'react-router';
 
 import { ForumColumn } from './components/forum-column';
+import { ForumPageHeading } from './components/forum-page-heading';
 import { ForumPostItem } from './components/forum-post-item';
 import { forumFeedPosts } from './forum-feed';
 import { FORUM_HOME_PATH, forumPostPath } from './forum-routes';
@@ -16,8 +17,9 @@ export const ForumFavoritesPage: React.FC = () => {
 
   return (
     <ForumColumn className="py-4 sm:py-6">
+      <ForumPageHeading id="favorites-title" title="我的收藏" className="mx-4" />
       {savedPosts.length > 0 ? (
-        <section aria-label="收藏的帖子" className="divide-y divide-border">
+        <section aria-labelledby="favorites-title" className="divide-y divide-border">
           {savedPosts.map((post) => (
             <ForumPostItem
               key={post.id}

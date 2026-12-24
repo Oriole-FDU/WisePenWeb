@@ -1,14 +1,11 @@
 import { Button } from '@wisepen/base-components/components/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@wisepen/base-components/components/tabs';
 import { AtSign, Heart, Megaphone, MessageCircle } from 'lucide-react';
-import * as React from 'react';
-import { FORUM_HOME_PATH, ForumBackButton, ForumColumn } from '@/features/forum';
+import type * as React from 'react';
+import { FORUM_HOME_PATH, ForumColumn, ForumPageHeading } from '@/features/forum';
 
-import {
-  initialNotifications,
-  type NotificationItem,
-  type NotificationKind,
-} from './notifications-data';
+import type { NotificationItem, NotificationKind } from './notifications-data';
+import { useNotificationsStore } from './notifications-store';
 
 interface NotificationIconProps {
   kind: NotificationKind;
@@ -62,7 +59,7 @@ const NotificationList: React.FC<NotificationListProps> = ({
           {notification.unread && (
             <span
               aria-hidden="true"
-              className="mt-2 size-2 shrink-0 rounded-full bg-primary"
+              className="mt-2 size-2 shrink-0 rounded-full bg-signal"
             />
           )}
         </button>
@@ -72,40 +69,32 @@ const NotificationList: React.FC<NotificationListProps> = ({
 };
 
 export const NotificationsPage: React.FC = () => {
-  const [notifications, setNotifications] = React.useState(initialNotifications);
+  const notifications = useNotificationsStore((state) => state.notifications);
+  const markRead = useNotificationsStore((state) => state.markRead);
+  const markAllRead = useNotificationsStore((state) => state.markAllRead);
   const unreadCount = notifications.filter((notification) => notification.unread).length;
-
-  function markRead(id: string) {
-    setNotifications((current) =>
-      current.map((notification) =>
-        notification.id === id ? { ...notification, unread: false } : notification,
-      ),
-    );
-  }
-
-  function markAllRead() {
-    setNotifications((current) =>
-      current.map((notification) => ({ ...notification, unread: false })),
-    );
-  }
 
   return (
     <ForumColumn className="py-4 sm:py-6">
       <div className="px-4 pb-10">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
-          <ForumBackButton to={FORUM_HOME_PATH} />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={unreadCount === 0}
-            onClick={markAllRead}
-            className="bg-white"
-          >
-            全部标为已读
-          </Button>
-        </div>
-        <Tabs defaultValue="all" className="mt-3 gap-0">
+        <ForumPageHeading
+          id="notifications-page-title"
+          title="通知"
+          backTo={FORUM_HOME_PATH}
+          actions={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={unreadCount === 0}
+              onClick={markAllRead}
+              className="bg-white"
+            >
+              全部标为已读
+            </Button>
+          }
+        />
+        <Tabs defaultValue="all" className="gap-0">
           <TabsList variant="line">
             <TabsTrigger value="all">全部</TabsTrigger>
             <TabsTrigger value="unread">未读{unreadCount > 0 ? ` ${unreadCount}` : ''}</TabsTrigger>

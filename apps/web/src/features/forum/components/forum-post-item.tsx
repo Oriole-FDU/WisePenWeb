@@ -4,6 +4,7 @@ import { cn } from 'cn';
 import {
   Bookmark,
   Ellipsis,
+  Heart,
   Image as ImageIcon,
   MessageCircle,
   Play,
@@ -16,7 +17,7 @@ import { type PublicProfile, UserAvatar } from '@/features/auth';
 import { getForumCommunityById } from '../forum-community';
 import type { ForumPost, ForumPostContent } from '../forum-post';
 import { forumCommunityPath } from '../forum-routes';
-import { ForumCommunityIcon } from './forum-community-icon';
+import { ForumCommunityAvatar } from './forum-community-avatar';
 
 interface ForumPostItemProps {
   author?: PublicProfile;
@@ -109,7 +110,9 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
   onMore,
   onShare,
 }) => {
+  const [liked, setLiked] = React.useState(false);
   const [bookmarked, setBookmarked] = React.useState(defaultBookmarked);
+  const likeCount = post.stats.likes + (liked ? 1 : 0);
   const titleId = `post-title-${post.id}`;
   const community = getForumCommunityById(post.communityId);
   const postContent = (
@@ -161,9 +164,7 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
             to={forumCommunityPath(community.slug)}
             className="group/community inline-flex min-w-0 items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
           >
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-neutral-500 [&_svg]:size-3.5">
-              <ForumCommunityIcon icon={community.icon} />
-            </span>
+            <ForumCommunityAvatar community={community} size="sm" />
             <span className="truncate text-sm font-semibold text-foreground group-hover/community:underline group-hover/community:underline-offset-[3px]">
               {community.name}
             </span>
@@ -184,17 +185,29 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
           postContent
         )}
         <footer className="mt-4 flex items-center justify-between gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-label={`查看评论，共 ${post.stats.comments} 条`}
-            onClick={() => onComment?.(post.id)}
-            className="rounded-full px-2.5 text-muted-foreground hover:text-foreground"
-          >
-            <MessageCircle aria-hidden="true" />
-            <span className="tabular-nums">{post.stats.comments}</span>
-          </Button>
+          <div className="flex items-center gap-0.5">
+            <Toggle
+              pressed={liked}
+              onPressedChange={setLiked}
+              size="sm"
+              aria-label={liked ? '取消点赞' : '点赞'}
+              className="rounded-full px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground aria-pressed:bg-signal-soft aria-pressed:text-signal-ink hover:aria-pressed:bg-signal-soft hover:aria-pressed:text-signal-ink"
+            >
+              <Heart aria-hidden="true" className={liked ? 'fill-current' : undefined} />
+              <span className="tabular-nums">{likeCount}</span>
+            </Toggle>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label={`查看评论，共 ${post.stats.comments} 条`}
+              onClick={() => onComment?.(post.id)}
+              className="rounded-full px-2.5 text-muted-foreground hover:text-foreground"
+            >
+              <MessageCircle aria-hidden="true" />
+              <span className="tabular-nums">{post.stats.comments}</span>
+            </Button>
+          </div>
           <div className="flex items-center gap-0.5">
             <Toggle
               pressed={bookmarked}
@@ -204,7 +217,7 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
               }}
               size="sm"
               aria-label={bookmarked ? '取消收藏' : '收藏'}
-              className="size-7 min-w-0 rounded-full px-0 text-muted-foreground hover:bg-muted hover:text-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary"
+              className="size-7 min-w-0 rounded-full px-0 text-muted-foreground hover:bg-muted hover:text-foreground aria-pressed:bg-signal-soft aria-pressed:text-signal-ink hover:aria-pressed:bg-signal-soft hover:aria-pressed:text-signal-ink"
             >
               <Bookmark aria-hidden="true" className={bookmarked ? 'fill-current' : undefined} />
             </Toggle>
