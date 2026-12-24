@@ -1,5 +1,6 @@
 import { Button } from '@wisepen/base-components/components/button';
 import { Toggle } from '@wisepen/base-components/components/toggle';
+import { cn } from 'cn';
 import {
   Bookmark,
   Ellipsis,
@@ -11,10 +12,12 @@ import {
   Share2,
 } from 'lucide-react';
 import * as React from 'react';
+import { Link } from 'react-router';
 
 import type { ForumPost, ForumPostContent } from '../forum-post';
 
 interface ForumPostItemProps {
+  href?: string;
   post: ForumPost;
   onComment?: (postId: string) => void;
   onMore?: (postId: string) => void;
@@ -90,6 +93,7 @@ const PostBody: React.FC<PostBodyProps> = ({ content }) => {
 };
 
 export const ForumPostItem: React.FC<ForumPostItemProps> = ({
+  href,
   post,
   onComment,
   onMore,
@@ -99,13 +103,8 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
   const [bookmarked, setBookmarked] = React.useState(false);
   const likeCount = post.stats.likes + (liked ? 1 : 0);
   const titleId = `post-title-${post.id}`;
-
-  return (
-    <article
-      id={`post-${post.id}`}
-      aria-labelledby={titleId}
-      className="pt-6 pb-4 first:pt-2 last:pb-6"
-    >
+  const postContent = (
+    <>
       <header className="flex min-w-0 items-center gap-2">
         <span
           aria-hidden="true"
@@ -123,70 +122,97 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
       </header>
       <h2
         id={titleId}
-        className="mt-3 mb-0 text-lg leading-7 font-semibold tracking-tight text-foreground sm:text-xl sm:leading-8"
+        className="mt-3 mb-0 text-lg leading-7 font-semibold tracking-tight text-foreground decoration-current decoration-1 underline-offset-[3px] group-hover/post-link:underline group-focus-visible/post-link:underline sm:text-xl sm:leading-8"
       >
         {post.title}
       </h2>
       <div className="mt-2.5">
         <PostBody content={post.content} />
       </div>
-      <footer className="mt-4 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-0.5">
-          <Toggle
-            pressed={liked}
-            onPressedChange={setLiked}
-            size="sm"
-            aria-label={liked ? '取消点赞' : '点赞'}
-            className="rounded-full px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary"
+    </>
+  );
+
+  return (
+    <article
+      id={`post-${post.id}`}
+      aria-labelledby={titleId}
+      className="py-1 first:pt-0 last:pb-0"
+    >
+      <div
+        className={cn(
+          'rounded-lg px-4 py-2',
+          href &&
+            'transition-colors duration-150 hover:bg-neutral-50 focus-within:bg-neutral-50 active:bg-neutral-100',
+        )}
+      >
+        {href ? (
+          <Link
+            to={href}
+            className="group/post-link block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
           >
-            <Heart aria-hidden="true" className={liked ? 'fill-current' : undefined} />
-            <span className="tabular-nums">{likeCount}</span>
-          </Toggle>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-label={`查看评论，共 ${post.stats.comments} 条`}
-            onClick={() => onComment?.(post.id)}
-            className="rounded-full px-2.5 text-muted-foreground hover:text-foreground"
-          >
-            <MessageCircle aria-hidden="true" />
-            <span className="tabular-nums">{post.stats.comments}</span>
-          </Button>
-        </div>
-        <div className="flex items-center gap-0.5">
-          <Toggle
-            pressed={bookmarked}
-            onPressedChange={setBookmarked}
-            size="sm"
-            aria-label={bookmarked ? '取消收藏' : '收藏'}
-            className="size-7 min-w-0 rounded-full px-0 text-muted-foreground hover:bg-muted hover:text-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary"
-          >
-            <Bookmark aria-hidden="true" className={bookmarked ? 'fill-current' : undefined} />
-          </Toggle>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="分享帖子"
-            onClick={() => onShare?.(post.id)}
-            className="rounded-full text-muted-foreground hover:text-foreground"
-          >
-            <Share2 aria-hidden="true" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="更多操作"
-            title="更多操作"
-            onClick={() => onMore?.(post.id)}
-            className="rounded-full text-muted-foreground hover:text-foreground"
-          >
-            <Ellipsis aria-hidden="true" />
-          </Button>
-        </div>
-      </footer>
+            {postContent}
+          </Link>
+        ) : (
+          postContent
+        )}
+        <footer className="mt-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-0.5">
+            <Toggle
+              pressed={liked}
+              onPressedChange={setLiked}
+              size="sm"
+              aria-label={liked ? '取消点赞' : '点赞'}
+              className="rounded-full px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary"
+            >
+              <Heart aria-hidden="true" className={liked ? 'fill-current' : undefined} />
+              <span className="tabular-nums">{likeCount}</span>
+            </Toggle>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label={`查看评论，共 ${post.stats.comments} 条`}
+              onClick={() => onComment?.(post.id)}
+              className="rounded-full px-2.5 text-muted-foreground hover:text-foreground"
+            >
+              <MessageCircle aria-hidden="true" />
+              <span className="tabular-nums">{post.stats.comments}</span>
+            </Button>
+          </div>
+          <div className="flex items-center gap-0.5">
+            <Toggle
+              pressed={bookmarked}
+              onPressedChange={setBookmarked}
+              size="sm"
+              aria-label={bookmarked ? '取消收藏' : '收藏'}
+              className="size-7 min-w-0 rounded-full px-0 text-muted-foreground hover:bg-muted hover:text-foreground aria-pressed:bg-primary/10 aria-pressed:text-primary"
+            >
+              <Bookmark aria-hidden="true" className={bookmarked ? 'fill-current' : undefined} />
+            </Toggle>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="分享帖子"
+              onClick={() => onShare?.(post.id)}
+              className="rounded-full text-muted-foreground hover:text-foreground"
+            >
+              <Share2 aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="更多操作"
+              title="更多操作"
+              onClick={() => onMore?.(post.id)}
+              className="rounded-full text-muted-foreground hover:text-foreground"
+            >
+              <Ellipsis aria-hidden="true" />
+            </Button>
+          </div>
+        </footer>
+      </div>
     </article>
   );
 };

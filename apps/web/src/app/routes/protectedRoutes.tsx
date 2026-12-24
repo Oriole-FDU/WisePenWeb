@@ -3,7 +3,7 @@ import type { RouteObject } from 'react-router';
 import { AppLayout } from '@/app/layouts/AppLayout';
 import { ForumLayout } from '@/app/layouts/ForumLayout';
 import Page from '@/app/page';
-import { ForumPage, NewPostPage } from '@/features/forum';
+import { ForumPage, ForumPostDetailPage, NewPostPage } from '@/features/forum';
 import { NotificationsPage } from '@/features/notifications';
 import { SettingsPage } from '@/features/settings';
 
@@ -24,6 +24,7 @@ export const protectedRoutes: RouteObject[] = [
     children: [
       { index: true, Component: ForumPage },
       { path: 'posts/new', Component: NewPostPage },
+      { path: 'posts/:postId', Component: ForumPostDetailPage },
     ],
   },
 ];

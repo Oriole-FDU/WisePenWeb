@@ -9,4 +9,5 @@ export {
   useSessionAccess,
   useSessionCanAct,
 } from './session/session-store';
+export { useCurrentUserDisplayName } from './session/use-current-user';
 export { useSessionLifecycle, useSessionRoute } from './session/use-session-lifecycle';

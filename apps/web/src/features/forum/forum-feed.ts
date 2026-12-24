@@ -13,7 +13,7 @@ export const forumFeedPosts: ForumPost[] = [
     },
     stats: {
       likes: 86,
-      comments: 24,
+      comments: 4,
     },
   },
   {
@@ -27,7 +27,7 @@ export const forumFeedPosts: ForumPost[] = [
     },
     stats: {
       likes: 128,
-      comments: 31,
+      comments: 3,
     },
   },
   {
@@ -42,7 +42,7 @@ export const forumFeedPosts: ForumPost[] = [
     },
     stats: {
       likes: 142,
-      comments: 36,
+      comments: 2,
     },
   },
   {
@@ -56,7 +56,7 @@ export const forumFeedPosts: ForumPost[] = [
     },
     stats: {
       likes: 73,
-      comments: 15,
+      comments: 2,
     },
   },
 ];
