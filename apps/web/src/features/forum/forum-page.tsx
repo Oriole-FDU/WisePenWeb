@@ -9,13 +9,14 @@ import { ForumPosterGallery } from './components/forum-poster-gallery';
 import {
   type ForumCommunity,
   type ForumCommunityId,
-  forumCommunities,
-  getForumCommunityById,
-  readJoinedCommunities,
+  isForumCommunityJoined,
+  useForumCommunities,
+  useForumJoinedIds,
 } from './forum-community';
-import { forumFeedPosts } from './forum-feed';
+import { readForumFeedPosts } from './forum-feed';
 import type { ForumPost } from './forum-post';
 import { forumPostPath } from './forum-routes';
+import { useForumViewerId } from './forum-viewer';
 
 type FeedTab = 'explore' | 'following';
 type FeedSort = 'time' | 'hot';
@@ -57,10 +58,14 @@ function sortPosts(posts: readonly ForumPost[], sort: FeedSort): readonly ForumP
 }
 
 function getRecommendedCommunities(
-  joinedCommunities: ReadonlySet<ForumCommunityId>,
+  communities: readonly ForumCommunity[],
+  joinedCommunities: ReadonlySet<string>,
 ): readonly ForumCommunity[] {
-  const preferred = preferredRecommendationIds.map(getForumCommunityById);
-  const remaining = forumCommunities.filter(
+  const activeCommunities = communities.filter((community) => community.status === 'active');
+  const preferred = preferredRecommendationIds
+    .map((id) => activeCommunities.find((community) => community.id === id))
+    .filter((community): community is ForumCommunity => Boolean(community));
+  const remaining = activeCommunities.filter(
     (community) => !preferredRecommendationIds.includes(community.id),
   );
   const candidates = [...preferred, ...remaining];
@@ -74,13 +79,21 @@ function getRecommendedCommunities(
 export const ForumPage: React.FC = () => {
   const [feedTab, setFeedTab] = React.useState<FeedTab>('explore');
   const [sortMode, setSortMode] = React.useState<FeedSort>('time');
-  const joinedCommunities = new Set(readJoinedCommunities());
-  const explorePosts = sortPosts(forumFeedPosts, sortMode);
+  const communities = useForumCommunities();
+  const joinedIds = useForumJoinedIds();
+  const viewerId = useForumViewerId();
+  const joinedCommunities = new Set(
+    communities
+      .filter((community) => isForumCommunityJoined(community, joinedIds, viewerId))
+      .map((community) => community.id),
+  );
+  const feedPosts = readForumFeedPosts();
+  const explorePosts = sortPosts(feedPosts, sortMode);
   const followingPosts = sortPosts(
-    forumFeedPosts.filter((post) => joinedCommunities.has(post.communityId)),
+    feedPosts.filter((post) => joinedCommunities.has(post.communityId)),
     sortMode,
   );
-  const recommendedCommunities = getRecommendedCommunities(joinedCommunities);
+  const recommendedCommunities = getRecommendedCommunities(communities, joinedCommunities);
 
   function handleTabChange(value: string) {
     if (value === 'explore' || value === 'following') setFeedTab(value);

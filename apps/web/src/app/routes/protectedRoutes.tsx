@@ -5,10 +5,13 @@ import { ForumLayout } from '@/app/layouts/ForumLayout';
 import Page from '@/app/page';
 import {
   ForumCommunityFeedPage,
+  ForumCommunityManagePage,
   ForumCommunityPage,
+  ForumCreateCommunityPage,
   ForumDraftsPage,
   ForumFavoritesPage,
   ForumHistoryPage,
+  ForumMyCommunitiesPage,
   ForumPage,
   ForumPostDetailPage,
   NewPostPage,
@@ -35,7 +38,11 @@ export const protectedRoutes: RouteObject[] = [
             path: 'communities',
             children: [
               { index: true, Component: ForumCommunityPage },
+              { path: 'mine', Component: ForumMyCommunitiesPage },
+              { path: 'new', Component: ForumCreateCommunityPage },
+              { path: 'search', Component: ForumCommunityPage },
               { path: ':communitySlug', Component: ForumCommunityFeedPage },
+              { path: ':communitySlug/manage', Component: ForumCommunityManagePage },
             ],
           },
           { path: 'drafts', Component: ForumDraftsPage },

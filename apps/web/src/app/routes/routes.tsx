@@ -1,5 +1,5 @@
 import type * as React from 'react';
-import { Link, type RouteObject } from 'react-router';
+import { Link, Outlet, type RouteObject, ScrollRestoration } from 'react-router';
 
 import { HOME_PATH, LOGIN_PATH } from './paths';
 import { protectedRoutes } from './protectedRoutes';
@@ -22,8 +22,18 @@ const RouteProblem: React.FC<RouteProblemProps> = ({ title }) => {
   );
 };
 
+const RootRoute: React.FC = () => {
+  return (
+    <>
+      <ScrollRestoration />
+      <Outlet />
+    </>
+  );
+};
+
 export const appRoutes: RouteObject[] = [
   {
+    element: <RootRoute />,
     errorElement: <RouteProblem title="页面加载失败" />,
     children: [
       {

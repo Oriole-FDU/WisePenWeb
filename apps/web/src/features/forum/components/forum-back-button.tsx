@@ -2,22 +2,25 @@ import { buttonVariants } from '@wisepen/base-components/components/button';
 import { cn } from 'cn';
 import { ArrowLeft } from 'lucide-react';
 import type * as React from 'react';
-import { Link } from 'react-router';
+import { useBackNavigation } from '@/hooks/use-back-navigation';
 
 interface ForumBackButtonProps {
   className?: string;
+  fallbackTo: string;
   iconOnly?: boolean;
-  to: string;
 }
 
 export const ForumBackButton: React.FC<ForumBackButtonProps> = ({
   className,
+  fallbackTo,
   iconOnly = false,
-  to,
 }) => {
+  const handleBack = useBackNavigation(fallbackTo);
+
   return (
-    <Link
-      to={to}
+    <button
+      type="button"
+      onClick={handleBack}
       aria-label={iconOnly ? '返回' : undefined}
       title={iconOnly ? '返回' : undefined}
       className={cn(
@@ -37,6 +40,6 @@ export const ForumBackButton: React.FC<ForumBackButtonProps> = ({
     >
       <ArrowLeft aria-hidden="true" />
       {!iconOnly && '返回'}
-    </Link>
+    </button>
   );
 };

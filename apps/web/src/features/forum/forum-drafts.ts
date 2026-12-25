@@ -3,6 +3,7 @@ import {
   type ForumCommunityId,
   findForumCommunityByName,
   forumCommunityIds,
+  isForumCommunityId,
 } from './forum-community';
 
 export type { PostAttachment } from './forum-attachments';
@@ -45,8 +46,8 @@ function isStoredPostDraft(value: unknown): value is StoredPostDraft {
 
 function resolveCommunityId(value: unknown): ForumCommunityId {
   if (typeof value === 'string') {
-    if (forumCommunityIds.includes(value as ForumCommunityId)) {
-      return value as ForumCommunityId;
+    if (isForumCommunityId(value)) {
+      return value;
     }
     const legacyCommunity = findForumCommunityByName(value);
     if (legacyCommunity) return legacyCommunity.id;

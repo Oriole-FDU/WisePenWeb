@@ -1,4 +1,8 @@
-import { Avatar, AvatarFallback } from '@wisepen/base-components/components/avatar';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from '@wisepen/base-components/components/avatar';
 import { cn } from 'cn';
 import type * as React from 'react';
 
@@ -6,7 +10,7 @@ import type { ForumCommunity } from '../forum-community';
 
 interface ForumCommunityAvatarProps {
   className?: string;
-  community: Pick<ForumCommunity, 'id' | 'name'>;
+  community: Pick<ForumCommunity, 'id' | 'name'> & { avatarUrl?: string };
   size?: 'default' | 'sm' | 'lg';
 }
 
@@ -37,6 +41,7 @@ export const ForumCommunityAvatar: React.FC<ForumCommunityAvatarProps> = ({
 }) => {
   return (
     <Avatar aria-hidden="true" size={size} className={className}>
+      {community.avatarUrl && <AvatarImage src={community.avatarUrl} alt="" />}
       <AvatarFallback
         className={cn('font-semibold', size === 'lg' && 'text-base', avatarTone(community.id))}
       >

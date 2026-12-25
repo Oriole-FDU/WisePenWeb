@@ -1,4 +1,4 @@
-import { Button } from '@wisepen/base-components/components/button';
+import { Button, buttonVariants } from '@wisepen/base-components/components/button';
 import {
   Field,
   FieldError,
@@ -12,7 +12,7 @@ import {
 } from '@wisepen/base-components/components/native-select';
 import { Check, FileText, Image as ImageIcon, Save, Send } from 'lucide-react';
 import * as React from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 import { ForumColumn } from './components/forum-column';
 import { ForumPageHeading } from './components/forum-page-heading';
@@ -25,8 +25,8 @@ import {
 } from './forum-attachments';
 import {
   type ForumCommunityId,
-  forumCommunities,
   getForumCommunityById,
+  useForumCommunities,
 } from './forum-community';
 import {
   deletePostDraft,
@@ -34,37 +34,20 @@ import {
   readPostDrafts,
   savePostDraft,
 } from './forum-drafts';
-import { FORUM_HOME_PATH } from './forum-routes';
-
-const LOCAL_POSTS_KEY = 'wisepen:forum:local-posts';
-
-interface LocalPostPayload {
-  id: string;
-  title: string;
-  communityId: ForumCommunityId;
-  contentMarkdown: string;
-  attachments: PostAttachment[];
-  createdAt: string;
-}
+import { type LocalForumPost, saveLocalPost } from './forum-feed';
+import { FORUM_HOME_PATH, forumCommunityPath } from './forum-routes';
+import { useForumViewerId } from './forum-viewer';
 
 interface FormErrors {
   title?: string;
   body?: string;
 }
 
-function saveLocalPost(post: LocalPostPayload) {
-  try {
-    const raw = window.localStorage.getItem(LOCAL_POSTS_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    const posts = Array.isArray(parsed) ? parsed : [];
-    window.localStorage.setItem(LOCAL_POSTS_KEY, JSON.stringify([post, ...posts]));
-  } catch {
-    // 本地存储不可用时仍保留发布结果预览。
-  }
-}
-
 export const NewPostPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const communities = useForumCommunities();
+  const viewerId = useForumViewerId();
+  const activeCommunities = communities.filter((community) => community.status === 'active');
   const draftParam = searchParams.get('draft');
   const [initialDraft, setInitialDraft] = React.useState<PostDraft | null>(() =>
     draftParam ? (readPostDrafts().find((draft) => draft.id === draftParam) ?? null) : null,
@@ -72,14 +55,14 @@ export const NewPostPage: React.FC = () => {
   const [draftId, setDraftId] = React.useState<string | null>(initialDraft?.id ?? null);
   const [title, setTitle] = React.useState(initialDraft?.title ?? '');
   const [communityId, setCommunityId] = React.useState<ForumCommunityId>(
-    initialDraft?.communityId ?? forumCommunities[0].id,
+    initialDraft?.communityId ?? activeCommunities[0]?.id ?? 'frontend',
   );
   const [markdown, setMarkdown] = React.useState(initialDraft?.contentMarkdown ?? '');
   const [attachments, setAttachments] = React.useState<PostAttachment[]>(
     initialDraft?.attachments ?? [],
   );
   const [errors, setErrors] = React.useState<FormErrors>({});
-  const [published, setPublished] = React.useState<LocalPostPayload | null>(null);
+  const [published, setPublished] = React.useState<LocalForumPost | null>(null);
   const [draftSaved, setDraftSaved] = React.useState(false);
   const canSaveDraft =
     title.trim().length > 0 || markdown.trim().length > 0 || attachments.length > 0;
@@ -99,7 +82,7 @@ export const NewPostPage: React.FC = () => {
     setErrors(nextErrors);
     if (nextErrors.title || nextErrors.body) return;
 
-    const post: LocalPostPayload = {
+    const post: LocalForumPost = {
       id: `local-${Date.now()}`,
       title: trimmedTitle,
       communityId,
@@ -112,12 +95,13 @@ export const NewPostPage: React.FC = () => {
         kind,
       })),
       createdAt: new Date().toISOString(),
+      authorUid: viewerId,
     };
     saveLocalPost(post);
     if (draftId) deletePostDraft(draftId);
     setDraftId(null);
     setInitialDraft(null);
-    if (draftParam) setSearchParams({}, { replace: true });
+    if (draftParam) setSearchParams({}, { replace: true, preventScrollReset: true });
     setPublished(post);
   }
 
@@ -139,7 +123,9 @@ export const NewPostPage: React.FC = () => {
       updatedAt: new Date().toISOString(),
     });
     setDraftId(nextDraftId);
-    if (draftParam !== nextDraftId) setSearchParams({ draft: nextDraftId }, { replace: true });
+    if (draftParam !== nextDraftId) {
+      setSearchParams({ draft: nextDraftId }, { replace: true, preventScrollReset: true });
+    }
     setDraftSaved(true);
   }
 
@@ -149,7 +135,7 @@ export const NewPostPage: React.FC = () => {
         <ForumPageHeading
           id="new-post-published-title"
           title="帖子已发布"
-          backTo={FORUM_HOME_PATH}
+          backFallback={FORUM_HOME_PATH}
           className="mx-4"
         />
         <div className="px-4 pb-10">
@@ -157,7 +143,9 @@ export const NewPostPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
               <span className="font-semibold text-foreground">{published.title}</span>
               <span className="text-xs text-muted-foreground">
-                · {getForumCommunityById(published.communityId).name}
+                ·{' '}
+                {communities.find((community) => community.id === published.communityId)?.name ??
+                  getForumCommunityById(published.communityId).name}
               </span>
             </div>
             <pre className="m-0 mt-3 overflow-x-auto rounded-md bg-neutral-950 p-3 text-xs leading-6 text-neutral-100">
@@ -190,8 +178,19 @@ export const NewPostPage: React.FC = () => {
             )}
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
+            <Link
+              replace
+              to={forumCommunityPath(
+                communities.find((community) => community.id === published.communityId)?.slug ??
+                  getForumCommunityById(published.communityId).slug,
+              )}
+              className={buttonVariants({ size: 'sm' })}
+            >
+              进入社区
+            </Link>
             <Button
               type="button"
+              variant="outline"
               size="sm"
               onClick={() => {
                 setTitle('');
@@ -216,7 +215,7 @@ export const NewPostPage: React.FC = () => {
       <ForumPageHeading
         id="new-post-page-title"
         title="发帖"
-        backTo={FORUM_HOME_PATH}
+        backFallback={FORUM_HOME_PATH}
         className="mx-4"
       />
       <form onSubmit={handleSubmit} autoComplete="off" className="px-4 pb-6">
@@ -232,7 +231,7 @@ export const NewPostPage: React.FC = () => {
                 setDraftSaved(false);
               }}
             >
-              {forumCommunities.map((community) => (
+              {activeCommunities.map((community) => (
                 <NativeSelectOption key={community.id} value={community.id}>
                   {community.name}
                 </NativeSelectOption>

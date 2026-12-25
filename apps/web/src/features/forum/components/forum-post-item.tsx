@@ -6,7 +6,9 @@ import {
   Ellipsis,
   Heart,
   Image as ImageIcon,
+  LockKeyhole,
   MessageCircle,
+  Pin,
   Play,
   Share2,
 } from 'lucide-react';
@@ -14,7 +16,7 @@ import * as React from 'react';
 import { Link } from 'react-router';
 import { type PublicProfile, UserAvatar } from '@/features/auth';
 
-import { getForumCommunityById } from '../forum-community';
+import { getForumCommunityById, useForumCommunities } from '../forum-community';
 import type { ForumPost, ForumPostContent } from '../forum-post';
 import { forumCommunityPath } from '../forum-routes';
 import { ForumCommunityAvatar } from './forum-community-avatar';
@@ -24,6 +26,8 @@ interface ForumPostItemProps {
   authorHref?: string;
   defaultBookmarked?: boolean;
   href?: string;
+  locked?: boolean;
+  pinned?: boolean;
   post: ForumPost;
   onBookmarkChange?: (bookmarked: boolean) => void;
   onComment?: (postId: string) => void;
@@ -104,6 +108,8 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
   authorHref,
   defaultBookmarked = false,
   href,
+  locked = false,
+  pinned = false,
   post,
   onBookmarkChange,
   onComment,
@@ -114,7 +120,10 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
   const [bookmarked, setBookmarked] = React.useState(defaultBookmarked);
   const likeCount = post.stats.likes + (liked ? 1 : 0);
   const titleId = `post-title-${post.id}`;
-  const community = getForumCommunityById(post.communityId);
+  const communities = useForumCommunities();
+  const community =
+    communities.find((item) => item.id === post.communityId) ??
+    getForumCommunityById(post.communityId);
   const postContent = (
     <>
       <h2
@@ -169,6 +178,18 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
               {community.name}
             </span>
           </Link>
+          {pinned && (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-signal-soft px-2 py-0.5 text-[11px] font-medium text-signal-ink">
+              <Pin aria-hidden="true" className="size-3" />
+              置顶
+            </span>
+          )}
+          {locked && (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+              <LockKeyhole aria-hidden="true" className="size-3" />
+              已锁定
+            </span>
+          )}
           <span aria-hidden="true" className="text-xs text-muted-foreground">
             ·
           </span>

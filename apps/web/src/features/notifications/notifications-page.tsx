@@ -80,7 +80,7 @@ export const NotificationsPage: React.FC = () => {
         <ForumPageHeading
           id="notifications-page-title"
           title="通知"
-          backTo={FORUM_HOME_PATH}
+          backFallback={FORUM_HOME_PATH}
           actions={
             <Button
               type="button"
