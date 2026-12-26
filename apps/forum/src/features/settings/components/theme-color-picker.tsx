@@ -1,11 +1,8 @@
-import {
-  FieldDescription,
-  FieldLegend,
-  FieldSet,
-} from '@wisepen/base-components/components/field';
+import { FieldDescription, FieldLegend, FieldSet } from '@wisepen/base-components/components/field';
 import { cn } from 'cn';
 import { Check } from 'lucide-react';
 import type * as React from 'react';
+
 import { signalThemeOptions, useSignalThemeStore } from '@/lib/signal-theme';
 
 export const ThemeColorPicker: React.FC = () => {
@@ -29,7 +26,7 @@ export const ThemeColorPicker: React.FC = () => {
                 'relative flex h-9 cursor-pointer items-center gap-2 rounded-lg border px-2.5 text-sm transition-colors outline-none select-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2',
                 selected
                   ? 'border-transparent bg-signal-soft font-medium text-foreground'
-                  : 'border-border bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground',
+                  : 'border-border bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground'
               )}
             >
               <input

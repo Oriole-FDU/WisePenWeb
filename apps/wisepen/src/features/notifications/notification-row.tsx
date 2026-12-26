@@ -34,7 +34,12 @@ function notificationLink(value: string | null): NotificationLink | undefined {
 }
 
 export const NotificationRow: React.FC<NotificationRowProps> = ({
-  item, locale, expanded, canAct, onToggle, onOpenLink,
+  item,
+  locale,
+  expanded,
+  canAct,
+  onToggle,
+  onOpenLink,
 }) => {
   const bodyId = React.useId();
   const copy = notificationCopy[locale];
@@ -55,15 +60,32 @@ export const NotificationRow: React.FC<NotificationRowProps> = ({
           onClick={onToggle}
         >
           <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-            <span className={item.isRead ? 'size-1.5 rounded-full bg-muted-foreground/40' : 'size-1.5 rounded-full bg-primary'} aria-hidden="true" />
+            <span
+              className={
+                item.isRead
+                  ? 'size-1.5 rounded-full bg-muted-foreground/40'
+                  : 'size-1.5 rounded-full bg-primary'
+              }
+              aria-hidden="true"
+            />
             <span>{copy.kind[item.kind]}</span>
             <span>{item.isRead ? copy.read : copy.unread}</span>
           </span>
-          <strong className="w-full text-[15px] font-semibold [overflow-wrap:anywhere]">{item.title || copy.untitled}</strong>
-          {!expanded && preview && <span className="w-full truncate text-sm font-normal text-muted-foreground">{preview}</span>}
+          <strong className="w-full text-[15px] font-semibold [overflow-wrap:anywhere]">
+            {item.title || copy.untitled}
+          </strong>
+          {!expanded && preview && (
+            <span className="w-full truncate text-sm font-normal text-muted-foreground">
+              {preview}
+            </span>
+          )}
         </Button>
         <div className="grid justify-items-end gap-1 py-2">
-          <time dateTime={isoTime} title={time.absolute} className="max-w-24 text-right text-xs text-muted-foreground sm:max-w-none">
+          <time
+            dateTime={isoTime}
+            title={time.absolute}
+            className="max-w-24 text-right text-xs text-muted-foreground sm:max-w-none"
+          >
             {time.relative}
           </time>
           <Button
@@ -81,13 +103,25 @@ export const NotificationRow: React.FC<NotificationRowProps> = ({
         </div>
       </div>
       {expanded && (
-        <div id={bodyId} className="mx-3 mb-3 grid gap-2 rounded-lg border bg-card p-4 text-card-foreground">
+        <div
+          id={bodyId}
+          className="mx-3 mb-3 grid gap-2 rounded-lg border bg-card p-4 text-card-foreground"
+        >
           <time dateTime={isoTime} title={time.absolute} className="text-xs text-muted-foreground">
             {time.absolute.slice(0, -3)}
           </time>
-          <p className="whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]">{item.text}</p>
+          <p className="whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]">
+            {item.text}
+          </p>
           {link && (
-            <Button type="button" size="sm" variant="secondary" className="w-fit" disabled={!canAct} onClick={() => onOpenLink(link)}>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              className="w-fit"
+              disabled={!canAct}
+              onClick={() => onOpenLink(link)}
+            >
               <ExternalLink aria-hidden="true" /> {copy.jumpLink}
             </Button>
           )}

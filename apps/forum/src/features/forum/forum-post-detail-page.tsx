@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { useParams } from 'react-router';
+
 import {
   getPublicProfile,
   type PublicProfile,
@@ -43,7 +44,9 @@ export const ForumPostDetailPage: React.FC = () => {
         <ForumBackButton to={FORUM_HOME_PATH} />
         <div className="mt-8 rounded-lg border border-dashed p-10 text-center">
           <h1 className="m-0 text-xl font-semibold text-foreground">帖子不存在</h1>
-          <p className="m-0 mt-2 text-sm text-muted-foreground">这篇帖子可能已被删除，或者链接有误。</p>
+          <p className="m-0 mt-2 text-sm text-muted-foreground">
+            这篇帖子可能已被删除，或者链接有误。
+          </p>
         </div>
       </ForumColumn>
     );
@@ -59,10 +62,7 @@ export const ForumPostDetailPage: React.FC = () => {
           authorHref={author ? userProfilePath(author.username) : undefined}
         />
       </div>
-      <ForumCommentsSection
-        key={post.id}
-        initialComments={forumCommentsByPost[post.id] ?? []}
-      />
+      <ForumCommentsSection key={post.id} initialComments={forumCommentsByPost[post.id] ?? []} />
     </ForumColumn>
   );
 };

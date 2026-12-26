@@ -3,18 +3,14 @@ import { Separator } from '@wisepen/base-components/components/separator';
 import { UserPen } from 'lucide-react';
 import type * as React from 'react';
 import { Link, useParams } from 'react-router';
+
 import {
   getPublicProfile,
   SETTINGS_PATH,
-  UserAvatar,
   useCurrentUserProfile,
+  UserAvatar,
 } from '@/features/account';
-import {
-  ForumColumn,
-  ForumPostItem,
-  forumPostPath,
-  getForumPostsByAuthor,
-} from '@/features/forum';
+import { ForumColumn, ForumPostItem, forumPostPath, getForumPostsByAuthor } from '@/features/forum';
 
 import { ProfileCover } from './profile-cover';
 
@@ -97,9 +93,7 @@ export const ProfilePage: React.FC = () => {
             ))}
           </div>
         ) : (
-          <p className="m-0 px-4 py-14 text-center text-sm text-muted-foreground">
-            还没有发布帖子
-          </p>
+          <p className="m-0 px-4 py-14 text-center text-sm text-muted-foreground">还没有发布帖子</p>
         )}
       </section>
     </ForumColumn>

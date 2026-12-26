@@ -35,7 +35,7 @@ export class ApiError extends Error {
   constructor(
     readonly kind: ApiErrorKind,
     readonly status?: number,
-    readonly code?: number,
+    readonly code?: number
   ) {
     super(kind);
     this.name = 'ApiError';
@@ -52,7 +52,7 @@ interface RequestOptions {
 export async function requestJson<T>(
   endpoint: `/${string}`,
   schema: z.ZodType<T>,
-  { method = 'GET', params, body, signal }: RequestOptions = {},
+  { method = 'GET', params, body, signal }: RequestOptions = {}
 ): Promise<T> {
   const response = await client
     .request<unknown>({
@@ -75,7 +75,8 @@ export async function requestJson<T>(
   }
 
   const header = headers['content-type'];
-  const contentType = typeof header === 'string' ? header.split(';', 1)[0].trim().toLowerCase() : '';
+  const contentType =
+    typeof header === 'string' ? header.split(';', 1)[0].trim().toLowerCase() : '';
   const bodyForValidation =
     contentType === 'application/json' || contentType.endsWith('+json') ? response.data : undefined;
   if (status < 200 || status >= 300) {

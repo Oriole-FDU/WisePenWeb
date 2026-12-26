@@ -18,12 +18,20 @@ interface NotificationsListProps {
 }
 
 export const NotificationsList: React.FC<NotificationsListProps> = ({
-  items, selectedId, locale, titleId, canAct, onToggle, onOpenLink, onReachEnd, children,
+  items,
+  selectedId,
+  locale,
+  titleId,
+  canAct,
+  onToggle,
+  onOpenLink,
+  onReachEnd,
+  children,
 }) => {
   'use no memo';
 
   const scrollRef = React.useRef<HTMLElement>(null);
-  // biome-ignore lint/nursery/useReactCompiler: 虚拟列表在滚动和测量时读取可变的行位置。
+  // oxlint-disable-next-line react/incompatible-library -- 虚拟列表在滚动和测量时读取可变的行位置。
   const virtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: () => scrollRef.current,
@@ -32,14 +40,15 @@ export const NotificationsList: React.FC<NotificationsListProps> = ({
     overscan: 8,
   });
   const handleScroll: React.UIEventHandler<HTMLElement> = ({ currentTarget }) => {
-    if (currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight <= 160) onReachEnd();
+    if (currentTarget.scrollHeight - currentTarget.scrollTop - currentTarget.clientHeight <= 160)
+      onReachEnd();
   };
 
   return (
     <section
       ref={scrollRef}
       aria-labelledby={titleId}
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: 键盘用户需要聚焦列表并滚动到当前视口外的通知。
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- 键盘用户需要聚焦列表并滚动到当前视口外的通知。
       tabIndex={0}
       className="min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]"
       onScroll={handleScroll}

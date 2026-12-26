@@ -1,7 +1,17 @@
 import { ApiError, beginBusinessRequest, isSessionScopeCurrent } from '@wisepen/auth';
-import { Alert, AlertAction, AlertDescription, AlertTitle } from '@wisepen/base-components/components/alert';
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from '@wisepen/base-components/components/alert';
 import { Button } from '@wisepen/base-components/components/button';
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@wisepen/base-components/components/empty';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from '@wisepen/base-components/components/empty';
 import { Spinner } from '@wisepen/base-components/components/spinner';
 import type { NotificationItem } from '@wisepen/bff/notifications';
 import { CheckCheck } from 'lucide-react';
@@ -33,15 +43,25 @@ const NotificationsEmpty: React.FC<NotificationsEmptyProps> = ({ title, descript
   </Empty>
 );
 
-export const NotificationsPage: React.FC<NotificationsPageProps> = ({ scope, selectedId, onSelect, onNavigate }) => {
+export const NotificationsPage: React.FC<NotificationsPageProps> = ({
+  scope,
+  selectedId,
+  onSelect,
+  onNavigate,
+}) => {
   const titleId = React.useId();
   const [locale] = React.useState(readNotificationLocale);
   const [readFailure, setReadFailure] = React.useState<'failed' | 'forbidden'>();
   const copy = notificationCopy[locale];
-  const { canAct, query, items, loadMore, refresh, markRead, markAllRead } = useNotifications(scope);
+  const { canAct, query, items, loadMore, refresh, markRead, markAllRead } =
+    useNotifications(scope);
   const hasUnread = items.some((item) => !item.isRead);
   const loadForbidden = query.error instanceof ApiError && query.error.kind === 'forbidden';
-  const missing = selectedId !== undefined && !query.hasNextPage && !query.isError && !items.some((item) => item.id === selectedId);
+  const missing =
+    selectedId !== undefined &&
+    !query.hasNextPage &&
+    !query.isError &&
+    !items.some((item) => item.id === selectedId);
 
   function reportReadFailure(result: Promise<void> | undefined) {
     if (!result) return;
@@ -77,16 +97,32 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ scope, sel
           {loadForbidden && <AlertDescription>{copy.forbidden}</AlertDescription>}
         </Alert>
       )}
-      <Button type="button" variant="ghost" className="w-full" disabled={!canAct || query.isFetching} onClick={() => loadMore(true)}>
-        {query.isFetchingNextPage ? copy.loadingMore : query.isFetchNextPageError ? copy.refresh : copy.loadMore}
+      <Button
+        type="button"
+        variant="ghost"
+        className="w-full"
+        disabled={!canAct || query.isFetching}
+        onClick={() => loadMore(true)}
+      >
+        {query.isFetchingNextPage
+          ? copy.loadingMore
+          : query.isFetchNextPageError
+            ? copy.refresh
+            : copy.loadMore}
       </Button>
     </div>
   );
 
   return (
-    <main lang={locale} aria-labelledby={titleId} className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-5">
+    <main
+      lang={locale}
+      aria-labelledby={titleId}
+      className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-5"
+    >
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 id={titleId} className="text-2xl font-semibold tracking-tight">{copy.title}</h1>
+        <h1 id={titleId} className="text-2xl font-semibold tracking-tight">
+          {copy.title}
+        </h1>
         <Button
           type="button"
           size="sm"
@@ -112,7 +148,13 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({ scope, sel
           <AlertTitle>{copy.loadFailed}</AlertTitle>
           {loadForbidden && <AlertDescription>{copy.forbidden}</AlertDescription>}
           <AlertAction>
-            <Button type="button" size="sm" variant="outline" disabled={!canAct || query.isFetching} onClick={refresh}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={!canAct || query.isFetching}
+              onClick={refresh}
+            >
               {copy.refresh}
             </Button>
           </AlertAction>

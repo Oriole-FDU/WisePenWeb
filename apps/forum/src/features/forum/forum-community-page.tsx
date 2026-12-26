@@ -5,11 +5,11 @@ import { ForumColumn } from './components/forum-column';
 import { ForumCommunityCard } from './components/forum-community-card';
 import { ForumPageHeading } from './components/forum-page-heading';
 import {
+  forumCommunities,
   type ForumCommunity,
+  forumCommunityCategories,
   type ForumCommunityCategoryId,
   type ForumCommunityId,
-  forumCommunities,
-  forumCommunityCategories,
   isForumCommunityCategoryId,
   readJoinedCommunities,
   writeJoinedCommunities,
@@ -61,9 +61,9 @@ const CommunitySection: React.FC<CommunitySectionProps> = ({
 };
 
 export const ForumCommunityPage: React.FC = () => {
-  const [joinedCommunities, setJoinedCommunities] = React.useState<
-    ReadonlySet<ForumCommunityId>
-  >(() => new Set(readJoinedCommunities()));
+  const [joinedCommunities, setJoinedCommunities] = React.useState<ReadonlySet<ForumCommunityId>>(
+    () => new Set(readJoinedCommunities())
+  );
   const [selectedFilter, setSelectedFilter] = React.useState<CommunityFilter>('all');
 
   function handleJoinedChange(communityId: ForumCommunityId, joined: boolean) {
@@ -126,7 +126,7 @@ export const ForumCommunityPage: React.FC = () => {
               headingId={category.id}
               title={category.name}
               communities={forumCommunities.filter(
-                (community) => community.categoryId === category.id,
+                (community) => community.categoryId === category.id
               )}
               joinedCommunities={joinedCommunities}
               onJoinedChange={handleJoinedChange}

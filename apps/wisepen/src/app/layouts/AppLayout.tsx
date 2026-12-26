@@ -1,6 +1,7 @@
 import { AppFrame } from '@wisepen/auth';
 import type * as React from 'react';
 import { Link, useMatch } from 'react-router';
+
 import { AccountMenu } from '@/features/auth';
 
 import { NOTIFICATIONS_ROUTE } from '../routes/paths';

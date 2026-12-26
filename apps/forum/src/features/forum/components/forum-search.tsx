@@ -55,10 +55,10 @@ export const ForumSearch: React.FC = () => {
     const query = raw.trim();
     if (!query) return;
     const normalized = query.toLowerCase();
-    const next = [
-      query,
-      ...history.filter((item) => item.toLowerCase() !== normalized),
-    ].slice(0, SEARCH_HISTORY_LIMIT);
+    const next = [query, ...history.filter((item) => item.toLowerCase() !== normalized)].slice(
+      0,
+      SEARCH_HISTORY_LIMIT
+    );
     setHistory(next);
     persistSearchHistory(next);
   }
@@ -162,13 +162,18 @@ export const ForumSearch: React.FC = () => {
                     onClick={() => handleSelect(item)}
                     className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-foreground outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
                   >
-                    <Clock3 aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+                    <Clock3
+                      aria-hidden="true"
+                      className="size-3.5 shrink-0 text-muted-foreground"
+                    />
                     <span className="truncate">{item}</span>
                   </button>
                 ))}
               </div>
             ) : (
-              <p className="m-0 px-2 py-5 text-center text-xs text-muted-foreground">暂无搜索历史</p>
+              <p className="m-0 px-2 py-5 text-center text-xs text-muted-foreground">
+                暂无搜索历史
+              </p>
             )}
           </PopoverContent>
         </Popover>

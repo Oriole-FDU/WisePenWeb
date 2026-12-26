@@ -16,7 +16,11 @@ import {
   requestJson,
   useSessionCanAct,
 } from '@wisepen/auth';
-import { createNotificationsApi, type NotificationItem, type NotificationPage } from '@wisepen/bff/notifications';
+import {
+  createNotificationsApi,
+  type NotificationItem,
+  type NotificationPage,
+} from '@wisepen/bff/notifications';
 import * as React from 'react';
 
 const notificationsApi = createNotificationsApi(requestJson);
@@ -54,7 +58,7 @@ function applyReadIds(data: NotificationPages, ids: ReadonlySet<string>): Notifi
       return {
         ...page,
         items: page.items.map((item) =>
-          !item.isRead && ids.has(item.id) ? { ...item, isRead: true } : item,
+          !item.isRead && ids.has(item.id) ? { ...item, isRead: true } : item
         ),
       };
     }),
@@ -73,52 +77,58 @@ function mergeReadState(oldData: unknown, newData: unknown): NotificationPages {
   return replaceEqualDeep(previous, applyReadIds(incoming, readIds));
 }
 
-const notificationsOptions = (scope: number) => infiniteQueryOptions<
-  NotificationPage,
-  Error,
-  NotificationPages,
-  ReturnType<typeof notificationsKey>,
-  number
->({
-  queryKey: notificationsKey(scope),
-  initialPageParam: 1,
-  queryFn: ({ pageParam, signal }) => inSession(scope, () =>
-    notificationsApi.listNotifications({ page: pageParam, pageSize }, signal),
-  ),
-  getNextPageParam: (page) => page.nextPage,
-  structuralSharing: mergeReadState,
-  staleTime: Infinity,
-  networkMode: 'always',
-  retry: false,
-  retryOnMount: false,
-  refetchOnMount: false,
-  refetchOnWindowFocus: false,
-  refetchOnReconnect: false,
-});
+const notificationsOptions = (scope: number) =>
+  infiniteQueryOptions<
+    NotificationPage,
+    Error,
+    NotificationPages,
+    ReturnType<typeof notificationsKey>,
+    number
+  >({
+    queryKey: notificationsKey(scope),
+    initialPageParam: 1,
+    queryFn: ({ pageParam, signal }) =>
+      inSession(scope, () =>
+        notificationsApi.listNotifications({ page: pageParam, pageSize }, signal)
+      ),
+    getNextPageParam: (page) => page.nextPage,
+    structuralSharing: mergeReadState,
+    staleTime: Infinity,
+    networkMode: 'always',
+    retry: false,
+    retryOnMount: false,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
 
-const markReadOptions = (scope: number) => mutationOptions({
-  mutationKey: markReadKey(scope),
-  networkMode: 'always',
-  retry: false,
-  mutationFn: ({ scope, ids }: MarkReadVariables) => inSession(scope, () =>
-    notificationsApi.markNotificationsRead({ ids }),
-  ),
-  onSuccess: (_result, { scope, ids }, _context, { client }) => {
-    if (!isSessionScopeCurrent(scope)) return;
-    const queryKey = notificationsKey(scope);
-    const query = client.getQueryCache().find<NotificationPage, Error, NotificationPages>({ queryKey, exact: true });
-    if (!query?.state.data) return;
-    const data = applyReadIds(query.state.data, new Set(ids));
-    if (query.state.status === 'error' && query.state.fetchStatus === 'idle') {
-      // 分页失败仍需手动重试，已读成功只更新数据。
-      query.setState({ data });
-    } else {
-      client.setQueryData(queryKey, data);
-    }
-  },
-});
+const markReadOptions = (scope: number) =>
+  mutationOptions({
+    mutationKey: markReadKey(scope),
+    networkMode: 'always',
+    retry: false,
+    mutationFn: ({ scope, ids }: MarkReadVariables) =>
+      inSession(scope, () => notificationsApi.markNotificationsRead({ ids })),
+    onSuccess: (_result, { scope, ids }, _context, { client }) => {
+      if (!isSessionScopeCurrent(scope)) return;
+      const queryKey = notificationsKey(scope);
+      const query = client
+        .getQueryCache()
+        .find<NotificationPage, Error, NotificationPages>({ queryKey, exact: true });
+      if (!query?.state.data) return;
+      const data = applyReadIds(query.state.data, new Set(ids));
+      if (query.state.status === 'error' && query.state.fetchStatus === 'idle') {
+        // 分页失败仍需手动重试，已读成功只更新数据。
+        query.setState({ data });
+      } else {
+        client.setQueryData(queryKey, data);
+      }
+    },
+  });
 
-function flattenNotifications(data: Pick<NotificationPages, 'pages'> | undefined): NotificationItem[] {
+function flattenNotifications(
+  data: Pick<NotificationPages, 'pages'> | undefined
+): NotificationItem[] {
   const items = new Map<string, NotificationItem>();
   for (const page of data?.pages ?? []) {
     for (const item of page.items) {
@@ -143,11 +153,15 @@ export function useNotifications(scope: number) {
     if (!beginBusinessRequest(scope)) return;
     const current = queryClient.getQueryState(options.queryKey);
     if (current?.fetchStatus !== 'idle' || (!manual && current.status === 'error')) return;
-    if (current.data?.pages.at(-1)?.nextPage != null) void query.fetchNextPage({ cancelRefetch: false });
+    if (current.data?.pages.at(-1)?.nextPage != null)
+      void query.fetchNextPage({ cancelRefetch: false });
   }
 
   function refresh() {
-    if (beginBusinessRequest(scope) && queryClient.getQueryState(options.queryKey)?.fetchStatus === 'idle') {
+    if (
+      beginBusinessRequest(scope) &&
+      queryClient.getQueryState(options.queryKey)?.fetchStatus === 'idle'
+    ) {
       void query.refetch({ cancelRefetch: false });
     }
   }
@@ -169,7 +183,11 @@ export function useNotifications(scope: number) {
 
   function markAllRead() {
     const loaded = queryClient.getQueryData(options.queryKey);
-    return markRead(flattenNotifications(loaded).filter((item) => !item.isRead).map((item) => item.id));
+    return markRead(
+      flattenNotifications(loaded)
+        .filter((item) => !item.isRead)
+        .map((item) => item.id)
+    );
   }
 
   return { canAct, items, query, loadMore, refresh, markRead, markAllRead };

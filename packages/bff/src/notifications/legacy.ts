@@ -12,7 +12,7 @@ interface RequestOptions {
 export type RequestJson = <T>(
   endpoint: `/${string}`,
   schema: z.ZodType<T>,
-  options?: RequestOptions,
+  options?: RequestOptions
 ) => Promise<T>;
 
 const pageNumber = z.int().positive();
@@ -46,10 +46,16 @@ const messagePage = z.object({
 function toPlainText(markdown: string): string {
   return markdown
     .replace(/```[\s\S]*?```/g, (block) =>
-      block.replace(/^```[^\n]*\n?/, '').replace(/\n?```\s*$/, '').trim(),
+      block
+        .replace(/^```[^\n]*\n?/, '')
+        .replace(/\n?```\s*$/, '')
+        .trim()
     )
     .replace(/~~~[\s\S]*?~~~/g, (block) =>
-      block.replace(/^~~~[^\n]*\n?/, '').replace(/\n?~~~\s*$/, '').trim(),
+      block
+        .replace(/^~~~[^\n]*\n?/, '')
+        .replace(/\n?~~~\s*$/, '')
+        .trim()
     )
     .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
@@ -74,7 +80,7 @@ export function createLegacyNotificationsApi(requestJson: RequestJson): Notifica
       if (!validation.success) throw new TypeError('invalid-input');
       const { page, pageSize } = validation.data;
       const responseSchema = messagePage.refine(
-        (response) => response.page === page && response.size === pageSize,
+        (response) => response.page === page && response.size === pageSize
       );
       const data = await requestJson('/user/message/listMessages', responseSchema, {
         params: { page, size: pageSize },

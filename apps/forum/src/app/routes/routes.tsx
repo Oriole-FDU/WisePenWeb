@@ -1,5 +1,5 @@
 import { createAppRoutes } from '@wisepen/auth';
-import { type RouteObject, replace } from 'react-router';
+import { replace, type RouteObject } from 'react-router';
 
 import { FORUM_HOME_PATH } from '@/features/forum';
 

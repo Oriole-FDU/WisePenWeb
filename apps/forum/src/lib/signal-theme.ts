@@ -70,9 +70,7 @@ export const useSignalThemeStore = create<SignalThemeStore>()(
       partialize: (state) => ({ theme: state.theme }),
       merge: (persistedState, currentState) => {
         const theme =
-          persistedState !== null &&
-          typeof persistedState === 'object' &&
-          'theme' in persistedState
+          persistedState !== null && typeof persistedState === 'object' && 'theme' in persistedState
             ? persistedState.theme
             : undefined;
         return {
@@ -83,6 +81,6 @@ export const useSignalThemeStore = create<SignalThemeStore>()(
       onRehydrateStorage: () => (state) => {
         if (state) applySignalTheme(state.theme);
       },
-    },
-  ),
+    }
+  )
 );

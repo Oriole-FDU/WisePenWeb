@@ -37,7 +37,13 @@ export const SignOutFeedback: React.FC<SignOutFeedbackProps> = ({ switchAccount 
         {describeAuthError(status.error)}
         {status.result === 'unconfirmed' && <p>请先重新读取登录状态。</p>}
       </AlertDescription>
-      <Button className="mt-2 w-fit" variant="outline" type="button" disabled={!canRetry} onClick={() => void signOut()}>
+      <Button
+        className="mt-2 w-fit"
+        variant="outline"
+        type="button"
+        disabled={!canRetry}
+        onClick={() => void signOut()}
+      >
         重试退出
       </Button>
     </Alert>

@@ -2,7 +2,7 @@ import { isCancelledError } from '@tanstack/react-query';
 import { create } from 'zustand';
 
 import { ApiError } from '../apis/request';
-import { type LoginRequest, login, logout } from '../apis/session-api';
+import { login, type LoginRequest, logout } from '../apis/session-api';
 import { currentUserFilter, currentUserQuery } from './current-user-query';
 import { protectedQueryKey, queryClient } from './query-client';
 
@@ -11,7 +11,8 @@ type SignOutFailure =
   | { result: 'refused' }
   | { result: 'unconfirmed'; userId?: string }
   | { result: 'still-signed-in'; userId: string };
-type SignOutStatus = { status: 'idle' | 'pending' } | ({ status: 'error'; error: ApiError } & SignOutFailure);
+type SignOutStatus =
+  { status: 'idle' | 'pending' } | ({ status: 'error'; error: ApiError } & SignOutFailure);
 type IdentityRecovery = { status: 'checking' } | { status: 'error'; error: ApiError };
 type Arrival = 'regular' | 'resume' | 'home';
 type EndedSession = { kind: 'logout' } | { kind: 'expired'; userId: string; canResume: boolean };
@@ -65,19 +66,29 @@ function sessionScope({ access }: SessionStore) {
 }
 
 function canUseSession({ access, signOutStatus }: SessionStore) {
-  return access.status === 'authenticated' && access.arrival === 'regular' &&
-    !access.recovery && signOutStatus.status !== 'pending';
+  return (
+    access.status === 'authenticated' &&
+    access.arrival === 'regular' &&
+    !access.recovery &&
+    signOutStatus.status !== 'pending'
+  );
 }
 
 export function canSignOut(state: SessionStore) {
   const { access, signOutStatus } = state;
   if (signOutStatus.status === 'pending') return false;
   if (access.status === 'restricted') {
-    return signOutStatus.status === 'idle' || (signOutStatus.status === 'error' && signOutStatus.result === 'refused');
+    return (
+      signOutStatus.status === 'idle' ||
+      (signOutStatus.status === 'error' && signOutStatus.result === 'refused')
+    );
   }
   if (access.status !== 'authenticated' || !canUseSession(state)) return false;
-  return signOutStatus.status !== 'error' || signOutStatus.result === 'refused' ||
-    (signOutStatus.result === 'still-signed-in' && signOutStatus.userId === access.userId);
+  return (
+    signOutStatus.status !== 'error' ||
+    signOutStatus.result === 'refused' ||
+    (signOutStatus.result === 'still-signed-in' && signOutStatus.userId === access.userId)
+  );
 }
 
 function asApiError(error: unknown) {
@@ -118,9 +129,14 @@ export const useSessionStore = create<SessionStore>((set, get) => {
   function endSession(end?: EndedSession) {
     previousIdentity = end;
     identityCheck = 'ordinary';
-    const access: SessionAccess = end?.kind === 'expired'
-      ? { status: 'anonymous', reason: 'expired', resumeUserId: end.canResume ? end.userId : undefined }
-      : { status: 'anonymous', reason: end?.kind ?? 'initial' };
+    const access: SessionAccess =
+      end?.kind === 'expired'
+        ? {
+            status: 'anonymous',
+            reason: 'expired',
+            resumeUserId: end.canResume ? end.userId : undefined,
+          }
+        : { status: 'anonymous', reason: end?.kind ?? 'initial' };
     updateAccess(access, idleSignOut);
     clearCurrentUser();
   }
@@ -130,7 +146,7 @@ export const useSessionStore = create<SessionStore>((set, get) => {
     const version = readVersion;
     const result = await queryClient.query(currentUserQuery).then(
       ({ userId }) => ({ ok: true as const, userId }),
-      (error: unknown) => ({ ok: false as const, error }),
+      (error: unknown) => ({ ok: false as const, error })
     );
     if (version !== readVersion) return;
     readVersion++;
@@ -139,23 +155,28 @@ export const useSessionStore = create<SessionStore>((set, get) => {
       const before = previousIdentity;
       const sameUser = before?.kind === 'confirmed' && before.userId === result.userId;
       let arrival: Arrival = sameUser ? before.arrival : 'regular';
-      if (before?.kind === 'expired' && before.userId === result.userId && before.canResume) arrival = 'resume';
+      if (before?.kind === 'expired' && before.userId === result.userId && before.canResume)
+        arrival = 'resume';
       else if (before && !sameUser) arrival = 'home';
       previousIdentity = { kind: 'confirmed', userId: result.userId, arrival };
       identityCheck = 'ordinary';
       const { access, signOutStatus: previousSignOut } = get();
       let signOutStatus = sameUser ? previousSignOut : idleSignOut;
       if (signOutStatus.status === 'error' && signOutStatus.result === 'unconfirmed') {
-        signOutStatus = signOutStatus.userId === result.userId
-          ? { ...signOutStatus, result: 'still-signed-in', userId: result.userId }
-          : idleSignOut;
+        signOutStatus =
+          signOutStatus.userId === result.userId
+            ? { ...signOutStatus, result: 'still-signed-in', userId: result.userId }
+            : idleSignOut;
       }
       const scope = sameUser && access.status === 'authenticated' ? access.scope : ++nextScope;
       updateAccess(
-        sameUser && access.status === 'authenticated' && access.arrival === arrival && !access.recovery
+        sameUser &&
+          access.status === 'authenticated' &&
+          access.arrival === arrival &&
+          !access.recovery
           ? access
           : { status: 'authenticated', userId: result.userId, scope, arrival },
-        signOutStatus,
+        signOutStatus
       );
       return result.userId;
     }
@@ -163,7 +184,8 @@ export const useSessionStore = create<SessionStore>((set, get) => {
     const error = asApiError(result.error);
     if (isCancelledError(result.error) || error.kind === 'cancelled') return;
     const { access, signOutStatus } = get();
-    const unconfirmedSignOut = signOutStatus.status === 'error' && signOutStatus.result === 'unconfirmed';
+    const unconfirmedSignOut =
+      signOutStatus.status === 'error' && signOutStatus.result === 'unconfirmed';
     if (error.kind === 'unauthorized') {
       if (identityCheck === 'after-login') {
         updateAccess({ status: 'login-unconfirmed', error });
@@ -225,14 +247,21 @@ export const useSessionStore = create<SessionStore>((set, get) => {
     },
     receiveSignal(signal) {
       if (signal === 'expired' && previousIdentity?.kind === 'expired' && !writing) return;
-      if (signal !== 'login' && !previousIdentity && !writing && !queryClient.isFetching(currentUserFilter)) return;
+      if (
+        signal !== 'login' &&
+        !previousIdentity &&
+        !writing &&
+        !queryClient.isFetching(currentUserFilter)
+      )
+        return;
       hideIdentity();
       identityCheck = signal;
       void confirmIdentity();
     },
     becameVisible() {
       const { access } = get();
-      if (access.status === 'authenticated' && access.recovery?.status !== 'checking') void confirmIdentity();
+      if (access.status === 'authenticated' && access.recovery?.status !== 'checking')
+        void confirmIdentity();
     },
     completeArrival(session) {
       if (get().access !== session || previousIdentity?.kind !== 'confirmed') return;
@@ -247,9 +276,12 @@ export const useSessionStore = create<SessionStore>((set, get) => {
       const state = get();
       const { access } = state;
       if (
-        access.status !== 'authenticated' || access.scope !== request.scope ||
-        !canUseSession(state) || request.recheckVersion !== recheckVersion
-      ) return;
+        access.status !== 'authenticated' ||
+        access.scope !== request.scope ||
+        !canUseSession(state) ||
+        request.recheckVersion !== recheckVersion
+      )
+        return;
 
       // 同一轮已经发出的业务请求共享一次复查，包括比复查结果更晚到达的 401。
       recheckVersion++;
@@ -261,7 +293,11 @@ export const useSessionStore = create<SessionStore>((set, get) => {
       if (!active || frozen || writing) return;
       if (access.status === 'authenticated') {
         if (access.recovery?.status !== 'error') return;
-      } else if (access.status === 'error' || access.status === 'restricted' || access.status === 'login-unconfirmed') {
+      } else if (
+        access.status === 'error' ||
+        access.status === 'restricted' ||
+        access.status === 'login-unconfirmed'
+      ) {
         set({ access: { status: 'checking' } });
       } else {
         return;
@@ -270,14 +306,20 @@ export const useSessionStore = create<SessionStore>((set, get) => {
     },
     async signIn(credentials) {
       const { access } = get();
-      if (!active || frozen || writing || (access.status !== 'anonymous' && access.status !== 'login-unconfirmed')) return;
+      if (
+        !active ||
+        frozen ||
+        writing ||
+        (access.status !== 'anonymous' && access.status !== 'login-unconfirmed')
+      )
+        return;
       writing = true;
       cancelRead();
       const version = readVersion;
       set({ signingIn: true });
       const result = await login(credentials).then(
         () => undefined,
-        (error: unknown) => asApiError(error),
+        (error: unknown) => asApiError(error)
       );
       writing = false;
       set({ signingIn: false });
@@ -295,14 +337,19 @@ export const useSessionStore = create<SessionStore>((set, get) => {
       if (!active || frozen || writing || !canSignOut(get())) return;
       const { access, signOutStatus } = get();
       const userId = access.status === 'authenticated' ? access.userId : undefined;
-      if (access.status === 'authenticated' && signOutStatus.status === 'error' && signOutStatus.result === 'still-signed-in') {
+      if (
+        access.status === 'authenticated' &&
+        signOutStatus.status === 'error' &&
+        signOutStatus.result === 'still-signed-in'
+      ) {
         cancelRead();
         set({
           access: { ...access, recovery: { status: 'checking' } },
           signOutStatus: { ...signOutStatus, result: 'unconfirmed' },
         });
         const recheckedUserId = await confirmIdentity();
-        if (recheckedUserId !== userId || !active || frozen || writing || !canSignOut(get())) return;
+        if (recheckedUserId !== userId || !active || frozen || writing || !canSignOut(get()))
+          return;
       }
 
       writing = true;
@@ -312,7 +359,7 @@ export const useSessionStore = create<SessionStore>((set, get) => {
       set({ signOutStatus: { status: 'pending' } });
       const result = await logout().then(
         () => undefined,
-        (error: unknown) => asApiError(error),
+        (error: unknown) => asApiError(error)
       );
       writing = false;
       if (!result || result.kind === 'unauthorized') {
@@ -337,9 +384,10 @@ export const useSessionStore = create<SessionStore>((set, get) => {
 
       const currentAccess = get().access;
       set({
-        access: currentAccess.status === 'authenticated'
-          ? { ...currentAccess, recovery: { status: 'checking' } }
-          : currentAccess,
+        access:
+          currentAccess.status === 'authenticated'
+            ? { ...currentAccess, recovery: { status: 'checking' } }
+            : currentAccess,
         signOutStatus: { status: 'error', error: result, result: 'unconfirmed', userId },
       });
       await confirmIdentity();

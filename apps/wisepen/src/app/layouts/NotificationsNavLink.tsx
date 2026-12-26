@@ -17,7 +17,11 @@ export const NotificationsNavLink: React.FC = () => {
       aria-label={title}
       title={title}
       inert={!canAct}
-      className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'rounded-full aria-[current=page]:bg-muted' })}
+      className={buttonVariants({
+        variant: 'ghost',
+        size: 'icon',
+        className: 'rounded-full aria-[current=page]:bg-muted',
+      })}
     >
       <Bell aria-hidden="true" />
     </NavLink>

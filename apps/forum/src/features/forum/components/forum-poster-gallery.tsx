@@ -7,7 +7,7 @@ import {
 import { cn } from 'cn';
 import * as React from 'react';
 
-import { type ForumPoster, type ForumPosterTheme, forumPosters } from '../forum-posters';
+import { type ForumPoster, forumPosters, type ForumPosterTheme } from '../forum-posters';
 
 const AUTO_PLAY_INTERVAL = 7000;
 
@@ -61,7 +61,7 @@ const PosterCard: React.FC<PosterCardProps> = ({ index, poster }) => {
     <article
       className={cn(
         'relative flex h-60 flex-col justify-between overflow-hidden rounded-lg p-4',
-        theme.card,
+        theme.card
       )}
     >
       <span
@@ -72,7 +72,7 @@ const PosterCard: React.FC<PosterCardProps> = ({ index, poster }) => {
         aria-hidden="true"
         className={cn(
           'absolute right-4 bottom-3 text-5xl leading-none font-semibold tracking-tight opacity-10',
-          theme.number,
+          theme.number
         )}
       >
         {String(index + 1).padStart(2, '0')}
@@ -107,12 +107,12 @@ export const ForumPosterGallery: React.FC = () => {
         api.off('reInit', onStoreChange);
       };
     },
-    [api],
+    [api]
   );
   const activeIndex = React.useSyncExternalStore(
     subscribeSelection,
     () => api?.selectedScrollSnap() ?? 0,
-    () => 0,
+    () => 0
   );
 
   React.useEffect(() => {
@@ -180,7 +180,7 @@ export const ForumPosterGallery: React.FC = () => {
                   'block h-1.5 rounded-full transition-[width,background-color] duration-200 motion-reduce:transition-none',
                   active
                     ? 'w-5 bg-foreground'
-                    : 'w-1.5 bg-muted-foreground/35 group-hover:bg-muted-foreground/60',
+                    : 'w-1.5 bg-muted-foreground/35 group-hover:bg-muted-foreground/60'
                 )}
               />
             </button>

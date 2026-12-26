@@ -6,7 +6,7 @@ import { DirectionProvider } from '@wisepen/base-components/components/direction
 import { MessageScroller, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from '@wisepen/base-components/components/message-scroller';
 import { Questionnaire, QuestionnaireDescription, QuestionnaireItem, QuestionnaireNext, QuestionnaireProgress, QuestionnaireTitle } from '@wisepen/base-components/components/questionnaire';
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger } from '@wisepen/base-components/components/sidebar';
-import { Toaster, toast } from '@wisepen/base-components/components/toast';
+import { toast, Toaster } from '@wisepen/base-components/components/toast';
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
 
 const meta = { title: '基础组件/交互与应用模式', parameters: { layout: 'padded' } } satisfies Meta;

@@ -19,11 +19,12 @@ import { cn } from 'cn';
 import { Bell, Bookmark, FilePenLine, History, House, Plus, UsersRound } from 'lucide-react';
 import type * as React from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
+
 import { ProfileMenu } from '@/features/account';
 import {
   ForumCommunityAvatar,
-  ForumSearch,
   forumCommunityPath,
+  ForumSearch,
   getForumCommunityById,
   useRecentCommunitiesStore,
 } from '@/features/forum';
@@ -46,7 +47,10 @@ function sidebarDefaultOpen(): boolean {
   return !document.cookie.split('; ').includes('sidebar_state=false');
 }
 
-const headerIconButtonClass = cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'rounded-full');
+const headerIconButtonClass = cn(
+  buttonVariants({ variant: 'ghost', size: 'icon' }),
+  'rounded-full'
+);
 const FORUM_SIDEBAR_WIDTH = '18rem';
 const forumSidebarItemClass = 'h-9 gap-2 text-[15px] group-data-[collapsible=icon]:text-sm';
 
@@ -107,10 +111,7 @@ export const ForumLayout: React.FC = () => {
                       />
                     )}
                   </Link>
-                  <ProfileMenu
-                    profileHref={PROFILE_PATH}
-                    settingsHref={SETTINGS_PATH}
-                  />
+                  <ProfileMenu profileHref={PROFILE_PATH} settingsHref={SETTINGS_PATH} />
                 </div>
               </div>
             </header>
@@ -131,7 +132,7 @@ export const ForumLayout: React.FC = () => {
                             tooltip="首页"
                             className={cn(
                               forumSidebarItemClass,
-                              isForumHome && '[&>svg]:text-signal-ink',
+                              isForumHome && '[&>svg]:text-signal-ink'
                             )}
                           >
                             <House aria-hidden="true" />
@@ -145,7 +146,7 @@ export const ForumLayout: React.FC = () => {
                             tooltip="社区"
                             className={cn(
                               forumSidebarItemClass,
-                              isCommunities && '[&>svg]:text-signal-ink',
+                              isCommunities && '[&>svg]:text-signal-ink'
                             )}
                           >
                             <UsersRound aria-hidden="true" />
@@ -159,7 +160,7 @@ export const ForumLayout: React.FC = () => {
                             tooltip="最近浏览"
                             className={cn(
                               forumSidebarItemClass,
-                              isHistory && '[&>svg]:text-signal-ink',
+                              isHistory && '[&>svg]:text-signal-ink'
                             )}
                           >
                             <History aria-hidden="true" />
@@ -173,7 +174,7 @@ export const ForumLayout: React.FC = () => {
                             tooltip="我的收藏"
                             className={cn(
                               forumSidebarItemClass,
-                              isFavorites && '[&>svg]:text-signal-ink',
+                              isFavorites && '[&>svg]:text-signal-ink'
                             )}
                           >
                             <Bookmark aria-hidden="true" />
@@ -187,7 +188,7 @@ export const ForumLayout: React.FC = () => {
                             tooltip="草稿箱"
                             className={cn(
                               forumSidebarItemClass,
-                              isDrafts && '[&>svg]:text-signal-ink',
+                              isDrafts && '[&>svg]:text-signal-ink'
                             )}
                           >
                             <FilePenLine aria-hidden="true" />

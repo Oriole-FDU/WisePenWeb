@@ -2,6 +2,7 @@ import { Button } from '@wisepen/base-components/components/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@wisepen/base-components/components/tabs';
 import { AtSign, Heart, Megaphone, MessageCircle } from 'lucide-react';
 import type * as React from 'react';
+
 import { FORUM_HOME_PATH, ForumColumn, ForumPageHeading } from '@/features/forum';
 
 import type { NotificationItem, NotificationKind } from './notifications-data';
@@ -46,9 +47,7 @@ const NotificationList: React.FC<NotificationListProps> = ({
             <NotificationIcon kind={notification.kind} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium text-foreground">
-              {notification.title}
-            </span>
+            <span className="block text-sm font-medium text-foreground">{notification.title}</span>
             <span className="mt-1 block text-sm leading-6 text-muted-foreground">
               {notification.content}
             </span>
@@ -57,10 +56,7 @@ const NotificationList: React.FC<NotificationListProps> = ({
             </time>
           </span>
           {notification.unread && (
-            <span
-              aria-hidden="true"
-              className="mt-2 size-2 shrink-0 rounded-full bg-signal"
-            />
+            <span aria-hidden="true" className="mt-2 size-2 shrink-0 rounded-full bg-signal" />
           )}
         </button>
       ))}

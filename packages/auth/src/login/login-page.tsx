@@ -23,10 +23,22 @@ const LoginBackground: React.FC = () => {
       <span className={styles.bottomLeftDot} />
       <span className={styles.bottomRightDot} />
 
-      <svg className={styles.curve} width="100" height="100" viewBox="0 0 100 100" aria-hidden="true">
+      <svg
+        className={styles.curve}
+        width="100"
+        height="100"
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+      >
         <path d="M10 50 Q 30 20, 50 50 T 90 50" />
       </svg>
-      <svg className={styles.circle} width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+      <svg
+        className={styles.circle}
+        width="120"
+        height="120"
+        viewBox="0 0 120 120"
+        aria-hidden="true"
+      >
         <circle cx="60" cy="60" r="50" strokeDasharray="5 5" />
       </svg>
     </div>
@@ -38,7 +50,11 @@ interface LoginPageProps {
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({ session }) => {
-  if (session.status === 'checking' || session.status === 'error' || session.status === 'restricted') {
+  if (
+    session.status === 'checking' ||
+    session.status === 'error' ||
+    session.status === 'restricted'
+  ) {
     return <SessionStatus session={session} />;
   }
 

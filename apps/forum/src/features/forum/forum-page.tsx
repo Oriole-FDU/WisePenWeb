@@ -7,9 +7,9 @@ import { ForumCommunityRecommendations } from './components/forum-community-reco
 import { ForumPostItem } from './components/forum-post-item';
 import { ForumPosterGallery } from './components/forum-poster-gallery';
 import {
+  forumCommunities,
   type ForumCommunity,
   type ForumCommunityId,
-  forumCommunities,
   getForumCommunityById,
   readJoinedCommunities,
 } from './forum-community';
@@ -52,16 +52,16 @@ const PostFeed: React.FC<PostFeedProps> = ({ ariaLabel, emptyText, posts }) => {
 function sortPosts(posts: readonly ForumPost[], sort: FeedSort): readonly ForumPost[] {
   if (sort === 'time') return posts;
   return [...posts].sort(
-    (a, b) => b.stats.likes - a.stats.likes || b.stats.comments - a.stats.comments,
+    (a, b) => b.stats.likes - a.stats.likes || b.stats.comments - a.stats.comments
   );
 }
 
 function getRecommendedCommunities(
-  joinedCommunities: ReadonlySet<ForumCommunityId>,
+  joinedCommunities: ReadonlySet<ForumCommunityId>
 ): readonly ForumCommunity[] {
   const preferred = preferredRecommendationIds.map(getForumCommunityById);
   const remaining = forumCommunities.filter(
-    (community) => !preferredRecommendationIds.includes(community.id),
+    (community) => !preferredRecommendationIds.includes(community.id)
   );
   const candidates = [...preferred, ...remaining];
 
@@ -78,7 +78,7 @@ export const ForumPage: React.FC = () => {
   const explorePosts = sortPosts(forumFeedPosts, sortMode);
   const followingPosts = sortPosts(
     forumFeedPosts.filter((post) => joinedCommunities.has(post.communityId)),
-    sortMode,
+    sortMode
   );
   const recommendedCommunities = getRecommendedCommunities(joinedCommunities);
 

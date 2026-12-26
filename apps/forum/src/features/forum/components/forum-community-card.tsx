@@ -18,9 +18,7 @@ export const ForumCommunityCard: React.FC<ForumCommunityCardProps> = ({
   joined,
   onJoinedChange,
 }) => {
-  const membershipLabel = joined
-    ? `离开${community.name}社区`
-    : `加入${community.name}社区`;
+  const membershipLabel = joined ? `离开${community.name}社区` : `加入${community.name}社区`;
 
   return (
     <article className="group/card relative min-h-32 rounded-lg border bg-card p-4 transition-colors duration-150 hover:bg-neutral-50 focus-within:bg-neutral-50">

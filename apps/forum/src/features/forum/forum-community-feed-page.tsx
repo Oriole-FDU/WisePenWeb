@@ -8,8 +8,8 @@ import { ForumColumn } from './components/forum-column';
 import { ForumCommunityAvatar } from './components/forum-community-avatar';
 import { ForumPostItem } from './components/forum-post-item';
 import {
-  type ForumCommunityId,
   findForumCommunityBySlug,
+  type ForumCommunityId,
   readJoinedCommunities,
   writeJoinedCommunities,
 } from './forum-community';
@@ -20,9 +20,9 @@ import { FORUM_COMMUNITIES_PATH, forumPostPath } from './forum-routes';
 export const ForumCommunityFeedPage: React.FC = () => {
   const { communitySlug } = useParams();
   const community = communitySlug ? findForumCommunityBySlug(communitySlug) : undefined;
-  const [joinedCommunities, setJoinedCommunities] = React.useState<
-    ReadonlySet<ForumCommunityId>
-  >(() => new Set(readJoinedCommunities()));
+  const [joinedCommunities, setJoinedCommunities] = React.useState<ReadonlySet<ForumCommunityId>>(
+    () => new Set(readJoinedCommunities())
+  );
   const visitCommunity = useRecentCommunitiesStore((state) => state.visitCommunity);
 
   React.useEffect(() => {
@@ -36,7 +36,9 @@ export const ForumCommunityFeedPage: React.FC = () => {
           <ForumBackButton to={FORUM_COMMUNITIES_PATH} />
           <div className="mt-8 rounded-lg border border-dashed p-10 text-center">
             <h1 className="m-0 text-xl font-semibold text-foreground">社区不存在</h1>
-            <p className="m-0 mt-2 text-sm text-muted-foreground">这个社区可能已停用，或链接有误。</p>
+            <p className="m-0 mt-2 text-sm text-muted-foreground">
+              这个社区可能已停用，或链接有误。
+            </p>
           </div>
         </div>
       </ForumColumn>

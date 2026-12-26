@@ -37,7 +37,7 @@ export const ForumColumn: React.FC<ForumColumnProps> = ({
       className={cn(
         'mx-auto w-full flex-1 px-4 py-2 transition-[margin-left,width] duration-200 ease-linear motion-reduce:transition-none sm:px-6 sm:py-4',
         columnWidth,
-        className,
+        className
       )}
       style={columnStyle}
     >

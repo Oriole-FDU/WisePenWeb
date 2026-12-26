@@ -6,12 +6,7 @@ import { Link } from 'react-router';
 import { ForumColumn } from './components/forum-column';
 import { ForumPageHeading } from './components/forum-page-heading';
 import { getForumCommunityById } from './forum-community';
-import {
-  deletePostDraft,
-  draftPreview,
-  formatDraftTime,
-  readPostDrafts,
-} from './forum-drafts';
+import { deletePostDraft, draftPreview, formatDraftTime, readPostDrafts } from './forum-drafts';
 import { forumDraftEditPath } from './forum-routes';
 
 const NEW_POST_PATH = '/forum/posts/new';

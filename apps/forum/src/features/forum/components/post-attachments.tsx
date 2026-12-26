@@ -9,14 +9,7 @@ import {
 } from '@wisepen/base-components/components/attachment';
 import { Button } from '@wisepen/base-components/components/button';
 import { Spinner } from '@wisepen/base-components/components/spinner';
-import {
-  FileText,
-  Image as ImageIcon,
-  ImagePlus,
-  Paperclip,
-  RotateCw,
-  X,
-} from 'lucide-react';
+import { FileText, Image as ImageIcon, ImagePlus, Paperclip, RotateCw, X } from 'lucide-react';
 import * as React from 'react';
 
 import {
@@ -57,9 +50,7 @@ function createPreviewUrl(file: File): string | null {
   }
 }
 
-function getAttachmentState(
-  status: AttachmentStatus,
-): 'uploading' | 'done' | 'error' | 'idle' {
+function getAttachmentState(status: AttachmentStatus): 'uploading' | 'done' | 'error' | 'idle' {
   if (status === 'uploading') return 'uploading';
   if (status === 'failed') return 'error';
   if (status === 'needs-reselect') return 'idle';
@@ -83,7 +74,7 @@ export const PostAttachments: React.FC<PostAttachmentsProps> = ({
       status: attachment.kind === 'image' ? 'needs-reselect' : 'success',
       previewUrl: null,
       attempts: 0,
-    })),
+    }))
   );
   const imageInputRef = React.useRef<HTMLInputElement>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -127,10 +118,8 @@ export const PostAttachments: React.FC<PostAttachmentsProps> = ({
       const shouldFail = attempt === 1 && LOCAL_FAILURE_NAME_PATTERN.test(fileName);
       setItems((current) =>
         current.map((item) =>
-          item.id === id
-            ? { ...item, status: shouldFail ? 'failed' : 'success' }
-            : item,
-        ),
+          item.id === id ? { ...item, status: shouldFail ? 'failed' : 'success' } : item
+        )
       );
     }, LOCAL_UPLOAD_DURATION);
     uploadTimersRef.current.set(id, timer);
@@ -212,8 +201,8 @@ export const PostAttachments: React.FC<PostAttachmentsProps> = ({
       current.map((attachment) =>
         attachment.id === item.id
           ? { ...attachment, status: 'uploading', attempts: attempt }
-          : attachment,
-      ),
+          : attachment
+      )
     );
     startLocalUpload(item.id, item.name, attempt);
   }

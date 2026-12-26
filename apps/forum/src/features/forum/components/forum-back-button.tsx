@@ -32,7 +32,7 @@ export const ForumBackButton: React.FC<ForumBackButtonProps> = ({
               size: 'sm',
               className: '-ml-2.5 w-fit rounded-lg text-muted-foreground',
             }),
-        className,
+        className
       )}
     >
       <ArrowLeft aria-hidden="true" />

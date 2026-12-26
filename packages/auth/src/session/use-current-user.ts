@@ -5,7 +5,7 @@ import { useSessionStore } from './session-store';
 
 export function useCurrentUser() {
   const userId = useSessionStore((state) =>
-    state.access.status === 'authenticated' ? state.access.userId : undefined,
+    state.access.status === 'authenticated' ? state.access.userId : undefined
   );
   const { data } = useQuery({
     ...currentUserQuery,

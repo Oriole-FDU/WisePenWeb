@@ -1,0 +1,11 @@
+node_modules/
+build/
+dist/
+coverage/
+storybook-static/
+.rsdoctor/
+.cache/
+.scratch/
+.tmp/
+.tmp-*/
+packages/base-components/

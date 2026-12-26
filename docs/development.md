@@ -32,7 +32,10 @@
 
 | 命令 | 用途 |
 | --- | --- |
-| `pnpm lint` | 使用 Biome 检查代码，并运行公共层导入边界检查；格式化检查关闭。 |
+| `pnpm lint` | 用 Oxlint 和类型信息检查代码、模块边界及未使用的禁用注释。只读。 |
+| `pnpm lint:fix` | 应用 Oxlint 的常规自动修复，包括移除未使用的导入和排序。不执行建议修复、危险修复或排版。 |
+| `pnpm format` | 用 Prettier 排版手写的 JS 和 TS 文件。 |
+| `pnpm format:check` | 只读检查相同范围的排版，CI 运行此命令。 |
 | `pnpm typecheck` | 检查两个应用和共用包的 TypeScript 类型。 |
 | `pnpm test` | 运行论坛的 Rstest 测试。 |
 | `pnpm build` | 构建两个应用，分别输出到 `apps/wisepen/build/` 和 `apps/forum/build/`。 |
@@ -40,7 +43,15 @@
 | `pnpm storybook:build` | 构建 Storybook 静态站点。 |
 | `pnpm analyze` | 分析主站的构建。论坛用 `pnpm --filter forum analyze`。产物写入各应用的 `.rsdoctor/`。 |
 
-`pnpm build` 已包含类型检查；需要单独查看类型问题时再运行 `pnpm typecheck`。代码风格与基础静态检查由 Biome 承担，公共层对业务 feature 的导入限制由仓库脚本补充。
+`pnpm build` 已包含类型检查。需要单独查看类型问题时运行 `pnpm typecheck`。
+
+根目录的 [Oxlint 配置](../oxlint.config.mts) 负责分配规则和文件范围。Oxlint 直接运行原生规则、ESLint 插件和 [WisePen 插件](../tools/eslint-plugin-wisepen/index.mjs)。React Compiler 违规、显式 `any`、未使用的导入和模块越界会阻断检查。Hook 依赖数组、Effect 用法、未使用的变量和 `prefer-tag-over-role` 只提示警告。应用与登录包的 TS、TSX 源码还会检查查询键依赖、QueryClient 实例是否稳定，以及 Hook 是否把整个查询结果放入依赖数组。
+
+`simple-import-sort` 负责导入和导出排序，跳过 `.mts` 和 `.cts`。两个应用入口的 `@/styles/global.scss` 保持在业务导入之后。删除未用成员和排序可能修改同一行。若首次修复后仍提示未使用的导入，再运行 `pnpm lint:fix`，核对类型导入、注释和副作用顺序。
+
+需要同时修复和排版时，先运行 `pnpm lint:fix`，再运行 `pnpm format`。Prettier 使用单引号、ES5 尾逗号和 100 列宽。两条排版命令覆盖 `.js`、`.jsx`、`.mjs`、`.cjs`、`.ts`、`.tsx`、`.mts`、`.cts`，跳过整个 `packages/base-components/`、依赖、缓存和构建产物。
+
+评审时检查既没有初始值也没有类型标注的 `let`、大小写转换后的字面量比较，以及显式 `void` 函数中的返回表达式。TypeScript 会拒绝部分返回类型错误，但能接受 `return undefined`。对 JSX 还要核对有语义的 SVG 是否有可访问名称、装饰图形是否隐藏、交互角色是否支持键盘聚焦，以及自定义输入框是否应该自动聚焦。
 
 ## React 组件与 TypeScript 类型
 
@@ -72,6 +83,8 @@ export default Page;
 
 `pnpm lint` 检查导入写法、组件声明与属性名称，以及普通对象的类型定义。组件检查依据同文件的 JSX 引用、React 组件类型，或组件函数直接返回的 JSX。`pnpm typecheck` 检查类型导入是否被用于运行时，例如 `import type * as React` 后调用 `React.useId()`。
 
+应用、登录包和基础组件包的 `src/` 中，`.js`、`.jsx`、`.ts` 和 `.tsx` 文件里的函数名若以 `use` 加大写字母或数字开头，函数体必须调用 Hook。规则识别成员调用和具名导入的本地别名。
+
 评审时核对下列需要调用方或类型上下文的写法。
 
 - 跨文件确认组件身份。`const Pending = () => null` 如果在另一个路由文件中以 `<Pending />` 使用，就按普通组件标注 `React.FC`。当前文件没有 JSX 返回值或 JSX 引用时，lint 无法确认它是组件。
@@ -91,7 +104,13 @@ export default Page;
 | `packages/base-components/` | 共用基础组件和主题。 |
 | `packages/bff/` | 浏览器内运行的私有包，定义产品接口并适配现有后端。 |
 
-`@/` 指向当前应用的 `src/`。同一应用内的功能从各自的 `index.ts` 公开入口导入。两个应用通过工作区包共享代码。组件分层、样式和 Storybook 约定见[基础组件指南](../packages/base-components/docs/components.md)。
+`@/` 指向当前应用的 `src/`。应用层和跨功能引用使用具体功能的公开入口，同一功能内部可相互引用。组件分层、样式和 Storybook 约定见[基础组件指南](../packages/base-components/docs/components.md)。
+
+`wisepen/import-boundaries` 在两个应用和三个包的 `src/` 中检查静态导入、重导出、类型依赖以及路径固定的 `import()` 和 `require()`。运行时拼出的路径由代码评审核对。
+
+- 两个应用只从 `@wisepen/auth` 使用登录包。禁止用相对路径、`@/` 或包子路径访问包目录、源码和索引文件。
+- 应用和登录包通过公开入口使用基础组件与 BFF。基础组件和 BFF 都不能反向依赖应用或登录包。
+- BFF 保持为纯 TypeScript，不能引用 `react`、`react-dom` 及其子路径。应用负责注入请求函数。
 
 ## 主站通知中心
 
@@ -100,5 +119,3 @@ WisePen 的 `/notifications` 和 `/notifications/:messageId` 属于 `apps/wisepe
 主站在 `apps/wisepen/src/features/notifications/notifications-query.ts` 用 `createNotificationsApi(requestJson)` 绑定 `@wisepen/bff/notifications`。`@wisepen/auth` 的 `requestJson` 处理同源 `/api`、取消和响应错误。`packages/bff/src/notifications/legacy.ts` 校验现有接口并转换结果。正式 BFF 路径和响应格式确定后，在同目录实现新的调用与校验，并更新 `index.ts` 中的绑定。保留 `NotificationsApi` 的输入、结果和失败语义。
 
 通知查询键为 `['protected', sessionScope, 'notifications']`。`sessionScope` 是 `@wisepen/auth` 确认本次登录后分配的内存标识。普通身份复查沿用范围，暂时无法确认身份时暂停通知操作。旧范围失效时，认证包取消并移除该范围的查询。写入前检查是否可操作，处理回包前检查发起时的范围是否仍然有效。
-
-Biome 检查应用源码和 BFF 包中可静态识别的越界导入。包的 `exports` 公开通知入口。运行时拼出的导入路径由代码评审核对。

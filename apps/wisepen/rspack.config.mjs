@@ -9,8 +9,6 @@ export default (env, { mode }) => {
   if (forumUrl && !['http:', 'https:'].includes(new URL(forumUrl).protocol)) {
     throw new Error('WISEPEN_FORUM_URL 只接受 HTTP 或 HTTPS 地址');
   }
-  config.plugins.push(
-    new rspack.DefinePlugin({ __WISEPEN_FORUM_URL__: JSON.stringify(forumUrl) }),
-  );
+  config.plugins.push(new rspack.DefinePlugin({ __WISEPEN_FORUM_URL__: JSON.stringify(forumUrl) }));
   return config;
 };

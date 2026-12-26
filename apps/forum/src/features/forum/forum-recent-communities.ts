@@ -52,6 +52,6 @@ export const useRecentCommunitiesStore = create<RecentCommunitiesState>()(
             : currentState.communityIds;
         return { ...currentState, communityIds };
       },
-    },
-  ),
+    }
+  )
 );

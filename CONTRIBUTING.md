@@ -19,13 +19,16 @@ pnpm start wisepen
 
 ```bash
 pnpm lint
+pnpm format:check
 pnpm typecheck
 pnpm test
 pnpm build
 pnpm storybook:build
 ```
 
-这些命令分别运行代码与导入边界检查、TypeScript 类型检查、论坛流程测试、两个应用的生产构建和 Storybook 静态构建。生产构建本身也会先运行类型检查。涉及基础组件或 Storybook 示例时，请运行 `pnpm storybook:build`。若某项检查失败，请在 PR 描述中说明原因和未能完成的验证。
+这些命令分别运行代码与导入边界检查、格式检查、TypeScript 类型检查、论坛流程测试、两个应用的生产构建和 Storybook 静态构建。生产构建本身也会先运行类型检查。涉及基础组件或 Storybook 示例时，请运行 `pnpm storybook:build`。若某项检查失败，请在 PR 描述中说明原因和未能完成的验证。
+
+需要自动修复时，先运行 `pnpm lint:fix`，再运行 `pnpm format`。检查改动后重新运行只读检查。
 
 ## Pull Request 基本流程
 
