@@ -1,5 +1,6 @@
 import type * as React from 'react';
 import { Outlet } from 'react-router';
+
 import { SignOutFeedback } from './account/sign-out-feedback';
 import { IdentityRecoveryFeedback } from './session/session-status';
 import { useSessionCanAct } from './session/session-store';
@@ -19,7 +20,10 @@ export const AppFrame: React.FC<AppFrameProps> = ({ children, header, fitViewpor
         <IdentityRecoveryFeedback />
         <SignOutFeedback />
       </div>
-      <div className={`flex flex-1 flex-col bg-white${fitViewport ? ' min-h-0 overflow-hidden' : ''}`} inert={!canAct}>
+      <div
+        className={`flex flex-1 flex-col bg-white${fitViewport ? ' min-h-0 overflow-hidden' : ''}`}
+        inert={!canAct}
+      >
         {children ?? <Outlet />}
       </div>
     </div>

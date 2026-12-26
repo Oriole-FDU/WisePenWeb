@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+
 import { RsdoctorRspackPlugin } from '@rsdoctor/core';
 import { rspack } from '@rspack/core';
 import { ReactRefreshRspackPlugin } from '@rspack/plugin-react-refresh';

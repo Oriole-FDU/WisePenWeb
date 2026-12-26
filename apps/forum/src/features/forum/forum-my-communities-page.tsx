@@ -14,10 +14,7 @@ import {
   useForumCommunityStore,
   useForumJoinedIds,
 } from './forum-community';
-import {
-  FORUM_COMMUNITIES_NEW_PATH,
-  FORUM_COMMUNITIES_PATH,
-} from './forum-routes';
+import { FORUM_COMMUNITIES_NEW_PATH, FORUM_COMMUNITIES_PATH } from './forum-routes';
 import { useForumViewerId } from './forum-viewer';
 
 type MyCommunityTab = 'joined' | 'managed';
@@ -68,18 +65,17 @@ export const ForumMyCommunitiesPage: React.FC = () => {
         else next.set('tab', value);
         return next;
       },
-      { replace: true },
+      { replace: true }
     );
   }
 
   const joinedCommunities = communities.filter((community) =>
-    isForumCommunityJoined(community, joinedIds, viewerId),
+    isForumCommunityJoined(community, joinedIds, viewerId)
   );
   const managedCommunities = communities.filter(
-    (community) => getForumCommunityRole(community, viewerId) !== null,
+    (community) => getForumCommunityRole(community, viewerId) !== null
   );
-  const visibleCommunities =
-    activeTab === 'joined' ? joinedCommunities : managedCommunities;
+  const visibleCommunities = activeTab === 'joined' ? joinedCommunities : managedCommunities;
 
   return (
     <ForumColumn className="py-4 sm:py-6">

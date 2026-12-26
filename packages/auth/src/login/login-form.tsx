@@ -1,6 +1,11 @@
 import { Alert, AlertDescription } from '@wisepen/base-components/components/alert';
 import { Button } from '@wisepen/base-components/components/button';
-import { Field, FieldError, FieldGroup, FieldLabel } from '@wisepen/base-components/components/field';
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@wisepen/base-components/components/field';
 import {
   InputGroup,
   InputGroupAddon,
@@ -9,6 +14,7 @@ import {
 } from '@wisepen/base-components/components/input-group';
 import { Eye, EyeOff, Lock, User } from 'lucide-react';
 import * as React from 'react';
+
 import { describeLoginError } from '../auth-errors';
 import { useSessionStore } from '../session/session-store';
 import styles from './login-page.module.scss';

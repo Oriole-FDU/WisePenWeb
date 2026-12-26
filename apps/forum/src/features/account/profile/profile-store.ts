@@ -16,6 +16,6 @@ export const useProfileStore = create<ProfileStore>()(
     (set) => ({
       updateProfile: (profile) => set(profile),
     }),
-    { name: 'wisepen:profile-overrides' },
-  ),
+    { name: 'wisepen:profile-overrides' }
+  )
 );

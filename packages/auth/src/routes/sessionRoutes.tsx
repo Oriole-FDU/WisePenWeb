@@ -1,5 +1,13 @@
 import * as React from 'react';
-import { createPath, Outlet, parsePath, useLocation, useNavigate, useOutletContext } from 'react-router';
+import {
+  createPath,
+  Outlet,
+  parsePath,
+  useLocation,
+  useNavigate,
+  useOutletContext,
+} from 'react-router';
+
 import { LoginPage } from '../login/login-page';
 import { SessionStatus } from '../session/session-status';
 import {
@@ -12,8 +20,8 @@ import {
   LOGIN_PATH,
   loginPathFor,
   readLoginTarget,
-  type SessionRouteConfig,
   safeProtectedTarget,
+  type SessionRouteConfig,
 } from './authRedirect';
 
 interface ExpiredTarget {
@@ -41,13 +49,14 @@ export const SessionRoot: React.FC<SessionRootProps> = ({ config }) => {
         if (!target || saved.current?.userId !== target.userId) saved.current = target;
       },
     }),
-    [config],
+    [config]
   );
   useSessionRoute();
   return <Outlet context={context} />;
 };
 
-type ReplaceRouteProps = { to: string; remember?: ExpiredTarget } | { session: AuthenticatedSession };
+type ReplaceRouteProps =
+  { to: string; remember?: ExpiredTarget } | { session: AuthenticatedSession };
 
 const ReplaceRoute: React.FC<ReplaceRouteProps> = (redirect) => {
   const location = useLocation();
@@ -66,7 +75,8 @@ const ReplaceRoute: React.FC<ReplaceRouteProps> = (redirect) => {
     requested.current = request;
     const saved = returnTarget.read();
     const destination =
-      to ?? (session?.arrival === 'resume' && saved?.userId === session.userId ? saved.path : homePath);
+      to ??
+      (session?.arrival === 'resume' && saved?.userId === session.userId ? saved.path : homePath);
     if (session && createPath(location) === createPath(parsePath(destination))) {
       returnTarget.save();
       completeArrival(session);
@@ -83,13 +93,18 @@ export const RequireSession: React.FC = () => {
   const session = useSessionAccess();
   const location = useLocation();
   if (session.status === 'authenticated') {
-    return session.arrival === 'regular' ? <Outlet key={session.userId} /> : <ReplaceRoute session={session} />;
+    return session.arrival === 'regular' ? (
+      <Outlet key={session.userId} />
+    ) : (
+      <ReplaceRoute session={session} />
+    );
   }
   if (session.status === 'anonymous') {
     if (session.reason === 'initial') return <ReplaceRoute to={loginPathFor(location, config)} />;
-    const remember = session.reason === 'expired' && session.resumeUserId
-      ? { userId: session.resumeUserId, path: safeProtectedTarget(createPath(location), config) }
-      : undefined;
+    const remember =
+      session.reason === 'expired' && session.resumeUserId
+        ? { userId: session.resumeUserId, path: safeProtectedTarget(createPath(location), config) }
+        : undefined;
     return <ReplaceRoute to={LOGIN_PATH} remember={remember} />;
   }
   if (session.status === 'login-unconfirmed') return <ReplaceRoute to={LOGIN_PATH} />;
@@ -106,11 +121,17 @@ export const LoginRoute: React.FC = () => {
   }, [returnTarget, signedOut]);
 
   if (session.status === 'authenticated') {
-    return session.arrival === 'regular'
-      ? <ReplaceRoute to={readLoginTarget(location.search, returnTarget.config)} />
-      : <ReplaceRoute session={session} />;
+    return session.arrival === 'regular' ? (
+      <ReplaceRoute to={readLoginTarget(location.search, returnTarget.config)} />
+    ) : (
+      <ReplaceRoute session={session} />
+    );
   }
-  if (session.status === 'anonymous' && session.reason !== 'initial' && createPath(location) !== LOGIN_PATH) {
+  if (
+    session.status === 'anonymous' &&
+    session.reason !== 'initial' &&
+    createPath(location) !== LOGIN_PATH
+  ) {
     return <ReplaceRoute to={LOGIN_PATH} />;
   }
   return <LoginPage session={session} />;

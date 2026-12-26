@@ -18,13 +18,11 @@ interface ForumCommunityManageRulesProps {
 
 function rulesEqual(
   left: readonly ForumCommunityRule[],
-  right: readonly ForumCommunityRule[],
+  right: readonly ForumCommunityRule[]
 ): boolean {
   return (
     left.length === right.length &&
-    left.every(
-      (rule, index) => rule.id === right[index]?.id && rule.text === right[index]?.text,
-    )
+    left.every((rule, index) => rule.id === right[index]?.id && rule.text === right[index]?.text)
   );
 }
 
@@ -35,7 +33,7 @@ export const ForumCommunityManageRules: React.FC<ForumCommunityManageRulesProps>
   const viewerId = useForumViewerId();
   const updateCommunityRules = useForumCommunityStore((state) => state.updateCommunityRules);
   const [draftRules, setDraftRules] = React.useState<ForumCommunityRule[]>(() =>
-    community.rules.map((rule) => ({ ...rule })),
+    community.rules.map((rule) => ({ ...rule }))
   );
   const [saved, setSaved] = React.useState(false);
 
@@ -83,13 +81,7 @@ export const ForumCommunityManageRules: React.FC<ForumCommunityManageRulesProps>
             规则会按这里的顺序展示在社区主页，建议保持简短、具体。
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={!canAddRule}
-          onClick={addRule}
-        >
+        <Button type="button" variant="outline" size="sm" disabled={!canAddRule} onClick={addRule}>
           <Plus aria-hidden="true" />
           新增规则
         </Button>
@@ -129,9 +121,7 @@ export const ForumCommunityManageRules: React.FC<ForumCommunityManageRulesProps>
                   onChange={(event) => {
                     const text = event.target.value;
                     mutateRules(
-                      draftRules.map((item) =>
-                        item.id === rule.id ? { ...item, text } : item,
-                      ),
+                      draftRules.map((item) => (item.id === rule.id ? { ...item, text } : item))
                     );
                   }}
                 />
@@ -170,9 +160,7 @@ export const ForumCommunityManageRules: React.FC<ForumCommunityManageRulesProps>
                   aria-label={`删除规则 ${index + 1}`}
                   title="删除"
                   className="text-muted-foreground hover:text-destructive"
-                  onClick={() =>
-                    mutateRules(draftRules.filter((item) => item.id !== rule.id))
-                  }
+                  onClick={() => mutateRules(draftRules.filter((item) => item.id !== rule.id))}
                 >
                   <Trash2 aria-hidden="true" />
                 </Button>

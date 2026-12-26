@@ -119,7 +119,8 @@ export const PostEditor: React.FC<PostEditorProps> = ({
     setImageOpen(false);
   }
 
-  const toolbarButtonClass = 'size-8 min-w-0 rounded-lg px-0 text-muted-foreground aria-pressed:bg-muted aria-pressed:text-foreground';
+  const toolbarButtonClass =
+    'size-8 min-w-0 rounded-lg px-0 text-muted-foreground aria-pressed:bg-muted aria-pressed:text-foreground';
 
   return (
     <>

@@ -1,7 +1,8 @@
 import { Button } from '@wisepen/base-components/components/button';
 import { Textarea } from '@wisepen/base-components/components/textarea';
 import * as React from 'react';
-import { UserAvatar, useCurrentUserDisplayName } from '@/features/account';
+
+import { useCurrentUserDisplayName, UserAvatar } from '@/features/account';
 
 import type { ForumComment } from '../forum-comment';
 import { ForumCommentItem } from './forum-comment-item';
@@ -13,10 +14,7 @@ interface ForumCommentsSectionProps {
 }
 
 function countComments(comments: ForumComment[]): number {
-  return comments.reduce(
-    (total, comment) => total + 1 + countComments(comment.replies ?? []),
-    0,
-  );
+  return comments.reduce((total, comment) => total + 1 + countComments(comment.replies ?? []), 0);
 }
 
 export const ForumCommentsSection: React.FC<ForumCommentsSectionProps> = ({
@@ -51,10 +49,7 @@ export const ForumCommentsSection: React.FC<ForumCommentsSectionProps> = ({
   }
 
   return (
-    <section
-      aria-labelledby="forum-comments-title"
-      className="mt-2 border-t px-4 pt-6 pb-10"
-    >
+    <section aria-labelledby="forum-comments-title" className="mt-2 border-t px-4 pt-6 pb-10">
       <div className="mb-4 flex items-center gap-2">
         <h2 id="forum-comments-title" className="m-0 text-base font-semibold text-foreground">
           评论
@@ -81,12 +76,7 @@ export const ForumCommentsSection: React.FC<ForumCommentsSectionProps> = ({
               className="min-h-20 resize-none bg-white"
             />
             <div className="mt-2 flex justify-end">
-              <Button
-                type="submit"
-                size="sm"
-                disabled={!canSubmit}
-                className="rounded-full px-3.5"
-              >
+              <Button type="submit" size="sm" disabled={!canSubmit} className="rounded-full px-3.5">
                 发表评论
               </Button>
             </div>

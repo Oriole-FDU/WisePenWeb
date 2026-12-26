@@ -1,7 +1,7 @@
-import { type PostAttachment, parsePostAttachments } from './forum-attachments';
+import { parsePostAttachments, type PostAttachment } from './forum-attachments';
 import {
-  type ForumCommunityId,
   findForumCommunityByName,
+  type ForumCommunityId,
   forumCommunityIds,
   isForumCommunityId,
 } from './forum-community';
@@ -90,10 +90,9 @@ export function savePostDraft(draft: PostDraft): PostDraft[] {
     ...draft,
     attachments: parsePostAttachments(draft.attachments),
   };
-  const next = [
-    storedDraft,
-    ...readPostDrafts().filter((item) => item.id !== storedDraft.id),
-  ].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const next = [storedDraft, ...readPostDrafts().filter((item) => item.id !== storedDraft.id)].sort(
+    (a, b) => b.updatedAt.localeCompare(a.updatedAt)
+  );
   writePostDrafts(next);
   return next;
 }

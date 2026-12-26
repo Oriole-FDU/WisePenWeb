@@ -10,8 +10,8 @@ import { readForumFeedPosts } from './forum-feed';
 import {
   clearRecentPostViews,
   formatViewedAt,
-  type RecentPostView,
   readRecentPostViews,
+  type RecentPostView,
 } from './forum-history';
 import type { ForumPost } from './forum-post';
 import { FORUM_HOME_PATH, forumPostPath } from './forum-routes';

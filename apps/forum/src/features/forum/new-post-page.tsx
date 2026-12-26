@@ -18,22 +18,13 @@ import { ForumColumn } from './components/forum-column';
 import { ForumPageHeading } from './components/forum-page-heading';
 import { PostAttachments } from './components/post-attachments';
 import { PostEditor } from './components/post-editor';
-import {
-  formatAttachmentType,
-  formatFileSize,
-  type PostAttachment,
-} from './forum-attachments';
+import { formatAttachmentType, formatFileSize, type PostAttachment } from './forum-attachments';
 import {
   type ForumCommunityId,
   getForumCommunityById,
   useForumCommunities,
 } from './forum-community';
-import {
-  deletePostDraft,
-  type PostDraft,
-  readPostDrafts,
-  savePostDraft,
-} from './forum-drafts';
+import { deletePostDraft, type PostDraft, readPostDrafts, savePostDraft } from './forum-drafts';
 import { type LocalForumPost, saveLocalPost } from './forum-feed';
 import { FORUM_HOME_PATH, forumCommunityPath } from './forum-routes';
 import { useForumViewerId } from './forum-viewer';
@@ -50,16 +41,16 @@ export const NewPostPage: React.FC = () => {
   const activeCommunities = communities.filter((community) => community.status === 'active');
   const draftParam = searchParams.get('draft');
   const [initialDraft, setInitialDraft] = React.useState<PostDraft | null>(() =>
-    draftParam ? (readPostDrafts().find((draft) => draft.id === draftParam) ?? null) : null,
+    draftParam ? (readPostDrafts().find((draft) => draft.id === draftParam) ?? null) : null
   );
   const [draftId, setDraftId] = React.useState<string | null>(initialDraft?.id ?? null);
   const [title, setTitle] = React.useState(initialDraft?.title ?? '');
   const [communityId, setCommunityId] = React.useState<ForumCommunityId>(
-    initialDraft?.communityId ?? activeCommunities[0]?.id ?? 'frontend',
+    initialDraft?.communityId ?? activeCommunities[0]?.id ?? 'frontend'
   );
   const [markdown, setMarkdown] = React.useState(initialDraft?.contentMarkdown ?? '');
   const [attachments, setAttachments] = React.useState<PostAttachment[]>(
-    initialDraft?.attachments ?? [],
+    initialDraft?.attachments ?? []
   );
   const [errors, setErrors] = React.useState<FormErrors>({});
   const [published, setPublished] = React.useState<LocalForumPost | null>(null);
@@ -182,7 +173,7 @@ export const NewPostPage: React.FC = () => {
               replace
               to={forumCommunityPath(
                 communities.find((community) => community.id === published.communityId)?.slug ??
-                  getForumCommunityById(published.communityId).slug,
+                  getForumCommunityById(published.communityId).slug
               )}
               className={buttonVariants({ size: 'sm' })}
             >
@@ -281,10 +272,7 @@ export const NewPostPage: React.FC = () => {
         </FieldGroup>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           {draftSaved && (
-            <span
-              role="status"
-              className="flex items-center gap-1.5 text-xs text-muted-foreground"
-            >
+            <span role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Check aria-hidden="true" className="size-3.5" />
               草稿已保存
             </span>

@@ -4,6 +4,7 @@ import { cn } from 'cn';
 import { Ellipsis, MessageCircle } from 'lucide-react';
 import type * as React from 'react';
 import { Link } from 'react-router';
+
 import { userProfilePath } from '@/features/account';
 
 import type { ForumComment } from '../forum-comment';
@@ -25,9 +26,7 @@ export const ForumCommentItem: React.FC<ForumCommentItemProps> = ({
 
   return (
     <article
-      className={cn(
-        depth === 0 ? 'py-4 first:pt-0 last:pb-0' : 'py-4 first:pt-3 last:pb-0',
-      )}
+      className={cn(depth === 0 ? 'py-4 first:pt-0 last:pb-0' : 'py-4 first:pt-3 last:pb-0')}
     >
       <div className="flex gap-3">
         <Avatar aria-hidden="true" size={depth === 0 ? 'default' : 'sm'} className="mt-0.5">

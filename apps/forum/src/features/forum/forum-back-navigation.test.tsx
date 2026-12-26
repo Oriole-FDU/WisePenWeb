@@ -50,7 +50,7 @@ function renderRoutes(routes: RouteObject[], initialEntries: string[]) {
       <SidebarProvider>
         <RouterProvider router={router} />
       </SidebarProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
   return router;
 }
@@ -100,7 +100,7 @@ describe('返回导航', () => {
         { path: '/forum/communities', element: <div>社区列表回退</div> },
         { path: '/forum/communities/mine', element: <ForumMyCommunitiesPage /> },
       ],
-      ['/forum'],
+      ['/forum']
     );
 
     await act(async () => {
@@ -125,7 +125,7 @@ describe('返回导航', () => {
         { path: '/forum/communities/:communitySlug', element: <ForumCommunityFeedPage /> },
         { path: '/forum/posts/:postId', element: <ForumPostDetailPage /> },
       ],
-      ['/forum/communities/frontend/manage?tab=content'],
+      ['/forum/communities/frontend/manage?tab=content']
     );
 
     await act(async () => {
@@ -145,7 +145,7 @@ describe('返回导航', () => {
         { path: '/forum/communities/:communitySlug', element: <ForumCommunityFeedPage /> },
         { path: '/forum/posts/:postId', element: <ForumPostDetailPage /> },
       ],
-      ['/forum/posts/feed-component-boundaries'],
+      ['/forum/posts/feed-component-boundaries']
     );
 
     fireEvent.click(screen.getByRole('button', { name: '返回' }));
@@ -163,7 +163,7 @@ describe('返回导航', () => {
         { path: '/forum/communities/new', element: <ForumCreateCommunityPage /> },
         { path: '/forum/communities/:communitySlug', element: <ForumCommunityFeedPage /> },
       ],
-      ['/forum/communities?q=前端'],
+      ['/forum/communities?q=前端']
     );
 
     await act(async () => {

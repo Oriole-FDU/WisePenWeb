@@ -63,18 +63,16 @@ export const ForumSearch: React.FC = () => {
   const [history, setHistory] = React.useState(readSearchHistory);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const query = value.trim();
-  const suggestions = query
-    ? searchForumCommunities(communities, query).slice(0, 5)
-    : [];
+  const suggestions = query ? searchForumCommunities(communities, query).slice(0, 5) : [];
 
   function rememberSearch(raw: string) {
     const query = raw.trim();
     if (!query) return;
     const normalized = query.toLowerCase();
-    const next = [
-      query,
-      ...history.filter((item) => item.toLowerCase() !== normalized),
-    ].slice(0, SEARCH_HISTORY_LIMIT);
+    const next = [query, ...history.filter((item) => item.toLowerCase() !== normalized)].slice(
+      0,
+      SEARCH_HISTORY_LIMIT
+    );
     setHistory(next);
     persistSearchHistory(next);
   }
@@ -204,7 +202,10 @@ export const ForumSearch: React.FC = () => {
                     onClick={() => submitSearch(value)}
                     className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm font-medium text-foreground outline-none transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
                   >
-                    <Search aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+                    <Search
+                      aria-hidden="true"
+                      className="size-3.5 shrink-0 text-muted-foreground"
+                    />
                     <span className="truncate">搜索「{query}」</span>
                   </button>
                 </div>

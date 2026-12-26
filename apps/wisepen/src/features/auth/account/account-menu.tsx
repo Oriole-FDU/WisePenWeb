@@ -27,7 +27,11 @@ export const AccountMenu: React.FC = () => {
   const className = 'max-w-56 min-w-0 shrink';
   const menuName = `账号菜单，${displayName}`;
   if (!canAct) {
-    return <Button disabled variant="outline" className={className} aria-label={menuName}>{label}</Button>;
+    return (
+      <Button disabled variant="outline" className={className} aria-label={menuName}>
+        {label}
+      </Button>
+    );
   }
 
   return (

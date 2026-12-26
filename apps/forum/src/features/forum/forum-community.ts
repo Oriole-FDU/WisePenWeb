@@ -15,7 +15,12 @@ export interface ForumCommunityCategory {
 
 export const forumCommunityCategories: readonly ForumCommunityCategory[] = [
   { id: 'tech', name: '技术开发', group: '计算机与技术', keywords: ['编程', '开发'] },
-  { id: 'frontend', name: '前端开发', group: '计算机与技术', keywords: ['react', 'vue', 'javascript'] },
+  {
+    id: 'frontend',
+    name: '前端开发',
+    group: '计算机与技术',
+    keywords: ['react', 'vue', 'javascript'],
+  },
   { id: 'backend', name: '后端与架构', group: '计算机与技术', keywords: ['服务端', '架构'] },
   { id: 'ai', name: '人工智能', group: '计算机与技术', keywords: ['大模型', '机器学习', 'llm'] },
   { id: 'mobile', name: '移动开发', group: '计算机与技术', keywords: ['ios', 'android', '跨端'] },
@@ -501,12 +506,12 @@ function createSeedCommunities(): ForumCommunity[] {
   return seedCommunityData.map((community, index) => {
     const ownerUid =
       community.ownerUid ??
-      (community.id === 'frontend'
-        ? 'local-user'
-        : seedOwnerUids[index % seedOwnerUids.length]);
+      (community.id === 'frontend' ? 'local-user' : seedOwnerUids[index % seedOwnerUids.length]);
     const memberUids = [
       ownerUid,
-      ...seedMemberUids.filter((uid, memberIndex) => uid !== ownerUid && (index + memberIndex) % 3 === 0),
+      ...seedMemberUids.filter(
+        (uid, memberIndex) => uid !== ownerUid && (index + memberIndex) % 3 === 0
+      ),
     ];
     return {
       ...community,
@@ -548,8 +553,7 @@ export interface ForumCommunitySearchResult {
 }
 
 export type CreateForumCommunityResult =
-  | { ok: true; community: ForumCommunity }
-  | { ok: false; errors: ForumCommunityFieldErrors };
+  { ok: true; community: ForumCommunity } | { ok: false; errors: ForumCommunityFieldErrors };
 
 export type ForumCommunityUpdate = Partial<
   Pick<ForumCommunity, 'name' | 'description' | 'categoryId' | 'tags' | 'avatarUrl'>
@@ -562,22 +566,22 @@ interface ForumCommunityStore {
   updateCommunity: (
     communityId: ForumCommunityId,
     actorUid: string,
-    update: ForumCommunityUpdate,
+    update: ForumCommunityUpdate
   ) => boolean;
   updateCommunityRules: (
     communityId: ForumCommunityId,
     actorUid: string,
-    rules: readonly ForumCommunityRule[],
+    rules: readonly ForumCommunityRule[]
   ) => boolean;
   setCommunityStatus: (
     communityId: ForumCommunityId,
     actorUid: string,
-    status: ForumCommunityStatus,
+    status: ForumCommunityStatus
   ) => boolean;
   transferOwnership: (
     communityId: ForumCommunityId,
     actorUid: string,
-    newOwnerUid: string,
+    newOwnerUid: string
   ) => boolean;
   setJoined: (communityId: ForumCommunityId, joined: boolean, viewerId: string) => void;
   touchCommunity: (communityId: ForumCommunityId) => void;
@@ -588,7 +592,7 @@ export function isForumCommunityCategoryId(value: string): value is ForumCommuni
 }
 
 export function getForumCommunityCategory(
-  categoryId: ForumCommunityCategoryId,
+  categoryId: ForumCommunityCategoryId
 ): ForumCommunityCategory {
   return (
     forumCommunityCategories.find((category) => category.id === categoryId) ??
@@ -597,7 +601,7 @@ export function getForumCommunityCategory(
 }
 
 export function findForumCommunityCategory(
-  categoryId: ForumCommunityCategoryId,
+  categoryId: ForumCommunityCategoryId
 ): ForumCommunityCategory | undefined {
   return forumCommunityCategories.find((category) => category.id === categoryId);
 }
@@ -628,9 +632,7 @@ export function normalizeForumCommunityTags(tags: readonly string[]): string[] {
   return normalized;
 }
 
-export function validateForumCommunityDraft(
-  draft: ForumCommunityDraft,
-): ForumCommunityFieldErrors {
+export function validateForumCommunityDraft(draft: ForumCommunityDraft): ForumCommunityFieldErrors {
   const errors: ForumCommunityFieldErrors = {};
   const name = draft.name.trim();
   const description = draft.description.trim();
@@ -657,9 +659,7 @@ export function validateForumCommunityDraft(
   return errors;
 }
 
-export function createForumCommunityUid(
-  communities: readonly ForumCommunity[],
-): ForumCommunityId {
+export function createForumCommunityUid(communities: readonly ForumCommunity[]): ForumCommunityId {
   const existingIds = new Set(communities.map((community) => community.id));
   let uid = '';
   do {
@@ -679,7 +679,7 @@ function normalizeSearchText(value: string): string {
 function scoreCommunityQuery(
   community: ForumCommunity,
   normalizedQuery: string,
-  tokens: readonly string[],
+  tokens: readonly string[]
 ): number {
   const name = normalizeSearchText(community.name);
   const slug = normalizeSearchText(community.slug);
@@ -709,7 +709,7 @@ function scoreCommunityQuery(
 
 export function searchForumCommunities(
   communities: readonly ForumCommunity[],
-  rawQuery: string,
+  rawQuery: string
 ): ForumCommunitySearchResult[] {
   const normalizedQuery = normalizeSearchText(rawQuery);
   if (!normalizedQuery) return [];
@@ -727,7 +727,7 @@ export function searchForumCommunities(
         b.score - a.score ||
         Number(Boolean(b.community.featured)) - Number(Boolean(a.community.featured)) ||
         b.community.memberCount - a.community.memberCount ||
-        a.community.name.localeCompare(b.community.name, 'zh-CN'),
+        a.community.name.localeCompare(b.community.name, 'zh-CN')
     );
 }
 
@@ -800,12 +800,9 @@ function normalizeStoredCommunity(value: unknown): ForumCommunity | undefined {
     status: 'status' in value && value.status === 'archived' ? 'archived' : 'active',
     avatarUrl:
       'avatarUrl' in value && typeof value.avatarUrl === 'string' ? value.avatarUrl : undefined,
-    createdAt:
-      'createdAt' in value && typeof value.createdAt === 'string' ? value.createdAt : now,
+    createdAt: 'createdAt' in value && typeof value.createdAt === 'string' ? value.createdAt : now,
     lastActiveAt:
-      'lastActiveAt' in value && typeof value.lastActiveAt === 'string'
-        ? value.lastActiveAt
-        : now,
+      'lastActiveAt' in value && typeof value.lastActiveAt === 'string' ? value.lastActiveAt : now,
   };
 }
 
@@ -919,7 +916,7 @@ export const useForumCommunityStore = create<ForumCommunityStore>()(
           communities: state.communities.map((item) =>
             item.id === communityId
               ? { ...item, rules: cleanedRules, lastActiveAt: new Date().toISOString() }
-              : item,
+              : item
           ),
         });
         return true;
@@ -932,7 +929,7 @@ export const useForumCommunityStore = create<ForumCommunityStore>()(
           communities: state.communities.map((item) =>
             item.id === communityId
               ? { ...item, status, lastActiveAt: new Date().toISOString() }
-              : item,
+              : item
           ),
         });
         return true;
@@ -962,7 +959,7 @@ export const useForumCommunityStore = create<ForumCommunityStore>()(
                     : [...item.memberUids, actorUid],
                   lastActiveAt: new Date().toISOString(),
                 }
-              : item,
+              : item
           ),
           joinedIds: state.joinedIds.includes(communityId)
             ? state.joinedIds
@@ -985,14 +982,12 @@ export const useForumCommunityStore = create<ForumCommunityStore>()(
                 item.id === communityId
                   ? {
                       ...item,
-                      memberCount: alreadyKnownMember
-                        ? item.memberCount
-                        : item.memberCount + 1,
+                      memberCount: alreadyKnownMember ? item.memberCount : item.memberCount + 1,
                       memberUids: alreadyKnownMember
                         ? item.memberUids
                         : [...item.memberUids, viewerId],
                     }
-                  : item,
+                  : item
               ),
             };
           }
@@ -1008,7 +1003,7 @@ export const useForumCommunityStore = create<ForumCommunityStore>()(
                     memberUids: item.memberUids.filter((uid) => uid !== viewerId),
                     moderatorUids: item.moderatorUids.filter((uid) => uid !== viewerId),
                   }
-                : item,
+                : item
             ),
           };
         });
@@ -1018,7 +1013,7 @@ export const useForumCommunityStore = create<ForumCommunityStore>()(
           communities: state.communities.map((community) =>
             community.id === communityId
               ? { ...community, lastActiveAt: new Date().toISOString() }
-              : community,
+              : community
           ),
         }));
       },
@@ -1038,30 +1033,30 @@ export const useForumCommunityStore = create<ForumCommunityStore>()(
                 .filter((community): community is ForumCommunity => Boolean(community))
             : [];
         const mergedSeeds = forumCommunities.map(
-          (seed) => storedCommunities.find((community) => community.id === seed.id) ?? seed,
+          (seed) => storedCommunities.find((community) => community.id === seed.id) ?? seed
         );
         const customCommunities = storedCommunities.filter(
-          (community) => !forumCommunities.some((seed) => seed.id === community.id),
+          (community) => !forumCommunities.some((seed) => seed.id === community.id)
         );
         const mergedCommunities = [...customCommunities, ...mergedSeeds];
         const knownIds = new Set(mergedCommunities.map((community) => community.id));
         const joinedIds =
-          'joinedIds' in persistedState ? normalizeJoinedIds(persistedState.joinedIds) : currentState.joinedIds;
+          'joinedIds' in persistedState
+            ? normalizeJoinedIds(persistedState.joinedIds)
+            : currentState.joinedIds;
         return {
           ...currentState,
           communities: mergedCommunities,
           joinedIds: joinedIds.filter((id) => knownIds.has(id)),
         };
       },
-    },
-  ),
+    }
+  )
 );
 
 export function isForumCommunityId(value: unknown): value is ForumCommunityId {
   if (typeof value !== 'string') return false;
-  return useForumCommunityStore
-    .getState()
-    .communities.some((community) => community.id === value);
+  return useForumCommunityStore.getState().communities.some((community) => community.id === value);
 }
 
 export function getForumCommunityById(id: ForumCommunityId): ForumCommunity {
@@ -1075,15 +1070,11 @@ export function getForumCommunityById(id: ForumCommunityId): ForumCommunity {
 }
 
 export function findForumCommunityBySlug(slug: string): ForumCommunity | undefined {
-  return useForumCommunityStore
-    .getState()
-    .communities.find((community) => community.slug === slug);
+  return useForumCommunityStore.getState().communities.find((community) => community.slug === slug);
 }
 
 export function findForumCommunityByName(name: string): ForumCommunity | undefined {
-  return useForumCommunityStore
-    .getState()
-    .communities.find((community) => community.name === name);
+  return useForumCommunityStore.getState().communities.find((community) => community.name === name);
 }
 
 export function useForumCommunities(): ForumCommunity[] {
@@ -1096,7 +1087,7 @@ export function useForumJoinedIds(): string[] {
 
 export function getForumCommunityRole(
   community: ForumCommunity,
-  viewerId: string,
+  viewerId: string
 ): ForumCommunityRole | null {
   if (!viewerId) return null;
   if (community.ownerUid === viewerId) return 'owner';
@@ -1107,35 +1098,24 @@ export function getForumCommunityRole(
 export function isForumCommunityJoined(
   community: ForumCommunity,
   joinedIds: readonly string[],
-  viewerId: string,
+  viewerId: string
 ): boolean {
   return getForumCommunityRole(community, viewerId) !== null || joinedIds.includes(community.id);
 }
 
-export function canModerateForumCommunity(
-  community: ForumCommunity,
-  viewerId: string,
-): boolean {
-  return (
-    community.status === 'active' && getForumCommunityRole(community, viewerId) !== null
-  );
+export function canModerateForumCommunity(community: ForumCommunity, viewerId: string): boolean {
+  return community.status === 'active' && getForumCommunityRole(community, viewerId) !== null;
 }
 
 export function canEditForumCommunity(community: ForumCommunity, viewerId: string): boolean {
   return community.ownerUid === viewerId;
 }
 
-export function canTransferForumCommunity(
-  community: ForumCommunity,
-  viewerId: string,
-): boolean {
+export function canTransferForumCommunity(community: ForumCommunity, viewerId: string): boolean {
   return community.status === 'active' && community.ownerUid === viewerId;
 }
 
-export function canArchiveForumCommunity(
-  community: ForumCommunity,
-  viewerId: string,
-): boolean {
+export function canArchiveForumCommunity(community: ForumCommunity, viewerId: string): boolean {
   return community.status === 'active' && community.ownerUid === viewerId;
 }
 

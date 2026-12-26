@@ -10,9 +10,9 @@ import type * as React from 'react';
 import { Link } from 'react-router';
 
 import {
+  formatCommunityActivity,
   type ForumCommunity,
   type ForumCommunityRole,
-  formatCommunityActivity,
 } from '../forum-community';
 import { getForumCommunityPostCount } from '../forum-feed';
 import { forumCommunityManagePath, forumCommunityPath } from '../forum-routes';
@@ -111,11 +111,7 @@ export const ForumCommunityListItem: React.FC<ForumCommunityListItemProps> = ({
               <TooltipProvider delay={0}>
                 <Tooltip>
                   <TooltipTrigger
-                    render={
-                      <span
-                        className="inline-flex cursor-not-allowed rounded-lg"
-                      />
-                    }
+                    render={<span className="inline-flex cursor-not-allowed rounded-lg" />}
                   >
                     <Button
                       type="button"
@@ -128,9 +124,7 @@ export const ForumCommunityListItem: React.FC<ForumCommunityListItemProps> = ({
                       退出
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent side="top">
-                    你是社区拥有者，转让所有权后才能退出
-                  </TooltipContent>
+                  <TooltipContent side="top">你是社区拥有者，转让所有权后才能退出</TooltipContent>
                 </Tooltip>
               </TooltipProvider>
             ) : (

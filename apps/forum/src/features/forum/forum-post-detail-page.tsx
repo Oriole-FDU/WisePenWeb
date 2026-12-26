@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { useParams } from 'react-router';
+
 import {
   getPublicProfile,
   type PublicProfile,
@@ -27,9 +28,7 @@ export const ForumPostDetailPage: React.FC = () => {
   const moderationEntries = useForumPostModerationStore((state) => state.entries);
   const post = postId ? getForumPostById(postId) : undefined;
   const moderation = post ? getPostModeration(moderationEntries, post.id) : {};
-  const community = post
-    ? communities.find((item) => item.id === post.communityId)
-    : undefined;
+  const community = post ? communities.find((item) => item.id === post.communityId) : undefined;
   const backFallback = community ? forumCommunityPath(community.slug) : FORUM_HOME_PATH;
   const canManage = community ? getForumCommunityRole(community, viewerId) !== null : false;
   const isRemovedForViewer = Boolean(moderation.removed && !canManage);

@@ -1,8 +1,4 @@
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@wisepen/base-components/components/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@wisepen/base-components/components/avatar';
 import { cn } from 'cn';
 import type * as React from 'react';
 

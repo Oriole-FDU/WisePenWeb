@@ -67,7 +67,8 @@ export const ForumCommunityRecommendations: React.FC<ForumCommunityRecommendatio
         key={`${refreshRound}:${communities.map((community) => community.id).join('|')}`}
         className={cn(
           'mt-4 flex flex-col gap-3',
-          refreshRound > 0 && 'animate-in fade-in-0 duration-500 ease-out motion-reduce:animate-none',
+          refreshRound > 0 &&
+            'animate-in fade-in-0 duration-500 ease-out motion-reduce:animate-none'
         )}
       >
         {communities.map((community) => (

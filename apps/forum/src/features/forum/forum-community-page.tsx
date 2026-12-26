@@ -15,8 +15,8 @@ import { ForumCommunityCard } from './components/forum-community-card';
 import { ForumPageHeading } from './components/forum-page-heading';
 import {
   type ForumCommunity,
-  type ForumCommunityCategoryId,
   forumCommunityCategories,
+  type ForumCommunityCategoryId,
   getForumCommunityRole,
   isForumCommunityCategoryId,
   isForumCommunityJoined,
@@ -25,10 +25,7 @@ import {
   useForumCommunityStore,
   useForumJoinedIds,
 } from './forum-community';
-import {
-  FORUM_COMMUNITIES_NEW_PATH,
-  forumCommunityCreatePath,
-} from './forum-routes';
+import { FORUM_COMMUNITIES_NEW_PATH, forumCommunityCreatePath } from './forum-routes';
 import { useForumViewerId } from './forum-viewer';
 
 type CommunityFilter = 'all' | ForumCommunityCategoryId;
@@ -95,7 +92,7 @@ export const ForumCommunityPage: React.FC = () => {
         else next.delete(key);
         return next;
       },
-      { replace: true },
+      { replace: true }
     );
   }
 
@@ -115,7 +112,7 @@ export const ForumCommunityPage: React.FC = () => {
   const recommendedCommunities = activeCommunities.filter((community) => community.featured);
   const activeCategoryIds = new Set(activeCommunities.map((community) => community.categoryId));
   const filterCategories = forumCommunityCategories.filter((category) =>
-    activeCategoryIds.has(category.id),
+    activeCategoryIds.has(category.id)
   );
   const communityFilters: readonly { id: CommunityFilter; label: string }[] = [
     { id: 'all', label: '全部' },
@@ -123,7 +120,7 @@ export const ForumCommunityPage: React.FC = () => {
   ];
   const searchResults = query
     ? searchForumCommunities(activeCommunities, query).filter(
-        ({ community }) => selectedFilter === 'all' || community.categoryId === selectedFilter,
+        ({ community }) => selectedFilter === 'all' || community.categoryId === selectedFilter
       )
     : [];
   const selectedCategory =
@@ -140,10 +137,7 @@ export const ForumCommunityPage: React.FC = () => {
           id="community-browse-title"
           title="发现社区"
           actions={
-            <Link
-              to={FORUM_COMMUNITIES_NEW_PATH}
-              className={buttonVariants({ size: 'sm' })}
-            >
+            <Link to={FORUM_COMMUNITIES_NEW_PATH} className={buttonVariants({ size: 'sm' })}>
               <Plus aria-hidden="true" />
               创建社区
             </Link>
@@ -249,7 +243,7 @@ export const ForumCommunityPage: React.FC = () => {
               )}
               {visibleCategories.map((category) => {
                 const categoryCommunities = activeCommunities.filter(
-                  (community) => community.categoryId === category.id,
+                  (community) => community.categoryId === category.id
                 );
                 if (categoryCommunities.length === 0) return null;
                 return (

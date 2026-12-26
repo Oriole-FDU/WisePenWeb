@@ -28,9 +28,7 @@ export const ForumCommunityCard: React.FC<ForumCommunityCardProps> = ({
   role = null,
   variant = 'card',
 }) => {
-  const membershipLabel = joined
-    ? `离开${community.name}社区`
-    : `加入${community.name}社区`;
+  const membershipLabel = joined ? `离开${community.name}社区` : `加入${community.name}社区`;
   const action = role ? (
     <Link
       to={forumCommunityManagePath(community.slug)}

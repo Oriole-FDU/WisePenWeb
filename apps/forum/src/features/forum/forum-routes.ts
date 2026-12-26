@@ -10,10 +10,7 @@ export function forumCommunityPath(slug: string): string {
   return `${FORUM_COMMUNITIES_PATH}/${encodeURIComponent(slug)}`;
 }
 
-export function forumCommunityManagePath(
-  slug: string,
-  tab?: ForumCommunityManageTab,
-): string {
+export function forumCommunityManagePath(slug: string, tab?: ForumCommunityManageTab): string {
   const path = `${forumCommunityPath(slug)}/manage`;
   return tab && tab !== 'overview' ? `${path}?tab=${tab}` : path;
 }

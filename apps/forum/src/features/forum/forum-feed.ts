@@ -1,4 +1,4 @@
-import { type PostAttachment, parsePostAttachments } from './forum-attachments';
+import { parsePostAttachments, type PostAttachment } from './forum-attachments';
 import type { ForumPost } from './forum-post';
 
 const LOCAL_POSTS_KEY = 'wisepen:forum:local-posts';

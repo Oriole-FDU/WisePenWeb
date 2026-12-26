@@ -11,10 +11,17 @@ import { type SessionAccess, useSessionStore } from './session-store';
 
 export const RetryIdentity: React.FC = () => {
   const retryIdentity = useSessionStore((state) => state.retryIdentity);
-  const writing = useSessionStore((state) => state.signingIn || state.signOutStatus.status === 'pending');
+  const writing = useSessionStore(
+    (state) => state.signingIn || state.signOutStatus.status === 'pending'
+  );
   const reading = useIsFetching(currentUserFilter) > 0;
   return (
-    <Button variant="outline" type="button" disabled={reading || writing} onClick={() => void retryIdentity()}>
+    <Button
+      variant="outline"
+      type="button"
+      disabled={reading || writing}
+      onClick={() => void retryIdentity()}
+    >
       重新读取登录状态
     </Button>
   );
@@ -30,7 +37,9 @@ const CheckingIdentity: React.FC = () => {
 };
 
 export const IdentityRecoveryFeedback: React.FC = () => {
-  const recovery = useSessionStore((state) => state.access.status === 'authenticated' ? state.access.recovery : undefined);
+  const recovery = useSessionStore((state) =>
+    state.access.status === 'authenticated' ? state.access.recovery : undefined
+  );
   if (!recovery) return null;
   if (recovery.status === 'checking') return <CheckingIdentity />;
   return (

@@ -53,9 +53,9 @@ export const ForumCreateCommunityPage: React.FC = () => {
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const validationErrors = validateForumCommunityDraft(draft);
-    const firstInvalidField = (
-      ['name', 'categoryId', 'description', 'tags'] as const
-    ).find((field) => validationErrors[field]);
+    const firstInvalidField = (['name', 'categoryId', 'description', 'tags'] as const).find(
+      (field) => validationErrors[field]
+    );
     if (firstInvalidField) {
       setErrors({ [firstInvalidField]: validationErrors[firstInvalidField] });
       return;
@@ -141,9 +141,7 @@ export const ForumCreateCommunityPage: React.FC = () => {
               <Field className="gap-2">
                 <FieldLabel className="flex w-full flex-wrap items-center gap-1.5">
                   <span>社区规则</span>
-                  <ForumTodoBadge>
-                    用“+ 添加规则”列表维护多条规则，创建时一并保存。
-                  </ForumTodoBadge>
+                  <ForumTodoBadge>用“+ 添加规则”列表维护多条规则，创建时一并保存。</ForumTodoBadge>
                 </FieldLabel>
               </Field>
 
@@ -151,9 +149,7 @@ export const ForumCreateCommunityPage: React.FC = () => {
               <Field className="gap-2">
                 <FieldLabel className="flex w-full flex-wrap items-center gap-1.5">
                   <span>头像</span>
-                  <ForumTodoBadge>
-                    支持头像预设与上传能力；当前仅使用名称首字。
-                  </ForumTodoBadge>
+                  <ForumTodoBadge>支持头像预设与上传能力；当前仅使用名称首字。</ForumTodoBadge>
                 </FieldLabel>
                 <div className="flex items-center gap-3 rounded-lg bg-muted/50 px-3 py-3">
                   <ForumCommunityAvatar
@@ -180,17 +176,12 @@ export const ForumCreateCommunityPage: React.FC = () => {
               >
                 社区卡片预览
               </h2>
-              <ForumTodoBadge>
-                完善头像、标签和状态切换时的卡片动效。
-              </ForumTodoBadge>
+              <ForumTodoBadge>完善头像、标签和状态切换时的卡片动效。</ForumTodoBadge>
             </div>
             {/* TODO: 为社区卡片预览增加头像、标签与状态切换动效。 */}
             <article className="mt-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
               <div className="flex items-start gap-3">
-                <ForumCommunityAvatar
-                  community={{ id: previewId, name: previewName }}
-                  size="lg"
-                />
+                <ForumCommunityAvatar community={{ id: previewId, name: previewName }} size="lg" />
                 <div className="min-w-0 flex-1">
                   <h3 className="m-0 truncate text-base font-semibold text-foreground">
                     {previewName}

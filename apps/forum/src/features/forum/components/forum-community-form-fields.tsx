@@ -12,18 +12,14 @@ import {
   ComboboxList,
   useComboboxAnchor,
 } from '@wisepen/base-components/components/combobox';
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-} from '@wisepen/base-components/components/field';
+import { Field, FieldError, FieldLabel } from '@wisepen/base-components/components/field';
 import * as React from 'react';
 
 import {
-  type ForumCommunityCategory,
-  type ForumCommunityCategoryId,
   findForumCommunityCategory,
   forumCommunityCategories,
+  type ForumCommunityCategory,
+  type ForumCommunityCategoryId,
   forumCommunityTagSuggestions,
   normalizeForumCommunityTags,
   searchForumCommunityCategories,
@@ -36,7 +32,7 @@ const categoryGroups = Array.from(
     if (existing) existing.push(category);
     else groups.set(category.group, [category]);
     return groups;
-  }, new Map<string, ForumCommunityCategory[]>()),
+  }, new Map<string, ForumCommunityCategory[]>())
 ).map(([label, items]) => ({ label, items }));
 
 interface ForumTodoBadgeProps {
@@ -90,14 +86,9 @@ export const ForumCommunityCategoryField: React.FC<ForumCommunityCategoryFieldPr
 
   return (
     <Field className="gap-2" data-invalid={Boolean(error)}>
-      <FieldLabel
-        htmlFor={inputId}
-        className="flex w-full flex-wrap items-center gap-1.5"
-      >
+      <FieldLabel htmlFor={inputId} className="flex w-full flex-wrap items-center gap-1.5">
         <span>分类</span>
-        <ForumTodoBadge>
-          改为大量分类标签直接点选；当前先使用演示下拉。
-        </ForumTodoBadge>
+        <ForumTodoBadge>改为大量分类标签直接点选；当前先使用演示下拉。</ForumTodoBadge>
       </FieldLabel>
       <Combobox<ForumCommunityCategory, false>
         items={forumCommunityCategories}
@@ -158,21 +149,14 @@ export const ForumCommunityTagEditor: React.FC<ForumCommunityTagEditorProps> = (
   // TODO: 标签改为大量标签直接点选，并接入真实标签数据源。
   const normalizedQuery = query.trim().toLowerCase();
   const filteredTags = normalizedQuery
-    ? forumCommunityTagSuggestions.filter((tag) =>
-        tag.toLowerCase().includes(normalizedQuery),
-      )
+    ? forumCommunityTagSuggestions.filter((tag) => tag.toLowerCase().includes(normalizedQuery))
     : forumCommunityTagSuggestions;
 
   return (
     <Field className="gap-2" data-invalid={Boolean(error)}>
-      <FieldLabel
-        htmlFor={inputId}
-        className="flex w-full flex-wrap items-center gap-1.5"
-      >
+      <FieldLabel htmlFor={inputId} className="flex w-full flex-wrap items-center gap-1.5">
         <span>标签</span>
-        <ForumTodoBadge>
-          改为大量标签直接点选；当前先使用演示搜索选择。
-        </ForumTodoBadge>
+        <ForumTodoBadge>改为大量标签直接点选；当前先使用演示搜索选择。</ForumTodoBadge>
       </FieldLabel>
       <Combobox<string, true>
         multiple
@@ -185,11 +169,7 @@ export const ForumCommunityTagEditor: React.FC<ForumCommunityTagEditorProps> = (
           onChange(normalizeForumCommunityTags(nextTags).slice(0, 4));
         }}
       >
-        <ComboboxChips
-          ref={anchor}
-          className="w-full"
-          aria-invalid={Boolean(error)}
-        >
+        <ComboboxChips ref={anchor} className="w-full" aria-invalid={Boolean(error)}>
           {tags.map((tag) => (
             <ComboboxChip key={tag}>{tag}</ComboboxChip>
           ))}

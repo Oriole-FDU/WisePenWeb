@@ -9,4 +9,7 @@ export {
 } from './profile/avatar-file';
 export { getPublicProfile, type PublicProfile } from './profile/profile-directory';
 export { useProfileStore } from './profile/profile-store';
-export { useCurrentUserDisplayName, useCurrentUserProfile } from './profile/use-current-user-profile';
+export {
+  useCurrentUserDisplayName,
+  useCurrentUserProfile,
+} from './profile/use-current-user-profile';

@@ -53,20 +53,20 @@ const PostFeed: React.FC<PostFeedProps> = ({ ariaLabel, emptyText, posts }) => {
 function sortPosts(posts: readonly ForumPost[], sort: FeedSort): readonly ForumPost[] {
   if (sort === 'time') return posts;
   return [...posts].sort(
-    (a, b) => b.stats.likes - a.stats.likes || b.stats.comments - a.stats.comments,
+    (a, b) => b.stats.likes - a.stats.likes || b.stats.comments - a.stats.comments
   );
 }
 
 function getRecommendationCandidates(
   communities: readonly ForumCommunity[],
-  joinedCommunities: ReadonlySet<string>,
+  joinedCommunities: ReadonlySet<string>
 ): readonly ForumCommunity[] {
   const activeCommunities = communities.filter((community) => community.status === 'active');
   const preferred = preferredRecommendationIds
     .map((id) => activeCommunities.find((community) => community.id === id))
     .filter((community): community is ForumCommunity => Boolean(community));
   const remaining = activeCommunities.filter(
-    (community) => !preferredRecommendationIds.includes(community.id),
+    (community) => !preferredRecommendationIds.includes(community.id)
   );
   const candidates = [...preferred, ...remaining];
 
@@ -78,13 +78,13 @@ function getRecommendationCandidates(
 
 function pickRecommendedCommunities(
   candidates: readonly ForumCommunity[],
-  page: number,
+  page: number
 ): readonly ForumCommunity[] {
   if (candidates.length <= 4) return candidates;
   const startIndex = (page * 4) % candidates.length;
   return Array.from(
     { length: 4 },
-    (_, offset) => candidates[(startIndex + offset) % candidates.length],
+    (_, offset) => candidates[(startIndex + offset) % candidates.length]
   ).filter((community): community is ForumCommunity => Boolean(community));
 }
 
@@ -98,18 +98,18 @@ export const ForumPage: React.FC = () => {
   const joinedCommunities = new Set(
     communities
       .filter((community) => isForumCommunityJoined(community, joinedIds, viewerId))
-      .map((community) => community.id),
+      .map((community) => community.id)
   );
   const feedPosts = readForumFeedPosts();
   const explorePosts = sortPosts(feedPosts, sortMode);
   const followingPosts = sortPosts(
     feedPosts.filter((post) => joinedCommunities.has(post.communityId)),
-    sortMode,
+    sortMode
   );
   const recommendationCandidates = getRecommendationCandidates(communities, joinedCommunities);
   const recommendedCommunities = pickRecommendedCommunities(
     recommendationCandidates,
-    recommendationPage,
+    recommendationPage
   );
 
   function handleTabChange(value: string) {

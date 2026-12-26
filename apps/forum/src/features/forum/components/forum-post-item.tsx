@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 import { Link } from 'react-router';
+
 import { type PublicProfile, UserAvatar } from '@/features/account';
 
 import { getForumCommunityById, useForumCommunities } from '../forum-community';
@@ -98,9 +99,7 @@ const PostBody: React.FC<PostBodyProps> = ({ content }) => {
   if (content.kind === 'video') {
     return <VideoPlaceholder alt={content.alt} duration={content.duration} />;
   }
-  return (
-    <p className="m-0 text-[15px] leading-7 text-foreground">{content.excerpt}</p>
-  );
+  return <p className="m-0 text-[15px] leading-7 text-foreground">{content.excerpt}</p>;
 };
 
 export const ForumPostItem: React.FC<ForumPostItemProps> = ({
@@ -139,16 +138,12 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
   );
 
   return (
-    <article
-      id={`post-${post.id}`}
-      aria-labelledby={titleId}
-      className="py-1 first:pt-0 last:pb-0"
-    >
+    <article id={`post-${post.id}`} aria-labelledby={titleId} className="py-1 first:pt-0 last:pb-0">
       <div
         className={cn(
           'rounded-lg px-4 py-2',
           href &&
-            'transition-colors duration-150 hover:bg-neutral-50 focus-within:bg-neutral-50 active:bg-neutral-100',
+            'transition-colors duration-150 hover:bg-neutral-50 focus-within:bg-neutral-50 active:bg-neutral-100'
         )}
       >
         <header className="flex min-w-0 items-center gap-1.5">

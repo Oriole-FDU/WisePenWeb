@@ -28,6 +28,6 @@ export function mountApp(routes: RouteObject[]) {
       <QueryClientProvider client={queryClient}>
         <AppRouter router={router} />
       </QueryClientProvider>
-    </React.StrictMode>,
+    </React.StrictMode>
   );
 }

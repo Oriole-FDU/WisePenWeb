@@ -16,9 +16,11 @@ export const NotificationsRoute: React.FC = () => {
     <NotificationsPage
       scope={scope}
       selectedId={messageId}
-      onSelect={(id) => void navigate(id === undefined
-        ? NOTIFICATIONS_PATH
-        : `${NOTIFICATIONS_PATH}/${encodeURIComponent(id)}`)}
+      onSelect={(id) =>
+        void navigate(
+          id === undefined ? NOTIFICATIONS_PATH : `${NOTIFICATIONS_PATH}/${encodeURIComponent(id)}`
+        )
+      }
       onNavigate={(url) => void navigate(url)}
     />
   );

@@ -32,7 +32,7 @@ export const ForumCommunityManageContent: React.FC<ForumCommunityManageContentPr
     moderation: getPostModeration(entries, post.id),
   }));
   const pinnedCount = posts.filter(
-    ({ moderation }) => moderation.pinned && !moderation.removed,
+    ({ moderation }) => moderation.pinned && !moderation.removed
   ).length;
   const removedCount = posts.filter(({ moderation }) => moderation.removed).length;
   const visiblePosts = posts.filter(({ moderation }) => {
@@ -117,9 +117,7 @@ export const ForumCommunityManageContent: React.FC<ForumCommunityManageContentPr
           </p>
         </div>
       ) : visiblePosts.length === 0 ? (
-        <p className="m-0 mt-8 text-center text-sm text-muted-foreground">
-          没有符合筛选条件的帖子
-        </p>
+        <p className="m-0 mt-8 text-center text-sm text-muted-foreground">没有符合筛选条件的帖子</p>
       ) : (
         <section
           aria-label="待管理帖子"

@@ -1,53 +1,36 @@
 # WisePenWeb
 
-WisePen 前端 V2 包含主站 `wisepen` 和论坛 `forum`。两者使用 React、TypeScript 和 Rspack。
+WisePenWeb 是 WisePen 的第二代 Web 前端，使用 React、TypeScript 和 Rspack。主站提供首页和通知中心，论坛包含社区、帖子、通知、个人资料和设置。两个应用独立构建，共用登录与会话、基础组件和主题。
 
-## 本地开发
+## 快速开始
 
-Node.js 和 pnpm 版本分别见根目录的 `.nvmrc` 和 `package.json`。以下命令在仓库根目录运行。
+开发环境使用 [Node.js 24.23.0](.nvmrc) 和 [pnpm 12.25.1](package.json)。以下命令在仓库根目录安装依赖并启动应用选择菜单。
 
 ```bash
 pnpm install
+pnpm start
 ```
 
-运行 `pnpm start` 后按提示选择应用。也可以指定应用名直接启动。
+菜单支持输入应用编号或名称。指定应用名可以跳过菜单。
 
-| 应用 | 启动命令 | 本机地址 |
+| 应用 | 直接启动 | 本地地址 |
 | --- | --- | --- |
-| 主站 | `pnpm start wisepen` | <http://localhost:3000> |
-| 论坛 | `pnpm start forum` | <http://localhost:3001> |
+| [主站](apps/wisepen/) | `pnpm start wisepen` | <http://localhost:3000> |
+| [论坛](apps/forum/) | `pnpm start forum` | <http://localhost:3001> |
 
-## 验证与构建
+本地使用主站的「进入论坛」链接时，主站和论坛需要同时运行，两个终端各启动一个应用。
 
-```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-pnpm storybook:build
-```
+开发服务器默认代理到测试服，接口联调需要校园网或校园 VPN Docker 隧道。环境切换和常见连接问题见[开发 API 代理](docs/DEVELOPMENT.md#开发-api-代理)。
 
-`pnpm build` 先检查类型，再生成 `apps/wisepen/build/` 和 `apps/forum/build/`。也可用 `pnpm --filter wisepen build` 或 `pnpm --filter forum build` 单独构建。Storybook 输出到 `apps/wisepen/storybook-static/`。
+## 文档
 
-运行 `pnpm analyze` 查看主站的 Rsdoctor 报告，运行 `pnpm --filter forum analyze` 查看论坛的报告。各应用将报告和分析产物写入自己的 `.rsdoctor/`。
-
-## 目录结构
-
-| 路径 | 职责 |
+| 文档 | 适用场景 |
 | --- | --- |
-| `apps/wisepen/` | WisePen 主站、主站路由和基础组件 Storybook。 |
-| `apps/forum/` | 论坛与其社区、帖子、通知、个人资料和设置页面。 |
-| `packages/auth/` | 登录、会话、同源 API 请求和登录后回跳。 |
-| `packages/base-components/` | 基础组件与主题。 |
+| [开发指南](docs/DEVELOPMENT.md) | 查找代码目录、模块边界、React 写法、测试和构建命令 |
+| [论坛界面设计规范](apps/forum/DESIGN.md) | 核对论坛页面的布局、用色、文案和交互反馈 |
+| [基础组件指南](packages/base-components/docs/components.md) | 选择组件层级，维护 shadcn/ui 源码和 Storybook 示例 |
+| [贡献指南](CONTRIBUTING.md) | 准备提交、选择验证范围和发起 Pull Request |
 
-组件与 Storybook 约定见 [基础组件指南](packages/base-components/docs/components.md)，开发环境和检查命令见 [开发指南](docs/development.md)。
+## 许可证
 
-`@/` 指向当前应用的 `src/`。应用通过工作区包共享登录和基础组件。
-
-`pnpm lint` 通过 `@/` 和相对路径判断模块归属。检查范围包括普通导入、类型导入、重新导出，以及路径固定的 `import()` 和 `require()`。
-
-- 同一功能内可以直接引用内部文件。`app/`、`main.tsx` 和其他功能通过该功能的 `index.ts` 导入，例如 `@/features/chat`。
-- `features/` 不能导入应用层（`app/` 和 `main.tsx`）。共用目录（如 `components/`、`hooks/` 和 `lib/`）不能导入应用层或 `features/`。
-- 应用 `src/` 下的 `apis/` 和 `utils/`、功能内的 `apis/`、以 `Api.ts` 结尾的文件均不能导入 `react`、`react-dom` 及其子路径。
-
-每个应用在自己的 `src/styles/global.scss` 中加载共用主题，由 Rspack 先交给 Sass，再交给 Tailwind。组件局部样式可放在 `.module.scss` 文件。
+许可条款见 [LICENSE](LICENSE)。

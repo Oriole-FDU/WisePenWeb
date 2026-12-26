@@ -69,7 +69,7 @@ function renderCommunityApp() {
         element: <ForumCommunityManagePage />,
       },
     ],
-    { initialEntries: ['/forum/communities'] },
+    { initialEntries: ['/forum/communities'] }
   );
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -82,16 +82,12 @@ function renderCommunityApp() {
       <SidebarProvider>
         <RouterProvider router={router} />
       </SidebarProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
   return router;
 }
 
-async function chooseComboboxOption(
-  input: HTMLElement,
-  query: string,
-  optionName: string,
-) {
+async function chooseComboboxOption(input: HTMLElement, query: string, optionName: string) {
   fireEvent.mouseDown(input);
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
@@ -137,11 +133,7 @@ describe('社区创建与管理主流程', () => {
       expect(screen.getByText('请选择社区分类')).toBeTruthy();
       expect(screen.queryByText('简介需为 4–120 个字符')).toBeNull();
     });
-    await chooseComboboxOption(
-      screen.getByRole('combobox', { name: /^分类/ }),
-      '前端',
-      '前端开发',
-    );
+    await chooseComboboxOption(screen.getByRole('combobox', { name: /^分类/ }), '前端', '前端开发');
     fireEvent.change(screen.getByLabelText('简短简介'), {
       target: { value: '这是一个用于验证主流程的社区' },
     });
@@ -176,9 +168,7 @@ describe('社区创建与管理主流程', () => {
 
     fireEvent.click(screen.getByRole('link', { name: '管理社区' }));
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe(
-        `/forum/communities/${createdId}/manage`,
-      );
+      expect(router.state.location.pathname).toBe(`/forum/communities/${createdId}/manage`);
       expect(screen.getByRole('heading', { level: 1, name: '测试社区' })).toBeTruthy();
     });
 
@@ -188,16 +178,12 @@ describe('社区创建与管理主流程', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: '置顶帖子' }));
     await waitFor(() => {
-      expect(
-        useForumPostModerationStore.getState().entries['local-flow-post']?.pinned,
-      ).toBe(true);
+      expect(useForumPostModerationStore.getState().entries['local-flow-post']?.pinned).toBe(true);
       expect(screen.getByRole('button', { name: '取消置顶' })).toBeTruthy();
     });
     fireEvent.click(screen.getByRole('button', { name: '锁定帖子' }));
     await waitFor(() => {
-      expect(
-        useForumPostModerationStore.getState().entries['local-flow-post']?.locked,
-      ).toBe(true);
+      expect(useForumPostModerationStore.getState().entries['local-flow-post']?.locked).toBe(true);
     });
     await act(async () => {
       await router.navigate('/forum/posts/local-flow-post');
@@ -214,9 +200,7 @@ describe('社区创建与管理主流程', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: '移除帖子' }));
     await waitFor(() => {
-      expect(
-        useForumPostModerationStore.getState().entries['local-flow-post']?.removed,
-      ).toBe(true);
+      expect(useForumPostModerationStore.getState().entries['local-flow-post']?.removed).toBe(true);
       expect(screen.getByRole('button', { name: '恢复帖子' })).toBeTruthy();
     });
 
@@ -230,16 +214,16 @@ describe('社区创建与管理主流程', () => {
       expect(
         useForumCommunityStore
           .getState()
-          .communities.find((community) => community.id === createdId)?.rules,
+          .communities.find((community) => community.id === createdId)?.rules
       ).toEqual([{ id: expect.any(String), text: '保持讨论具体、友善' }]);
     });
 
     fireEvent.click(screen.getByRole('tab', { name: '设置' }));
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: '危险操作' })).toBeTruthy();
-      expect(
-        (screen.getByRole('combobox', { name: /^分类/ }) as HTMLInputElement).value,
-      ).toBe('前端开发');
+      expect((screen.getByRole('combobox', { name: /^分类/ }) as HTMLInputElement).value).toBe(
+        '前端开发'
+      );
     });
 
     await act(async () => {
@@ -250,9 +234,7 @@ describe('社区创建与管理主流程', () => {
       expect(
         screen
           .getAllByRole('link', { name: '管理' })
-          .some(
-            (link) => link.getAttribute('href') === `/forum/communities/${createdId}/manage`,
-          ),
+          .some((link) => link.getAttribute('href') === `/forum/communities/${createdId}/manage`)
       ).toBe(true);
     });
   });

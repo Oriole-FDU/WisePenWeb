@@ -10,13 +10,14 @@ import { Input } from '@wisepen/base-components/components/input';
 import { Textarea } from '@wisepen/base-components/components/textarea';
 import { Check, Pencil } from 'lucide-react';
 import * as React from 'react';
+
 import {
   AVATAR_ACCEPT,
   PROFILE_PATH,
   readAvatarAsDataUrl,
-  UserAvatar,
   useCurrentUserProfile,
   useProfileStore,
+  UserAvatar,
   validateAvatarFile,
 } from '@/features/account';
 import { ForumBackButton, ForumColumn } from '@/features/forum';

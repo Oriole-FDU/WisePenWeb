@@ -22,18 +22,11 @@ export const ForumPageHeading: React.FC<ForumPageHeadingProps> = ({
     <header className={cn('flex items-center justify-between gap-3 pb-4', className)}>
       <div className="flex min-w-0 items-center gap-2">
         {backFallback && <ForumBackButton fallbackTo={backFallback} iconOnly />}
-        <h1
-          id={id}
-          className="m-0 text-2xl leading-8 font-semibold tracking-tight text-foreground"
-        >
+        <h1 id={id} className="m-0 text-2xl leading-8 font-semibold tracking-tight text-foreground">
           {title}
         </h1>
       </div>
-      {actions && (
-        <div className="flex shrink-0 items-center gap-2">
-          {actions}
-        </div>
-      )}
+      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
     </header>
   );
 };

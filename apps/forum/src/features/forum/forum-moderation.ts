@@ -36,13 +36,13 @@ export const useForumPostModerationStore = create<PostModerationStore>()(
         }));
       },
     }),
-    { name: POST_MODERATION_KEY },
-  ),
+    { name: POST_MODERATION_KEY }
+  )
 );
 
 export function getPostModeration(
   entries: Record<string, ForumPostModeration>,
-  postId: string,
+  postId: string
 ): ForumPostModeration {
   return entries[postId] ?? {};
 }

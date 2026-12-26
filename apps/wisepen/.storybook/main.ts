@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+
 import type { RsbuildPlugin } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 import { pluginSass } from '@rsbuild/plugin-sass';
@@ -63,7 +64,7 @@ const config: StorybookConfig = {
       pluginReact(),
       pluginSass(),
       pluginTailwindcss(),
-      reorderTailwindLoader(),
+      reorderTailwindLoader()
     );
     rsbuildConfig.resolve ??= {};
     rsbuildConfig.resolve.alias = {

@@ -10,7 +10,8 @@ export const forumCommentsByPost: Record<string, ForumComment[]> = {
         avatarClassName: 'bg-neutral-100 text-neutral-700',
       },
       publishedAt: '8 分钟前',
-      content: '我会把帖子头部、正文和操作栏拆开，媒体内容做成独立渲染器，这样不同帖子类型只需要组合内容部分。',
+      content:
+        '我会把帖子头部、正文和操作栏拆开，媒体内容做成独立渲染器，这样不同帖子类型只需要组合内容部分。',
       replies: [
         {
           id: 'comment-action-callbacks',
@@ -20,7 +21,8 @@ export const forumCommentsByPost: Record<string, ForumComment[]> = {
             avatarClassName: 'bg-neutral-200 text-neutral-700',
           },
           publishedAt: '6 分钟前',
-          content: '赞同。底部操作最好只接收帖子和回调，不要直接依赖路由或请求，复用起来会轻松很多。',
+          content:
+            '赞同。底部操作最好只接收帖子和回调，不要直接依赖路由或请求，复用起来会轻松很多。',
           replies: [
             {
               id: 'comment-callback-boundary',

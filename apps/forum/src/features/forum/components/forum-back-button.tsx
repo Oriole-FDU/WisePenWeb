@@ -2,6 +2,7 @@ import { buttonVariants } from '@wisepen/base-components/components/button';
 import { cn } from 'cn';
 import { ArrowLeft } from 'lucide-react';
 import type * as React from 'react';
+
 import { useBackNavigation } from '@/hooks/use-back-navigation';
 
 interface ForumBackButtonProps {
@@ -35,7 +36,7 @@ export const ForumBackButton: React.FC<ForumBackButtonProps> = ({
               size: 'sm',
               className: '-ml-2.5 w-fit rounded-lg text-muted-foreground',
             }),
-        className,
+        className
       )}
     >
       <ArrowLeft aria-hidden="true" />

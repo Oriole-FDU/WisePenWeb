@@ -1,19 +1,9 @@
 import { buttonVariants } from '@wisepen/base-components/components/button';
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@wisepen/base-components/components/tabs';
-import {
-  ArrowRight,
-  FileText,
-  ScrollText,
-  Settings,
-  UsersRound,
-} from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@wisepen/base-components/components/tabs';
+import { ArrowRight, FileText, ScrollText, Settings, UsersRound } from 'lucide-react';
 import type * as React from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
+
 import { getPublicProfile, UserAvatar } from '@/features/account';
 
 import { ForumBackButton } from './components/forum-back-button';
@@ -23,8 +13,8 @@ import { ForumCommunityManageContent } from './components/forum-community-manage
 import { ForumCommunityManageRules } from './components/forum-community-manage-rules';
 import { ForumCommunityManageSettings } from './components/forum-community-manage-settings';
 import {
-  type ForumCommunity,
   formatCommunityActivity,
+  type ForumCommunity,
   getForumCommunityCategory,
   getForumCommunityRole,
   useForumCommunities,
@@ -61,11 +51,7 @@ interface CommunityOverviewProps {
   role: 'owner' | 'moderator' | null;
 }
 
-const CommunityOverview: React.FC<CommunityOverviewProps> = ({
-  community,
-  onTabChange,
-  role,
-}) => {
+const CommunityOverview: React.FC<CommunityOverviewProps> = ({ community, onTabChange, role }) => {
   const posts = getForumPostsByCommunity(community.id);
   const moderationEntries = useForumPostModerationStore((state) => state.entries);
   const pendingCount = 0;
@@ -332,16 +318,13 @@ export const ForumCommunityManagePage: React.FC = () => {
         else next.set('tab', value);
         return next;
       },
-      { replace: true },
+      { replace: true }
     );
   }
 
   if (!community) {
     return (
-      <CommunityAccessProblem
-        title="社区不存在"
-        description="这个社区可能已停用，或链接有误。"
-      />
+      <CommunityAccessProblem title="社区不存在" description="这个社区可能已停用，或链接有误。" />
     );
   }
 

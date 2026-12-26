@@ -19,11 +19,7 @@ import {
 import { readForumFeedPosts } from './forum-feed';
 import { getPostModeration, useForumPostModerationStore } from './forum-moderation';
 import { useRecentCommunitiesStore } from './forum-recent-communities';
-import {
-  FORUM_COMMUNITIES_PATH,
-  forumCommunityManagePath,
-  forumPostPath,
-} from './forum-routes';
+import { FORUM_COMMUNITIES_PATH, forumCommunityManagePath, forumPostPath } from './forum-routes';
 import { useForumViewerId } from './forum-viewer';
 
 export const ForumCommunityFeedPage: React.FC = () => {
@@ -50,7 +46,9 @@ export const ForumCommunityFeedPage: React.FC = () => {
           <ForumBackButton fallbackTo={FORUM_COMMUNITIES_PATH} />
           <div className="mt-8 rounded-lg border border-dashed p-10 text-center">
             <h1 className="m-0 text-xl font-semibold text-foreground">社区不存在</h1>
-            <p className="m-0 mt-2 text-sm text-muted-foreground">这个社区可能已停用，或链接有误。</p>
+            <p className="m-0 mt-2 text-sm text-muted-foreground">
+              这个社区可能已停用，或链接有误。
+            </p>
           </div>
         </div>
       </ForumColumn>
@@ -72,7 +70,7 @@ export const ForumCommunityFeedPage: React.FC = () => {
     .sort(
       (a, b) =>
         Number(Boolean(b.moderation.pinned)) - Number(Boolean(a.moderation.pinned)) ||
-        a.index - b.index,
+        a.index - b.index
     );
   const membershipLabel = joined ? `离开${community.name}社区` : `加入${community.name}社区`;
 
@@ -175,10 +173,7 @@ export const ForumCommunityFeedPage: React.FC = () => {
               aria-labelledby="community-rules-title"
               className="sticky top-20 rounded-lg bg-muted/40 px-4 py-3"
             >
-              <h2
-                id="community-rules-title"
-                className="m-0 text-sm font-semibold text-foreground"
-              >
+              <h2 id="community-rules-title" className="m-0 text-sm font-semibold text-foreground">
                 社区规则
               </h2>
               <ol className="m-0 mt-2 list-decimal space-y-1 pl-5 text-sm leading-6 text-muted-foreground">

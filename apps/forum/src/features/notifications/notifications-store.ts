@@ -13,7 +13,7 @@ export const useNotificationsStore = create<NotificationsState>((set) => ({
   markRead(id) {
     set((state) => ({
       notifications: state.notifications.map((item) =>
-        item.id === id ? { ...item, unread: false } : item,
+        item.id === id ? { ...item, unread: false } : item
       ),
     }));
   },
@@ -25,7 +25,5 @@ export const useNotificationsStore = create<NotificationsState>((set) => ({
 }));
 
 export function useUnreadNotificationCount(): number {
-  return useNotificationsStore(
-    (state) => state.notifications.filter((item) => item.unread).length,
-  );
+  return useNotificationsStore((state) => state.notifications.filter((item) => item.unread).length);
 }

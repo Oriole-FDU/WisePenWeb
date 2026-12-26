@@ -26,6 +26,7 @@ import { Textarea } from '@wisepen/base-components/components/textarea';
 import { Archive, Check, RotateCcw, Upload } from 'lucide-react';
 import * as React from 'react';
 import { useNavigate } from 'react-router';
+
 import {
   AVATAR_ACCEPT,
   getPublicProfile,
@@ -83,7 +84,7 @@ export const ForumCommunityManageSettings: React.FC<ForumCommunityManageSettings
 
   const [name, setName] = React.useState(community.name);
   const [categoryId, setCategoryId] = React.useState<ForumCommunityCategoryId>(
-    community.categoryId,
+    community.categoryId
   );
   const [description, setDescription] = React.useState(community.description);
   const [tags, setTags] = React.useState<string[]>([...community.tags]);
@@ -111,8 +112,7 @@ export const ForumCommunityManageSettings: React.FC<ForumCommunityManageSettings
     });
   }, [community.memberUids, community.ownerUid]);
   const canChangeStatus =
-    isActualOwner &&
-    (isArchived ? true : canArchiveForumCommunity(community, viewerId));
+    isActualOwner && (isArchived ? true : canArchiveForumCommunity(community, viewerId));
   const canTransferOwnership =
     isActualOwner &&
     canTransferForumCommunity(community, viewerId) &&
@@ -335,9 +335,7 @@ export const ForumCommunityManageSettings: React.FC<ForumCommunityManageSettings
             disabled={!isActualOwner}
             inert={!isActualOwner ? true : undefined}
             className={
-              isActualOwner
-                ? 'm-0 min-w-0 border-0 p-0'
-                : 'm-0 min-w-0 border-0 p-0 opacity-60'
+              isActualOwner ? 'm-0 min-w-0 border-0 p-0' : 'm-0 min-w-0 border-0 p-0 opacity-60'
             }
           >
             <ForumCommunityCategoryField
@@ -380,9 +378,7 @@ export const ForumCommunityManageSettings: React.FC<ForumCommunityManageSettings
             disabled={!isActualOwner}
             inert={!isActualOwner ? true : undefined}
             className={
-              isActualOwner
-                ? 'm-0 min-w-0 border-0 p-0'
-                : 'm-0 min-w-0 border-0 p-0 opacity-60'
+              isActualOwner ? 'm-0 min-w-0 border-0 p-0' : 'm-0 min-w-0 border-0 p-0 opacity-60'
             }
           >
             <ForumCommunityTagEditor
@@ -401,10 +397,7 @@ export const ForumCommunityManageSettings: React.FC<ForumCommunityManageSettings
 
         <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t pt-5">
           {saved && (
-            <span
-              role="status"
-              className="flex items-center gap-1.5 text-sm text-muted-foreground"
-            >
+            <span role="status" className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <Check aria-hidden="true" className="size-4" />
               已保存
             </span>
@@ -435,9 +428,7 @@ export const ForumCommunityManageSettings: React.FC<ForumCommunityManageSettings
                 {isArchived ? '恢复社区' : '归档社区'}
               </h3>
               <p className="m-0 mt-1 text-sm leading-6 text-muted-foreground">
-                {isArchived
-                  ? '恢复后社区会重新开放互动。'
-                  : '归档后社区内容保持只读，可随时恢复。'}
+                {isArchived ? '恢复后社区会重新开放互动。' : '归档后社区内容保持只读，可随时恢复。'}
               </p>
             </div>
             <Button
@@ -447,11 +438,7 @@ export const ForumCommunityManageSettings: React.FC<ForumCommunityManageSettings
               disabled={!canChangeStatus}
               onClick={openStatusDialog}
             >
-              {isArchived ? (
-                <RotateCcw aria-hidden="true" />
-              ) : (
-                <Archive aria-hidden="true" />
-              )}
+              {isArchived ? <RotateCcw aria-hidden="true" /> : <Archive aria-hidden="true" />}
               {isArchived ? '恢复社区' : '归档社区'}
             </Button>
           </div>
@@ -495,9 +482,7 @@ export const ForumCommunityManageSettings: React.FC<ForumCommunityManageSettings
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              {isArchived ? '恢复这个社区？' : '归档这个社区？'}
-            </AlertDialogTitle>
+            <AlertDialogTitle>{isArchived ? '恢复这个社区？' : '归档这个社区？'}</AlertDialogTitle>
             <AlertDialogDescription>
               {isArchived
                 ? '恢复后社区会重新出现在发现页，成员可以继续发帖、评论和加入。'

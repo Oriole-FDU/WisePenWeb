@@ -17,7 +17,7 @@ const unsafeCharacters = /[\\\p{Cc}]/u;
 
 export function safeProtectedTarget(
   target: string,
-  { homePath, protectedRoutes }: SessionRouteConfig,
+  { homePath, protectedRoutes }: SessionRouteConfig
 ): string {
   if (!target.startsWith('/') || unsafeCharacters.test(target)) return homePath;
 
@@ -49,8 +49,13 @@ export function safeProtectedTarget(
   return target;
 }
 
-export function loginPathFor({ pathname, search = '', hash = '' }: LoginTarget, config: SessionRouteConfig): string {
-  const params = new URLSearchParams({ redirect: safeProtectedTarget(pathname + search + hash, config) });
+export function loginPathFor(
+  { pathname, search = '', hash = '' }: LoginTarget,
+  config: SessionRouteConfig
+): string {
+  const params = new URLSearchParams({
+    redirect: safeProtectedTarget(pathname + search + hash, config),
+  });
   return `${LOGIN_PATH}?${params}`;
 }
 
