@@ -8,7 +8,9 @@
 
 Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`](../package.json) 的 `packageManager` 指定。使用版本管理工具时，开发者先切换到指定版本，再运行 `pnpm install`。
 
-`pnpm start` 支持按编号或名称选择应用。当前版本号、独立启动命令和本地地址见[快速开始](../README.md#快速开始)。
+`pnpm start` 从 `apps/*/package.json` 读取包名和启动脚本。新应用声明唯一的 `name` 和非空的 `scripts.start` 后，就会自动出现在菜单中。菜单按包名排序，支持输入编号或包名，也可以直接运行 `pnpm start <包名>`。
+
+当前版本号和本地地址见[快速开始](../README.md#快速开始)。
 
 - 主站的「进入论坛」链接在开发时默认指向同一主机的 `3001` 端口。
 - 论坛将根路径 `/` 重定向到 `/forum`。社区和帖子沿用 `/forum/…` 路径。
@@ -198,7 +200,7 @@ pnpm format
 
 | 命令 | 用途与产物 |
 | --- | --- |
-| `pnpm build` | 两个应用分别先检查自身类型，再构建到 `apps/wisepen/build/` 和 `apps/forum/build/` |
+| `pnpm build` | 运行 `apps/*` 下各应用的 `build` 脚本。主站和论坛分别先检查自身类型，再构建到 `apps/wisepen/build/` 和 `apps/forum/build/` |
 | `pnpm --filter wisepen build`、`pnpm --filter forum build` | 单独构建主站或论坛 |
 | `pnpm storybook` | 启动主站的 Storybook，浏览基础组件和共享组件示例 |
 | `pnpm storybook:build` | 生成静态站点 `apps/wisepen/storybook-static/` |

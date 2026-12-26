@@ -1,10 +1,10 @@
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { appPackages } from '../../config/apps.mjs';
 import { definition, unwrap } from './ast.mjs';
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
-const appPackage = /^(?:wisepen|forum)(?:\/|$)/;
 const reactPackage = /^react(?:-dom)?(?:\/|$)/;
 
 function inside(path, root) {
@@ -27,7 +27,8 @@ function boundaryError(file, specifier) {
   const [area, owner, , layer, feature, directory] = file.split('/');
   const root = `${area}/${owner}/src`;
   const resolved = resolveImport(file, root, specifier);
-  const importsApp = appPackage.test(specifier) || inside(resolved, 'apps');
+  const importsApp =
+    inside(resolved, 'apps') || appPackages.some(({ name }) => inside(specifier, name));
   const importsAuth =
     inside(specifier, '@wisepen/auth') ||
     inside(resolved, 'packages/auth') ||

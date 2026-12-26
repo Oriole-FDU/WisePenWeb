@@ -1,7 +1,23 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 
-const apps = ['wisepen', 'forum'];
+import { appPackages } from '../config/apps.mjs';
+
+const startDirs = new Map();
+for (const { name, scripts, directory } of appPackages) {
+  if (typeof scripts?.start !== 'string' || !scripts.start.trim()) continue;
+  if (startDirs.has(name)) {
+    console.error(`应用名 ${name} 重复，请检查 ${startDirs.get(name)} 和 ${directory}。`);
+    process.exit(1);
+  }
+  startDirs.set(name, directory);
+}
+
+const apps = [...startDirs.keys()].sort();
+if (!apps.length) {
+  console.error('未找到可启动的应用，请检查 apps/*/package.json 中的 name 和 scripts.start。');
+  process.exit(1);
+}
 
 async function selectApp() {
   const menu = createInterface({
@@ -30,14 +46,14 @@ async function selectApp() {
 }
 
 const [requestedApp, ...extraArgs] = process.argv.slice(2);
-const app = requestedApp ?? (await selectApp());
+const directory = startDirs.get(requestedApp ?? (await selectApp()));
 
-if (!apps.includes(app) || extraArgs.length > 0) {
-  console.error('请运行 pnpm start wisepen 或 pnpm start forum。');
+if (!directory || extraArgs.length > 0) {
+  console.error(`用法：pnpm start [应用名]。可选应用：${apps.join('、')}。`);
   process.exit(1);
 }
 
-const child = spawn('pnpm', ['--filter', app, 'run', 'start'], { stdio: 'inherit' });
+const child = spawn('pnpm', ['run', 'start'], { cwd: directory, stdio: 'inherit' });
 
 child.on('error', (error) => {
   console.error('启动开发服务器失败：', error);
