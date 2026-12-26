@@ -38,7 +38,7 @@
       }
     },
     {
-      "includes": ["apps/web/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+      "includes": ["apps/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}", "packages/auth/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
       "linter": {
         "rules": {
           "style": {
@@ -81,22 +81,23 @@
   "plugins": [
     {
       "path": "./biome/no-unnecessary-use-prefix.grit",
-      "includes": ["apps/web/src/**/*.{js,jsx,ts,tsx}", "packages/base-components/src/**/*.{js,jsx,ts,tsx}"]
+      "includes": ["apps/*/src/**/*.{js,jsx,ts,tsx}", "packages/auth/src/**/*.{js,jsx,ts,tsx}", "packages/base-components/src/**/*.{js,jsx,ts,tsx}"]
     },
     {
       "path": "./biome/import-boundaries.js",
       "includes": [
-        "apps/web/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+        "apps/*/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+        "packages/auth/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
         "packages/base-components/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"
       ]
     },
     {
       "path": "./biome/react-effects/plugin.js",
-      "includes": ["apps/web/src/**/*.{js,jsx,ts,tsx}", "packages/base-components/src/**/*.{js,jsx,ts,tsx}"]
+      "includes": ["apps/*/src/**/*.{js,jsx,ts,tsx}", "packages/auth/src/**/*.{js,jsx,ts,tsx}", "packages/base-components/src/**/*.{js,jsx,ts,tsx}"]
     },
     {
       "path": "./biome/web-react-conventions.js",
-      "includes": ["apps/web/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"]
+      "includes": ["apps/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}", "packages/auth/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"]
     }
   ]
 }

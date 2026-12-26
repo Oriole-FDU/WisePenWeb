@@ -221,15 +221,24 @@ importers:
       '@commitlint/config-conventional':
         specifier: 21.3.0
         version: 21.3.0
+      '@rsdoctor/core':
+        specifier: 2.0.4
+        version: 2.0.4(@rspack/core@2.3.5(@swc/helpers@0.5.24))(@types/node@26.6.11)
+      '@rspack/core':
+        specifier: 2.3.5
+        version: 2.3.5(@swc/helpers@0.5.24)
+      '@rspack/plugin-react-refresh':
+        specifier: 2.0.3
+        version: 2.0.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(react-refresh@0.19.0)
       husky:
         specifier: 9.1.7
         version: 9.1.7
+      react-refresh:
+        specifier: 0.19.0
+        version: 0.19.0
 
-  apps/web:
+  apps/forum:
     dependencies:
-      '@tanstack/react-query':
-        specifier: ^5.108.8
-        version: 5.108.8(@types/react@19.3.3)(react@19.3.1)
       '@tiptap/core':
         specifier: 3.35.3
         version: 3.35.3(@tiptap/pm@3.35.3)
@@ -251,12 +260,12 @@ importers:
       '@tiptap/starter-kit':
         specifier: 3.35.3
         version: 3.35.3
+      '@wisepen/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@wisepen/base-components':
         specifier: workspace:*
         version: link:../../packages/base-components
-      axios:
-        specifier: ^1.22.0
-        version: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       cn:
         specifier: ^0.5.2
         version: 0.5.2
@@ -272,31 +281,10 @@ importers:
       react-router:
         specifier: 7.18.1
         version: 7.18.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      recharts:
-        specifier: 3.8.0
-        version: 3.8.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
       zustand:
         specifier: ^5.1.0
         version: 5.1.0(@types/react@19.3.3)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     devDependencies:
-      '@rsbuild/core':
-        specifier: 2.3.10
-        version: 2.3.10
-      '@rsbuild/plugin-react':
-        specifier: 2.1.1
-        version: 2.1.1(@rsbuild/core@2.3.10)(@rspack/core@2.3.5(@swc/helpers@0.5.24))
-      '@rsbuild/plugin-sass':
-        specifier: 2.1.0
-        version: 2.1.0(@rsbuild/core@2.3.10)
-      '@rsbuild/plugin-tailwindcss':
-        specifier: 2.0.5
-        version: 2.0.5(@rsbuild/core@2.3.10)(@rspack/core@2.3.5(@swc/helpers@0.5.24))(webpack@5.113.0(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.34))
-      '@rsdoctor/core':
-        specifier: 2.0.4
-        version: 2.0.4(@rspack/core@2.3.5(@swc/helpers@0.5.24))(@types/node@26.6.11)
       '@rspack/cli':
         specifier: 2.3.5
         version: 2.3.5(@rspack/core@2.3.5(@swc/helpers@0.5.24))(@rspack/dev-server@2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24)))
@@ -306,9 +294,6 @@ importers:
       '@rspack/dev-server':
         specifier: 2.2.3
         version: 2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))
-      '@rspack/plugin-react-refresh':
-        specifier: 2.0.3
-        version: 2.0.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(react-refresh@0.19.0)
       '@rstest/adapter-rspack':
         specifier: 0.12.6
         version: 0.12.6(@rspack/cli@2.3.5(@rspack/core@2.3.5(@swc/helpers@0.5.24))(@rspack/dev-server@2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))))(@rspack/core@2.3.5(@swc/helpers@0.5.24))(@rstest/core@0.12.6(jsdom@31.0.1))
@@ -318,6 +303,9 @@ importers:
       '@tailwindcss/webpack':
         specifier: 4.3.5
         version: 4.3.5(@rspack/core@2.3.5(@swc/helpers@0.5.24))(webpack@5.113.0(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.34))
+      '@tanstack/react-query':
+        specifier: ^5.108.8
+        version: 5.108.8(@types/react@19.3.3)(react@19.3.1)
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -342,6 +330,76 @@ importers:
       sass-loader:
         specifier: 17.1.1
         version: 17.1.1(@rspack/core@2.3.5(@swc/helpers@0.5.24))(sass-embedded@1.108.2)(sass@1.108.2)(webpack@5.113.0(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.34))
+      tailwindcss:
+        specifier: 4.3.5
+        version: 4.3.5
+      tw-animate-css:
+        specifier: 1.4.0
+        version: 1.4.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  apps/wisepen:
+    dependencies:
+      '@wisepen/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
+      '@wisepen/base-components':
+        specifier: workspace:*
+        version: link:../../packages/base-components
+      lucide-react:
+        specifier: ^1.85.0
+        version: 1.85.0(@types/react@19.3.3)(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      react-router:
+        specifier: 7.18.1
+        version: 7.18.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    devDependencies:
+      '@rsbuild/core':
+        specifier: 2.3.10
+        version: 2.3.10
+      '@rsbuild/plugin-react':
+        specifier: 2.1.1
+        version: 2.1.1(@rsbuild/core@2.3.10)(@rspack/core@2.3.5(@swc/helpers@0.5.24))
+      '@rsbuild/plugin-sass':
+        specifier: 2.1.0
+        version: 2.1.0(@rsbuild/core@2.3.10)
+      '@rsbuild/plugin-tailwindcss':
+        specifier: 2.0.5
+        version: 2.0.5(@rsbuild/core@2.3.10)(@rspack/core@2.3.5(@swc/helpers@0.5.24))(webpack@5.113.0(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.34))
+      '@rspack/cli':
+        specifier: 2.3.5
+        version: 2.3.5(@rspack/core@2.3.5(@swc/helpers@0.5.24))(@rspack/dev-server@2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24)))
+      '@rspack/core':
+        specifier: 2.3.5
+        version: 2.3.5(@swc/helpers@0.5.24)
+      '@rspack/dev-server':
+        specifier: 2.2.3
+        version: 2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))
+      '@tailwindcss/webpack':
+        specifier: 4.3.5
+        version: 4.3.5(@rspack/core@2.3.5(@swc/helpers@0.5.24))(webpack@5.113.0(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.34))
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      react-refresh:
+        specifier: 0.19.0
+        version: 0.19.0
+      sass-embedded:
+        specifier: 1.108.2
+        version: 1.108.2
+      sass-loader:
+        specifier: 17.1.1
+        version: 17.1.1(@rspack/core@2.3.5(@swc/helpers@0.5.24))(sass-embedded@1.108.2)(sass@1.108.2)(webpack@5.113.0(clean-css@5.3.3)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.34))
       storybook:
         specifier: 10.6.10
         version: 10.6.10(@types/react@19.3.3)(react@19.3.1)
@@ -354,6 +412,46 @@ importers:
       tw-animate-css:
         specifier: 1.4.0
         version: 1.4.0
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/auth:
+    dependencies:
+      '@tanstack/react-query':
+        specifier: ^5.108.8
+        version: 5.108.8(@types/react@19.3.3)(react@19.3.1)
+      '@wisepen/base-components':
+        specifier: workspace:*
+        version: link:../../packages/base-components
+      axios:
+        specifier: ^1.22.0
+        version: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      lucide-react:
+        specifier: ^1.85.0
+        version: 1.85.0(@types/react@19.3.3)(react@19.3.1)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+      zustand:
+        specifier: ^5.1.0
+        version: 5.1.0(@types/react@19.3.3)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+    devDependencies:
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      react-router:
+        specifier: 7.18.1
+        version: 7.18.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       typescript:
         specifier: 5.9.3
         version: 5.9.3

@@ -5,8 +5,8 @@
 ## 组件分层
 
 - `packages/base-components/src/components/`：由 shadcn/ui 生成的通用基础组件，使用 Base UI 和 Nova 样式。组件保持业务无关，只承载可复用的交互与视觉能力。
-- `apps/web/src/components/`：跨功能复用的组合组件，可组合基础组件，不包含某个 feature 的业务状态或请求。
-- `apps/web/src/features/<name>/`：属于单一业务功能的页面与组件。feature 之间通过对方的 `index.ts` 公开入口调用。
+- `apps/*/src/components/`：跨功能复用的组合组件，可组合基础组件，不包含某个 feature 的业务状态或请求。
+- `apps/*/src/features/<name>/`：属于单一业务功能的页面与组件。feature 之间通过对方的 `index.ts` 公开入口调用。
 
 `@wisepen/base-components` 是私有 pnpm 工作区包。Web 和 Storybook 通过 `@wisepen/base-components/components/<组件名>` 使用同一套组件。组件样式入口位于 `packages/base-components/src/styles/components.scss`，由 Web 的全局样式导入。应用主题仍由 Web 提供。
 
@@ -35,6 +35,6 @@ pnpm storybook
 pnpm storybook:build
 ```
 
-本地启动后按控制台提示访问 Storybook。`pnpm storybook:build` 生成 `apps/web/storybook-static/`，可作为独立静态站点托管。需要汇集多个应用的示例或单独维护文档站配置时，再单设 Storybook app。
+本地启动后按控制台提示访问 Storybook。`pnpm storybook:build` 生成 `apps/wisepen/storybook-static/`，可作为独立静态站点托管。需要汇集多个应用的示例或单独维护文档站配置时，再单设 Storybook app。
 
 GitHub Actions 在 Pull Request 和推送到 `main` 时只检查 Storybook 静态构建。

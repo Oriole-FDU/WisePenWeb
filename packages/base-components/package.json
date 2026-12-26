@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     "./components/*": "./src/components/*.tsx",
-    "./styles.scss": "./src/styles/components.scss"
+    "./styles.scss": "./src/styles/components.scss",
+    "./theme.scss": "./src/styles/theme.scss"
   },
   "scripts": {
     "typecheck": "tsc"

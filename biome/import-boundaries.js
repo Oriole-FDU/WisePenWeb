@@ -1,8 +1,9 @@
 import { ast, defineRule, registerDiagnostic } from '@biomejs/runtime/plugin';
 import { identifierName, literalName } from './literals.js';
 
-const SOURCE_ROOT = 'apps/web/src/';
 const BASE_COMPONENTS_ROOT = 'packages/base-components/';
+const APP_OR_AUTH_SOURCE = /(?:^|\/)(apps\/[^/]+\/src\/|packages\/auth\/src\/)/;
+const APP_PACKAGE = /^(?:wisepen|forum)(?:\/|$)/;
 const EXPRESSION_WRAPPERS = new Set([
   'JS_PARENTHESIZED_EXPRESSION',
   'TS_AS_EXPRESSION',
@@ -56,19 +57,26 @@ function resolveImport(file, root, specifier) {
 function boundaryError(file, specifier) {
   const componentsIndex = file.lastIndexOf(BASE_COMPONENTS_ROOT);
   if (componentsIndex !== -1) {
-    const appsRoot = `${file.slice(0, componentsIndex)}apps/`;
+    const workspace = file.slice(0, componentsIndex);
+    const resolved = resolveImport(file, '', specifier);
     if (
       specifier.startsWith('@/') ||
-      /^wisepen-web(?:\/|$)/.test(specifier) ||
-      resolveImport(file, appsRoot, specifier)?.startsWith(appsRoot)
+      APP_PACKAGE.test(specifier) ||
+      /^@wisepen\/auth(?:\/|$)/.test(specifier) ||
+      resolved?.startsWith(`${workspace}packages/auth/`) ||
+      resolved?.startsWith(`${workspace}apps/`)
     ) {
       return '基础组件包不能依赖应用代码，请通过组件属性传入业务数据。';
     }
     return;
   }
 
-  const workspace = file.slice(0, file.lastIndexOf(SOURCE_ROOT));
-  const root = workspace + SOURCE_ROOT;
+  const match = APP_OR_AUTH_SOURCE.exec(file);
+  if (!match) return;
+
+  const sourceRoot = match[1];
+  const root = file.slice(0, match.index + match[0].length);
+  const workspace = root.slice(0, -sourceRoot.length);
   const [layer, feature, directory] = file.slice(root.length).split('/');
   if (/^react(?:-dom)?(?:\/|$)/.test(specifier)) {
     if (
@@ -83,6 +91,12 @@ function boundaryError(file, specifier) {
   }
 
   const resolved = resolveImport(file, root, specifier);
+  if (
+    APP_PACKAGE.test(specifier) ||
+    (resolved?.startsWith(`${workspace}apps/`) && !resolved.startsWith(root))
+  ) {
+    return '应用不能依赖另一个应用的代码，请通过 workspace 包共享。';
+  }
   if (resolved?.startsWith(workspace + BASE_COMPONENTS_ROOT)) {
     return '请通过 @wisepen/base-components 的公开入口导入共用组件。';
   }

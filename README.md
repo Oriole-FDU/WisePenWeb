@@ -1,6 +1,6 @@
 # WisePenWeb
 
-WisePen 前端 V2，使用 React、TypeScript 和 Rspack。
+WisePen 前端 V2 包含主站 `wisepen` 和论坛 `forum`。两者使用 React、TypeScript 和 Rspack。
 
 ## 本地开发
 
@@ -8,10 +8,14 @@ Node.js 和 pnpm 版本分别见根目录的 `.nvmrc` 和 `package.json`。以�
 
 ```bash
 pnpm install
-pnpm start
 ```
 
-启动后访问 [http://localhost:3000](http://localhost:3000)。
+运行 `pnpm start` 后按提示选择应用。也可以指定应用名直接启动。
+
+| 应用 | 启动命令 | 本机地址 |
+| --- | --- | --- |
+| 主站 | `pnpm start wisepen` | <http://localhost:3000> |
+| 论坛 | `pnpm start forum` | <http://localhost:3001> |
 
 ## 验证与构建
 
@@ -23,40 +27,27 @@ pnpm build
 pnpm storybook:build
 ```
 
-生产构建先检查类型，再输出到 `apps/web/build/`。React Compiler 由 Rspack 内置的 SWC loader 启用。Storybook 静态构建输出到 `apps/web/storybook-static/`，用于检查基础组件展示与文档站点。
+`pnpm build` 先检查类型，再生成 `apps/wisepen/build/` 和 `apps/forum/build/`。也可用 `pnpm --filter wisepen build` 或 `pnpm --filter forum build` 单独构建。Storybook 输出到 `apps/wisepen/storybook-static/`。
 
-运行 `pnpm analyze` 可生成 Rsdoctor 报告 `apps/web/.rsdoctor/rsdoctor-report.html`，用于离线查看构建耗时与产物体积。分析构建输出到 `apps/web/.rsdoctor/build/`。
+运行 `pnpm analyze` 查看主站的 Rsdoctor 报告，运行 `pnpm --filter forum analyze` 查看论坛的报告。各应用将报告和分析产物写入自己的 `.rsdoctor/`。
 
 ## 目录结构
 
-根目录维护 pnpm 工作区、锁文件、Biome 和 Git 提交检查。Web 应用、构建、测试和 Storybook 位于 `apps/web/`。共用基础组件位于 `packages/base-components/`。
-
-```text
-apps/web/src/
-├── main.tsx         # 挂载 React
-├── app/             # 应用页面与路由
-│   ├── page.tsx     # 首页
-│   ├── layouts/     # 应用布局
-│   └── routes/      # 路由参数与页面装配
-├── styles/          # 全局样式入口和主题
-├── features/        # 按产品功能放置页面、组件、状态、请求和类型
-├── apis/            # 通用请求与响应处理
-├── components/      # 跨功能组合组件
-├── hooks/           # 通用 React hooks
-├── lib/             # 基础设施和第三方库封装
-├── types/           # 全局类型声明
-├── utils/           # 通用纯函数
-└── constants/       # 全局常量
-```
+| 路径 | 职责 |
+| --- | --- |
+| `apps/wisepen/` | WisePen 主站、主站路由和基础组件 Storybook。 |
+| `apps/forum/` | 论坛与其社区、帖子、通知、个人资料和设置页面。 |
+| `packages/auth/` | 登录、会话、同源 API 请求和登录后回跳。 |
+| `packages/base-components/` | 基础组件与主题。 |
 
 组件与 Storybook 约定见 [基础组件指南](packages/base-components/docs/components.md)，开发环境和检查命令见 [开发指南](docs/development.md)。
 
-`@/` 指向 `apps/web/src/`。应用从 `@wisepen/base-components/components/<组件名>` 导入共用基础组件。
+`@/` 指向当前应用的 `src/`。应用通过工作区包共享登录和基础组件。
 
 `pnpm lint` 通过 `@/` 和相对路径判断模块归属。检查范围包括普通导入、类型导入、重新导出，以及路径固定的 `import()` 和 `require()`。
 
 - 同一功能内可以直接引用内部文件。`app/`、`main.tsx` 和其他功能通过该功能的 `index.ts` 导入，例如 `@/features/chat`。
 - `features/` 不能导入应用层（`app/` 和 `main.tsx`）。共用目录（如 `components/`、`hooks/` 和 `lib/`）不能导入应用层或 `features/`。
-- `apps/web/src` 下的 `apis/` 和 `utils/`、功能内的 `apis/`、以 `Api.ts` 结尾的文件均不能导入 `react`、`react-dom` 及其子路径。
+- 应用 `src/` 下的 `apis/` 和 `utils/`、功能内的 `apis/`、以 `Api.ts` 结尾的文件均不能导入 `react`、`react-dom` 及其子路径。
 
-全局样式和 Tailwind、shadcn/ui 主题统一放在 `apps/web/src/styles/global.scss`。Rspack 先用 Sass 将入口编译为 CSS，再交给 Tailwind。Tailwind 扫描 Web 源码和基础组件包中的工具类，组件的局部样式可放在 `.module.scss` 文件。
+每个应用在自己的 `src/styles/global.scss` 中加载共用主题，由 Rspack 先交给 Sass，再交给 Tailwind。组件局部样式可放在 `.module.scss` 文件。

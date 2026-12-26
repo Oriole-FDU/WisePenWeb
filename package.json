@@ -4,20 +4,24 @@
   "packageManager": "pnpm@12.25.1",
   "scripts": {
     "prepare": "husky",
-    "start": "pnpm --filter wisepen-web run start",
-    "build": "pnpm --filter wisepen-web run build",
-    "analyze": "pnpm --filter wisepen-web run analyze",
-    "test": "pnpm --filter wisepen-web run test",
+    "start": "node scripts/start.mjs",
+    "build": "pnpm --filter wisepen --filter forum run build",
+    "analyze": "pnpm --filter wisepen run analyze",
+    "test": "pnpm --filter forum run test",
     "typecheck": "pnpm -r --if-present run typecheck",
     "lint": "biome check --formatter-enabled=false . && node scripts/check-import-boundaries.mjs",
     "lint:commit": "commitlint --last --verbose",
-    "storybook": "pnpm --filter wisepen-web run storybook",
-    "storybook:build": "pnpm --filter wisepen-web run storybook:build"
+    "storybook": "pnpm --filter wisepen run storybook",
+    "storybook:build": "pnpm --filter wisepen run storybook:build"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
-    "husky": "9.1.7"
+    "@rsdoctor/core": "2.0.4",
+    "@rspack/core": "2.3.5",
+    "@rspack/plugin-react-refresh": "2.0.3",
+    "husky": "9.1.7",
+    "react-refresh": "0.19.0"
   }
 }
