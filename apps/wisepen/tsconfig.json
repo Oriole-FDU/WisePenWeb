@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@wisepen/base-components/components": [
+        "../../packages/base-components/src/components"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ]
+}

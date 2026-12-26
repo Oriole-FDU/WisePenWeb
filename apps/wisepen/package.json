@@ -1,0 +1,56 @@
+{
+  "name": "wisepen",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.8",
+    "@tanstack/react-virtual": "3.14.9",
+    "@wisepen/auth": "workspace:*",
+    "@wisepen/base-components": "workspace:*",
+    "@wisepen/bff": "workspace:*",
+    "lucide-react": "^1.85.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "7.18.1"
+  },
+  "scripts": {
+    "start": "rspack serve --mode development",
+    "build": "pnpm typecheck && rspack build --mode production",
+    "analyze": "pnpm build --env rsdoctor --output-path .rsdoctor/build",
+    "typecheck": "tsc",
+    "storybook": "storybook dev --port 6006 --no-open",
+    "storybook:build": "storybook build --output-dir storybook-static"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "@rsbuild/core": "2.3.10",
+    "@rsbuild/plugin-react": "2.1.1",
+    "@rsbuild/plugin-sass": "2.1.0",
+    "@rsbuild/plugin-tailwindcss": "2.0.5",
+    "@rspack/cli": "2.3.5",
+    "@rspack/core": "2.3.5",
+    "@rspack/dev-server": "2.2.3",
+    "@tailwindcss/webpack": "4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "react-refresh": "0.19.0",
+    "sass-embedded": "1.108.2",
+    "sass-loader": "17.1.1",
+    "storybook": "10.6.10",
+    "storybook-react-rsbuild": "3.6.4",
+    "tailwindcss": "4.3.5",
+    "tw-animate-css": "1.4.0",
+    "typescript": "5.9.3"
+  }
+}

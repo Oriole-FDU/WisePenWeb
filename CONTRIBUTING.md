@@ -4,14 +4,14 @@
 
 ## 开发环境
 
-项目使用 Node.js `24.23.0`（见根目录 `.nvmrc`）和 pnpm `12.25.1`（见根目录 `package.json`）。在仓库根目录安装依赖并启动 Web 应用：
+项目使用 Node.js `24.23.0`（见根目录 `.nvmrc`）和 pnpm `12.25.1`（见根目录 `package.json`）。在仓库根目录安装依赖并启动主站。
 
 ```bash
 pnpm install
-pnpm start
+pnpm start wisepen
 ```
 
-本地开发地址为 <http://localhost:3000>。如果使用版本管理工具，请先切换到 `.nvmrc` 指定的 Node.js 版本。
+主站开发地址为 <http://localhost:3000>。运行 `pnpm start forum` 启动论坛，地址为 <http://localhost:3001>。直接运行 `pnpm start` 会提示选择应用。如果使用版本管理工具，请先切换到 `.nvmrc` 指定的 Node.js 版本。
 
 ## 提交前检查
 
@@ -25,7 +25,7 @@ pnpm build
 pnpm storybook:build
 ```
 
-这些命令分别运行代码与导入边界检查、TypeScript 类型检查、Web 应用测试、生产构建和 Storybook 静态构建。生产构建本身也会先运行类型检查。涉及基础组件或 Storybook 示例时，请运行 `pnpm storybook:build`。若某项检查失败，请在 PR 描述中说明原因和未能完成的验证。
+这些命令分别运行代码与导入边界检查、TypeScript 类型检查、论坛流程测试、两个应用的生产构建和 Storybook 静态构建。生产构建本身也会先运行类型检查。涉及基础组件或 Storybook 示例时，请运行 `pnpm storybook:build`。若某项检查失败，请在 PR 描述中说明原因和未能完成的验证。
 
 ## Pull Request 基本流程
 
