@@ -1,40 +1,38 @@
 # 参与贡献
 
-感谢你为 WisePenWeb 做贡献。本文件说明如何准备开发环境、提交变更和发起 Pull Request。项目结构与命令细节见[开发指南](docs/development.md)。
+感谢你为 WisePenWeb 做贡献。[快速开始](README.md#快速开始)介绍了如何运行两个应用，[开发指南](docs/DEVELOPMENT.md)说明了代码组织和工程约定。
 
-## 开发环境
+## 变更范围
 
-项目使用 Node.js `24.23.0`（见根目录 `.nvmrc`）和 pnpm `12.25.1`（见根目录 `package.json`）。在仓库根目录安装依赖并启动主站。
-
-```bash
-pnpm install
-pnpm start wisepen
-```
-
-主站开发地址为 <http://localhost:3000>。运行 `pnpm start forum` 启动论坛，地址为 <http://localhost:3001>。直接运行 `pnpm start` 会提示选择应用。如果使用版本管理工具，请先切换到 `.nvmrc` 指定的 Node.js 版本。
+每个 Pull Request（PR）围绕一个目标。贡献者为这次改动创建分支，提交前检查差异，排除无关的格式变化、临时文件和构建产物。分支策略、评审要求和发布流程以仓库配置及维护者说明为准。
 
 ## 提交前检查
 
-在仓库根目录运行与变更相关的检查：
+提交 PR 或向 `main` 推送代码时，[CI](.github/workflows/ci.yml) 运行代码、格式和类型检查，执行论坛测试命令并构建两个应用。[Storybook 工作流](.github/workflows/storybook.yml) 单独检查静态构建。
 
-```bash
-pnpm lint
-pnpm format:check
-pnpm typecheck
-pnpm test
-pnpm build
-pnpm storybook:build
-```
+贡献者按改动范围选择本地验证项目。命令和自动修复顺序见[检查与构建](docs/DEVELOPMENT.md#检查与构建)。
 
-这些命令分别运行代码与导入边界检查、格式检查、TypeScript 类型检查、论坛流程测试、两个应用的生产构建和 Storybook 静态构建。生产构建本身也会先运行类型检查。涉及基础组件或 Storybook 示例时，请运行 `pnpm storybook:build`。若某项检查失败，请在 PR 描述中说明原因和未能完成的验证。
+| 改动范围 | 提交前需要确认的内容 |
+| --- | --- |
+| 主站或论坛 | 受影响的页面和操作符合预期。`pnpm test` 只运行论坛测试，用例数为零时，PR 中要说明实际采用的验证方式。 |
+| 登录、会话或跨应用共享代码 | 主站和论坛的调用方都能正常使用。涉及退出或换号时，旧请求的响应不会更新新账号的数据。 |
+| 论坛界面 | 页面布局、颜色、文案和交互反馈符合[论坛界面设计规范](apps/forum/DESIGN.md#交付前检查)。 |
+| 基础组件或 Storybook 示例 | 组件和示例符合[基础组件指南](packages/base-components/docs/components.md)，`pnpm storybook:build` 能生成静态站点。 |
+| 文档 | 链接、文件名大小写和命令与仓库一致。 |
 
-需要自动修复时，先运行 `pnpm lint:fix`，再运行 `pnpm format`。检查改动后重新运行只读检查。
+## 提交信息
 
-## Pull Request 基本流程
+仓库使用 [Conventional Commits](commitlint.config.mjs)。例如，主站接入通知中心时的提交信息是 `feat(notifications): 在主站接入通知中心`。
 
-1. 从当前仓库状态创建一个用于本次工作的分支，并围绕一个清晰目标进行修改。
-2. 检查变更范围，移除无关文件和生成产物；运行适用的检查。
-3. 发起 Pull Request，说明变更目的、主要内容、验证结果，以及评审者需要留意的事项。界面或交互有变化时，附上截图或录屏会更便于评审。
-4. 根据评审意见更新变更，并在 PR 中说明后续调整和验证情况。
+[提交钩子](.husky/commit-msg)会运行 commitlint。`pnpm lint:commit` 可复查最近一次提交。
 
-请遵循仓库现有的提交格式和检查配置。此文档只描述通用协作步骤；具体分支策略、评审要求和发布流程以仓库实际配置及维护者说明为准。
+## Pull Request 与评审
+
+PR 描述回答四个问题。
+
+- 这次改动解决了什么问题？
+- 哪些应用、共享包或页面发生了变化？界面或交互有变化时，截图或录屏有助于评审。
+- 哪些检查已通过？哪些检查失败或尚未执行，原因是什么？
+- 哪些行为、兼容性问题或取舍需要评审者重点关注？
+
+作者根据评审意见更新原 PR，说明后续调整和重新验证的结果。
