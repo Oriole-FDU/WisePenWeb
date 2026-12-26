@@ -57,7 +57,7 @@ function sortPosts(posts: readonly ForumPost[], sort: FeedSort): readonly ForumP
   );
 }
 
-function getRecommendedCommunities(
+function getRecommendationCandidates(
   communities: readonly ForumCommunity[],
   joinedCommunities: ReadonlySet<string>,
 ): readonly ForumCommunity[] {
@@ -73,12 +73,25 @@ function getRecommendedCommunities(
   return [
     ...candidates.filter((community) => !joinedCommunities.has(community.id)),
     ...candidates.filter((community) => joinedCommunities.has(community.id)),
-  ].slice(0, 4);
+  ];
+}
+
+function pickRecommendedCommunities(
+  candidates: readonly ForumCommunity[],
+  page: number,
+): readonly ForumCommunity[] {
+  if (candidates.length <= 4) return candidates;
+  const startIndex = (page * 4) % candidates.length;
+  return Array.from(
+    { length: 4 },
+    (_, offset) => candidates[(startIndex + offset) % candidates.length],
+  ).filter((community): community is ForumCommunity => Boolean(community));
 }
 
 export const ForumPage: React.FC = () => {
   const [feedTab, setFeedTab] = React.useState<FeedTab>('explore');
   const [sortMode, setSortMode] = React.useState<FeedSort>('time');
+  const [recommendationPage, setRecommendationPage] = React.useState(0);
   const communities = useForumCommunities();
   const joinedIds = useForumJoinedIds();
   const viewerId = useForumViewerId();
@@ -93,7 +106,11 @@ export const ForumPage: React.FC = () => {
     feedPosts.filter((post) => joinedCommunities.has(post.communityId)),
     sortMode,
   );
-  const recommendedCommunities = getRecommendedCommunities(communities, joinedCommunities);
+  const recommendationCandidates = getRecommendationCandidates(communities, joinedCommunities);
+  const recommendedCommunities = pickRecommendedCommunities(
+    recommendationCandidates,
+    recommendationPage,
+  );
 
   function handleTabChange(value: string) {
     if (value === 'explore' || value === 'following') setFeedTab(value);
@@ -159,7 +176,14 @@ export const ForumPage: React.FC = () => {
         >
           <ForumPosterGallery />
           <div className="sticky top-20">
-            <ForumCommunityRecommendations communities={recommendedCommunities} />
+            <ForumCommunityRecommendations
+              communities={recommendedCommunities}
+              onRefresh={
+                recommendationCandidates.length > 4
+                  ? () => setRecommendationPage((current) => current + 1)
+                  : undefined
+              }
+            />
           </div>
         </aside>
       </div>
