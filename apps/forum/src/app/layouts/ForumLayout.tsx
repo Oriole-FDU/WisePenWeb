@@ -22,21 +22,25 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 
 import { ProfileMenu } from '@/features/account';
 import {
+  FORUM_COMMUNITIES_MINE_PATH,
+  FORUM_COMMUNITIES_PATH,
+  FORUM_HOME_PATH,
   ForumCommunityAvatar,
   forumCommunityPath,
   ForumSearch,
-  getForumCommunityById,
+  isForumCommunityJoined,
+  useForumCommunities,
+  useForumJoinedIds,
+  useForumViewerId,
   useRecentCommunitiesStore,
 } from '@/features/forum';
 import { useUnreadNotificationCount } from '@/features/notifications';
 
 import {
-  FORUM_COMMUNITIES_PATH,
   FORUM_DRAFTS_PATH,
   FORUM_FAVORITES_PATH,
   FORUM_HISTORY_PATH,
   FORUM_NEW_POST_PATH,
-  FORUM_PATH,
   NOTIFICATIONS_PATH,
   PROFILE_PATH,
   SETTINGS_PATH,
@@ -57,11 +61,24 @@ const forumSidebarItemClass = 'h-9 gap-2 text-[15px] group-data-[collapsible=ico
 export const ForumLayout: React.FC = () => {
   const { pathname } = useLocation();
   const unreadCount = useUnreadNotificationCount();
+  const communities = useForumCommunities();
+  const joinedIds = useForumJoinedIds();
+  const viewerId = useForumViewerId();
   const recentCommunityIds = useRecentCommunitiesStore((state) => state.communityIds);
-  const recentCommunities = recentCommunityIds.map(getForumCommunityById);
-  const isForumHome = pathname === FORUM_PATH;
+  const recentCommunities = recentCommunityIds.flatMap((id) => {
+    const community = communities.find((item) => item.id === id || item.slug === id);
+    return community ? [community] : [];
+  });
+  const joinedCommunities = communities
+    .filter((community) => isForumCommunityJoined(community, joinedIds, viewerId))
+    .slice(0, 5);
+  const isForumHome = pathname === FORUM_HOME_PATH;
+  const isMyCommunities =
+    pathname === FORUM_COMMUNITIES_MINE_PATH ||
+    pathname.startsWith(`${FORUM_COMMUNITIES_MINE_PATH}/`);
   const isCommunities =
-    pathname === FORUM_COMMUNITIES_PATH || pathname.startsWith(`${FORUM_COMMUNITIES_PATH}/`);
+    !isMyCommunities &&
+    (pathname === FORUM_COMMUNITIES_PATH || pathname.startsWith(`${FORUM_COMMUNITIES_PATH}/`));
   const isFavorites = pathname === FORUM_FAVORITES_PATH;
   const isDrafts = pathname === FORUM_DRAFTS_PATH;
   const isHistory = pathname === FORUM_HISTORY_PATH;
@@ -83,7 +100,7 @@ export const ForumLayout: React.FC = () => {
                     aria-label="展开或收起侧边栏"
                     title="展开或收起侧边栏"
                   />
-                  <Link to={FORUM_PATH} className="shrink-0 rounded-sm text-lg font-semibold">
+                  <Link to={FORUM_HOME_PATH} className="shrink-0 rounded-sm text-lg font-semibold">
                     Forum
                   </Link>
                 </div>
@@ -127,7 +144,7 @@ export const ForumLayout: React.FC = () => {
                       <SidebarMenu className="gap-1 group-data-[collapsible=icon]:gap-0">
                         <SidebarMenuItem>
                           <SidebarMenuButton
-                            render={<NavLink to={FORUM_PATH} end />}
+                            render={<NavLink to={FORUM_HOME_PATH} end />}
                             isActive={isForumHome}
                             tooltip="首页"
                             className={cn(
@@ -141,7 +158,7 @@ export const ForumLayout: React.FC = () => {
                         </SidebarMenuItem>
                         <SidebarMenuItem>
                           <SidebarMenuButton
-                            render={<NavLink to={FORUM_COMMUNITIES_PATH} />}
+                            render={<NavLink to={FORUM_COMMUNITIES_PATH} end={isMyCommunities} />}
                             isActive={isCommunities}
                             tooltip="社区"
                             className={cn(
@@ -221,6 +238,41 @@ export const ForumLayout: React.FC = () => {
                     </SidebarGroupContent>
                   </SidebarGroup>
                 )}
+                <SidebarGroup className="gap-1 p-4 pt-2 group-data-[collapsible=icon]:hidden">
+                  <SidebarGroupLabel className="h-8 w-full justify-between px-2 text-sm">
+                    <span>我的社区</span>
+                    <Link
+                      to={FORUM_COMMUNITIES_MINE_PATH}
+                      aria-label="查看全部我的社区"
+                      className="rounded-sm text-xs font-normal text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+                    >
+                      查看全部
+                    </Link>
+                  </SidebarGroupLabel>
+                  <SidebarGroupContent>
+                    {joinedCommunities.length > 0 ? (
+                      <nav aria-label="我的社区">
+                        <SidebarMenu className="gap-1">
+                          {joinedCommunities.map((community) => (
+                            <SidebarMenuItem key={community.id}>
+                              <SidebarMenuButton
+                                render={<NavLink to={forumCommunityPath(community.slug)} />}
+                                className={cn(forumSidebarItemClass, 'text-muted-foreground')}
+                              >
+                                <ForumCommunityAvatar community={community} size="sm" />
+                                <span className="truncate">{community.name}</span>
+                              </SidebarMenuButton>
+                            </SidebarMenuItem>
+                          ))}
+                        </SidebarMenu>
+                      </nav>
+                    ) : (
+                      <p className="m-0 px-2 py-1 text-xs leading-5 text-muted-foreground">
+                        还没有加入社区
+                      </p>
+                    )}
+                  </SidebarGroupContent>
+                </SidebarGroup>
               </SidebarContent>
               <SidebarRail aria-label="展开或收起侧边栏" title="展开或收起侧边栏" />
             </Sidebar>

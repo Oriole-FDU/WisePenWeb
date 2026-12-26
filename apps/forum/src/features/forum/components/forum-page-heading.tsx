@@ -5,7 +5,7 @@ import { ForumBackButton } from './forum-back-button';
 
 interface ForumPageHeadingProps {
   actions?: React.ReactNode;
-  backTo?: string;
+  backFallback?: string;
   className?: string;
   id?: string;
   title: string;
@@ -13,7 +13,7 @@ interface ForumPageHeadingProps {
 
 export const ForumPageHeading: React.FC<ForumPageHeadingProps> = ({
   actions,
-  backTo,
+  backFallback,
   className,
   id,
   title,
@@ -21,7 +21,7 @@ export const ForumPageHeading: React.FC<ForumPageHeadingProps> = ({
   return (
     <header className={cn('flex items-center justify-between gap-3 pb-4', className)}>
       <div className="flex min-w-0 items-center gap-2">
-        {backTo && <ForumBackButton to={backTo} iconOnly />}
+        {backFallback && <ForumBackButton fallbackTo={backFallback} iconOnly />}
         <h1 id={id} className="m-0 text-2xl leading-8 font-semibold tracking-tight text-foreground">
           {title}
         </h1>

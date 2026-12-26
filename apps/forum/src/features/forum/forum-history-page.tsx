@@ -6,24 +6,26 @@ import { Link } from 'react-router';
 import { ForumColumn } from './components/forum-column';
 import { ForumPageHeading } from './components/forum-page-heading';
 import { getForumCommunityById } from './forum-community';
-import { forumFeedPosts } from './forum-feed';
+import { readForumFeedPosts } from './forum-feed';
 import {
   clearRecentPostViews,
   formatViewedAt,
   readRecentPostViews,
   type RecentPostView,
 } from './forum-history';
+import type { ForumPost } from './forum-post';
 import { FORUM_HOME_PATH, forumPostPath } from './forum-routes';
 
 interface RecentPostEntry {
-  post: (typeof forumFeedPosts)[number];
+  post: ForumPost;
   view: RecentPostView;
 }
 
 function readEntries(): RecentPostEntry[] {
+  const posts = readForumFeedPosts();
   return readRecentPostViews()
     .map((view) => {
-      const post = forumFeedPosts.find((item) => item.id === view.postId);
+      const post = posts.find((item) => item.id === view.postId);
       return post ? { post, view } : null;
     })
     .filter((entry): entry is RecentPostEntry => entry !== null);

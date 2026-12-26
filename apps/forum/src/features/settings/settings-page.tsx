@@ -22,8 +22,6 @@ import {
 } from '@/features/account';
 import { ForumBackButton, ForumColumn } from '@/features/forum';
 
-import { ThemeColorPicker } from './components/theme-color-picker';
-
 export const SettingsPage: React.FC = () => {
   const profile = useCurrentUserProfile();
   const storedBio = useProfileStore((state) => state.bio);
@@ -86,7 +84,7 @@ export const SettingsPage: React.FC = () => {
     <ForumColumn className="py-4 sm:py-6">
       <div className="px-4 pb-6">
         <div className="pb-3">
-          <ForumBackButton to={PROFILE_PATH} />
+          <ForumBackButton fallbackTo={PROFILE_PATH} />
         </div>
         <form onSubmit={handleSubmit} className="space-y-6">
           <FieldGroup className="gap-6">
@@ -156,9 +154,6 @@ export const SettingsPage: React.FC = () => {
                 }}
               />
             </Field>
-            <div className="border-t pt-6">
-              <ThemeColorPicker />
-            </div>
           </FieldGroup>
           <div className="flex items-center justify-end gap-4">
             {saved && (

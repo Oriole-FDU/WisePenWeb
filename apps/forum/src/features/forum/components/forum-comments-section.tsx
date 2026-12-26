@@ -9,20 +9,27 @@ import { ForumCommentItem } from './forum-comment-item';
 
 interface ForumCommentsSectionProps {
   initialComments: ForumComment[];
+  readOnly?: boolean;
+  readOnlyMessage?: string;
 }
 
 function countComments(comments: ForumComment[]): number {
   return comments.reduce((total, comment) => total + 1 + countComments(comment.replies ?? []), 0);
 }
 
-export const ForumCommentsSection: React.FC<ForumCommentsSectionProps> = ({ initialComments }) => {
+export const ForumCommentsSection: React.FC<ForumCommentsSectionProps> = ({
+  initialComments,
+  readOnly = false,
+  readOnlyMessage,
+}) => {
   const [comments, setComments] = React.useState(initialComments);
   const [draft, setDraft] = React.useState('');
   const displayName = useCurrentUserDisplayName();
-  const canSubmit = draft.trim().length > 0;
+  const canSubmit = !readOnly && draft.trim().length > 0;
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (readOnly) return;
     const content = draft.trim();
     if (!content) return;
 
@@ -51,31 +58,37 @@ export const ForumCommentsSection: React.FC<ForumCommentsSectionProps> = ({ init
           {countComments(comments)}
         </span>
       </div>
-      <form onSubmit={handleSubmit} className="flex gap-3">
-        <div className="pt-0.5">
-          <UserAvatar />
-        </div>
-        <div className="min-w-0 flex-1">
-          <Textarea
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            placeholder="写下你的评论…"
-            aria-label="评论内容"
-            className="min-h-20 resize-none bg-white"
-          />
-          <div className="mt-2 flex justify-end">
-            <Button type="submit" size="sm" disabled={!canSubmit} className="rounded-full px-3.5">
-              发表评论
-            </Button>
+      {readOnly ? (
+        <p className="m-0 rounded-lg bg-muted/60 px-3 py-2.5 text-sm text-muted-foreground">
+          {readOnlyMessage ?? '评论已锁定，暂时不能发表新评论。'}
+        </p>
+      ) : (
+        <form onSubmit={handleSubmit} className="flex gap-3">
+          <div className="pt-0.5">
+            <UserAvatar />
           </div>
-        </div>
-      </form>
+          <div className="min-w-0 flex-1">
+            <Textarea
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="写下你的评论…"
+              aria-label="评论内容"
+              className="min-h-20 resize-none bg-white"
+            />
+            <div className="mt-2 flex justify-end">
+              <Button type="submit" size="sm" disabled={!canSubmit} className="rounded-full px-3.5">
+                发表评论
+              </Button>
+            </div>
+          </div>
+        </form>
+      )}
       <div className="mt-6 divide-y divide-border">
         {comments.length > 0 ? (
           comments.map((comment) => <ForumCommentItem key={comment.id} comment={comment} />)
         ) : (
           <p className="m-0 py-6 text-center text-sm text-muted-foreground">
-            还没有评论，来说点什么吧。
+            {readOnly ? '还没有评论。' : '还没有评论，来说点什么吧。'}
           </p>
         )}
       </div>

@@ -1,6 +1,6 @@
 # 论坛界面设计规范
 
-这份规范仅适用于原型阶段的论坛及其子页面。论坛以单列信息流为主，页面靠间距、对齐和分割线表达层次。按钮保持墨色，主题色只做信号。**一屏可以完全没有信号色。**
+这份规范仅适用于原型阶段的论坛及其子页面。论坛以单列信息流为主，页面靠间距、对齐和分割线表达层次。按钮保持墨色，信号色只做状态提示。**一屏可以完全没有信号色。**
 
 [颜色](#颜色) · [文字与间距](#文字与间距) · [页面布局](#页面布局) · [组件](#组件) · [交互反馈](#交互反馈) · [文案](#文案) · [交付前检查](#交付前检查)
 
@@ -14,7 +14,7 @@
 | --- | --- |
 | 悬浮区和次级表面 | `neutral-50`、`neutral-100` |
 | 边框和分割线 | `border` |
-| 按钮和主要操作 | [共用主题](../../packages/base-components/src/styles/theme.scss)的墨色 `primary`，不随产品主题色变化 |
+| 按钮和主要操作 | [共用主题](../../packages/base-components/src/styles/theme.scss)的墨色 `primary`，不使用信号色 |
 | 主文字和辅助信息 | `foreground`、`muted-foreground` |
 | 中性选中和按下状态 | `muted` |
 | 危险操作 | `destructive` |
@@ -25,15 +25,11 @@
 
 | 主题变量 | 使用位置 | 取色规则 |
 | --- | --- | --- |
-| `signal` | 未读圆点、通知角标等小图形 | 高彩度图形色，不用于正文 |
-| `signal-ink` | 激活图标、选中态文字 | 浅色模式参考 Apple HIG 中提高对比度的浅色值，再适当压暗，保证文字在 `signal-soft` 上仍有足够对比度 |
+| `signal` | 未读圆点、通知角标等小图形 | 与主操作一致的墨色，不用于正文 |
+| `signal-ink` | 激活图标、选中态文字 | 与主操作一致的墨色；深色模式使用反色，保证文字在 `signal-soft` 上仍有足够对比度 |
 | `signal-soft` | 「已加入」「已收藏」等小面积选中背景 | 白色中混入少量 `signal`，深色模式下改用深色卡片表面 |
 
-主题色来自 Apple Human Interface Guidelines《[Color](https://developer.apple.com/design/human-interface-guidelines/color#System-colors)》的 System colors，共 12 种，分别为红、橙、黄、绿、薄荷绿、青绿、青、蓝、靛蓝、紫、粉、棕。
-
-论坛默认选用橙色，整体偏暖橙红。课堂后续可默认使用青绿或薄荷绿，两者共用中性色与墨色操作层。
-
-用户在设置页切换主题后，[主题设置](src/lib/signal-theme.ts)会在本地保存选择，并更新根元素的 `data-signal-theme`。页面统一引用[信号色变量](src/styles/signal-theme.scss)，不在组件里写死色号。
+信号色固定为墨色：浅色模式为 `oklch(0.205 0 0)`，深色模式为 `oklch(0.985 0 0)`，用于提醒、选中和位置标记，不承担大面积装饰或按钮填充。页面统一引用[共用主题](../../packages/base-components/src/styles/theme.scss)中的信号色变量，不在组件里写死色号。
 
 ## 文字与间距
 
