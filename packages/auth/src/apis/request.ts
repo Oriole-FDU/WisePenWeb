@@ -44,6 +44,7 @@ export class ApiError extends Error {
 
 interface RequestOptions {
   method?: 'GET' | 'POST';
+  params?: object;
   body?: object;
   signal?: AbortSignal;
 }
@@ -51,12 +52,13 @@ interface RequestOptions {
 export async function requestJson<T>(
   endpoint: `/${string}`,
   schema: z.ZodType<T>,
-  { method = 'GET', body, signal }: RequestOptions = {},
+  { method = 'GET', params, body, signal }: RequestOptions = {},
 ): Promise<T> {
   const response = await client
     .request<unknown>({
       url: endpoint,
       method,
+      params,
       data: body,
       headers: body === undefined ? { 'Content-Type': false } : undefined,
       signal,

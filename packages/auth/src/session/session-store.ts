@@ -2,10 +2,9 @@ import { isCancelledError } from '@tanstack/react-query';
 import { create } from 'zustand';
 
 import { ApiError } from '../apis/request';
-
 import { type LoginRequest, login, logout } from '../apis/session-api';
 import { currentUserFilter, currentUserQuery } from './current-user-query';
-import { queryClient } from './query-client';
+import { protectedQueryKey, queryClient } from './query-client';
 
 type SessionSignal = 'login' | 'logout' | 'expired';
 type SignOutFailure =
@@ -21,8 +20,14 @@ type PreviousIdentity = { kind: 'confirmed'; userId: string; arrival: Arrival } 
 export interface AuthenticatedSession {
   status: 'authenticated';
   userId: string;
+  scope: number;
   arrival: Arrival;
   recovery?: IdentityRecovery;
+}
+
+export interface BusinessRequestSession {
+  scope: number;
+  recheckVersion: number;
 }
 
 export type SessionAccess =
@@ -46,12 +51,18 @@ interface SessionStore {
   receiveSignal: (signal: SessionSignal) => void;
   becameVisible: () => void;
   completeArrival: (session: AuthenticatedSession) => void;
+  beginBusinessRequest: (scope: number) => BusinessRequestSession | undefined;
+  recheckBusinessSession: (request: BusinessRequestSession) => void;
   retryIdentity: () => Promise<void>;
   signIn: (credentials: LoginRequest) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
 const idleSignOut = { status: 'idle' } as const;
+
+function sessionScope({ access }: SessionStore) {
+  return access.status === 'authenticated' ? access.scope : undefined;
+}
 
 function canUseSession({ access, signOutStatus }: SessionStore) {
   return access.status === 'authenticated' && access.arrival === 'regular' &&
@@ -78,6 +89,8 @@ export const useSessionStore = create<SessionStore>((set, get) => {
   let frozen = false;
   let writing = false;
   let readVersion = 0;
+  let nextScope = 0;
+  let recheckVersion = 0;
   let previousIdentity: PreviousIdentity | undefined;
   let identityCheck: IdentityCheck = 'ordinary';
   let broadcast: ((signal: SessionSignal) => void) | undefined;
@@ -92,13 +105,23 @@ export const useSessionStore = create<SessionStore>((set, get) => {
     queryClient.removeQueries(currentUserFilter);
   }
 
+  function updateAccess(access: SessionAccess, signOutStatus = get().signOutStatus) {
+    const oldScope = sessionScope(get());
+    set({ access, signOutStatus });
+    if (oldScope !== undefined && oldScope !== sessionScope(get())) {
+      const filter = { queryKey: protectedQueryKey(oldScope) };
+      void queryClient.cancelQueries(filter);
+      queryClient.removeQueries(filter);
+    }
+  }
+
   function endSession(end?: EndedSession) {
     previousIdentity = end;
     identityCheck = 'ordinary';
     const access: SessionAccess = end?.kind === 'expired'
       ? { status: 'anonymous', reason: 'expired', resumeUserId: end.canResume ? end.userId : undefined }
       : { status: 'anonymous', reason: end?.kind ?? 'initial' };
-    set({ access, signOutStatus: idleSignOut });
+    updateAccess(access, idleSignOut);
     clearCurrentUser();
   }
 
@@ -127,12 +150,13 @@ export const useSessionStore = create<SessionStore>((set, get) => {
           ? { ...signOutStatus, result: 'still-signed-in', userId: result.userId }
           : idleSignOut;
       }
-      set({
-        access: sameUser && access.status === 'authenticated' && access.arrival === arrival && !access.recovery
+      const scope = sameUser && access.status === 'authenticated' ? access.scope : ++nextScope;
+      updateAccess(
+        sameUser && access.status === 'authenticated' && access.arrival === arrival && !access.recovery
           ? access
-          : { status: 'authenticated', userId: result.userId, arrival },
+          : { status: 'authenticated', userId: result.userId, scope, arrival },
         signOutStatus,
-      });
+      );
       return result.userId;
     }
 
@@ -142,7 +166,7 @@ export const useSessionStore = create<SessionStore>((set, get) => {
     const unconfirmedSignOut = signOutStatus.status === 'error' && signOutStatus.result === 'unconfirmed';
     if (error.kind === 'unauthorized') {
       if (identityCheck === 'after-login') {
-        set({ access: { status: 'login-unconfirmed', error } });
+        updateAccess({ status: 'login-unconfirmed', error });
         clearCurrentUser();
         return;
       }
@@ -160,7 +184,7 @@ export const useSessionStore = create<SessionStore>((set, get) => {
         endSession();
       }
     } else if (error.kind === 'forbidden') {
-      set({ access: { status: 'restricted', error } });
+      updateAccess({ status: 'restricted', error });
       clearCurrentUser();
     } else if (access.status === 'authenticated') {
       set({ access: { ...access, recovery: { status: 'error', error } } });
@@ -170,7 +194,7 @@ export const useSessionStore = create<SessionStore>((set, get) => {
   }
 
   function hideIdentity() {
-    if (get().access.status !== 'checking') set({ access: { status: 'checking' } });
+    if (get().access.status !== 'checking') updateAccess({ status: 'checking' });
     clearCurrentUser();
   }
 
@@ -214,6 +238,23 @@ export const useSessionStore = create<SessionStore>((set, get) => {
       if (get().access !== session || previousIdentity?.kind !== 'confirmed') return;
       previousIdentity = { ...previousIdentity, arrival: 'regular' };
       set({ access: { ...session, arrival: 'regular' } });
+    },
+    beginBusinessRequest(scope) {
+      const state = get();
+      if (sessionScope(state) === scope && canUseSession(state)) return { scope, recheckVersion };
+    },
+    recheckBusinessSession(request) {
+      const state = get();
+      const { access } = state;
+      if (
+        access.status !== 'authenticated' || access.scope !== request.scope ||
+        !canUseSession(state) || request.recheckVersion !== recheckVersion
+      ) return;
+
+      // 同一轮已经发出的业务请求共享一次复查，包括比复查结果更晚到达的 401。
+      recheckVersion++;
+      set({ access: { ...access, recovery: { status: 'checking' } } });
+      void confirmIdentity();
     },
     async retryIdentity() {
       const { access } = get();
@@ -312,6 +353,22 @@ export function useSessionAccess() {
 
 export function useSessionCanAct() {
   return useSessionStore(canUseSession);
+}
+
+export function useSessionScope() {
+  return useSessionStore(sessionScope);
+}
+
+export function isSessionScopeCurrent(scope: number) {
+  return sessionScope(useSessionStore.getState()) === scope;
+}
+
+export function beginBusinessRequest(scope: number) {
+  return useSessionStore.getState().beginBusinessRequest(scope);
+}
+
+export function recheckBusinessSession(request: BusinessRequestSession) {
+  useSessionStore.getState().recheckBusinessSession(request);
 }
 
 export function useCompleteSessionArrival() {

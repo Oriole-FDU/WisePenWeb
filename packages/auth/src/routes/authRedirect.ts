@@ -1,10 +1,16 @@
-import { matchPath, matchRoutes, type Path, parsePath, type RouteObject } from 'react-router';
+import { matchPath, matchRoutes, parsePath, type RouteObject } from 'react-router';
 
 export const LOGIN_PATH = '/login';
 
 export interface SessionRouteConfig {
   homePath: string;
   protectedRoutes: RouteObject[];
+}
+
+interface LoginTarget {
+  pathname: string;
+  search?: string;
+  hash?: string;
 }
 
 const unsafeCharacters = /[\\\p{Cc}]/u;
@@ -43,7 +49,7 @@ export function safeProtectedTarget(
   return target;
 }
 
-export function loginPathFor({ pathname, search, hash }: Path, config: SessionRouteConfig): string {
+export function loginPathFor({ pathname, search = '', hash = '' }: LoginTarget, config: SessionRouteConfig): string {
   const params = new URLSearchParams({ redirect: safeProtectedTarget(pathname + search + hash, config) });
   return `${LOGIN_PATH}?${params}`;
 }

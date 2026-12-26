@@ -2,6 +2,7 @@ import { ast, defineRule, registerDiagnostic } from '@biomejs/runtime/plugin';
 import { identifierName, literalName } from './literals.js';
 
 const BASE_COMPONENTS_ROOT = 'packages/base-components/';
+const BFF_ROOT = 'packages/bff/';
 const APP_OR_AUTH_SOURCE = /(?:^|\/)(apps\/[^/]+\/src\/|packages\/auth\/src\/)/;
 const APP_PACKAGE = /^(?:wisepen|forum)(?:\/|$)/;
 const EXPRESSION_WRAPPERS = new Set([
@@ -55,6 +56,22 @@ function resolveImport(file, root, specifier) {
 }
 
 function boundaryError(file, specifier) {
+  const bffIndex = file.lastIndexOf(BFF_ROOT);
+  if (bffIndex !== -1) {
+    const workspace = file.slice(0, bffIndex);
+    const resolved = resolveImport(file, '', specifier);
+    if (
+      specifier.startsWith('@/') ||
+      APP_PACKAGE.test(specifier) ||
+      /^@wisepen\/auth(?:\/|$)/.test(specifier) ||
+      resolved?.startsWith(`${workspace}apps/`) ||
+      resolved?.startsWith(`${workspace}packages/auth/`)
+    ) {
+      return 'BFF 包不能依赖应用或认证代码，请由应用注入传输函数。';
+    }
+    return;
+  }
+
   const componentsIndex = file.lastIndexOf(BASE_COMPONENTS_ROOT);
   if (componentsIndex !== -1) {
     const workspace = file.slice(0, componentsIndex);
@@ -99,6 +116,9 @@ function boundaryError(file, specifier) {
   }
   if (resolved?.startsWith(workspace + BASE_COMPONENTS_ROOT)) {
     return '请通过 @wisepen/base-components 的公开入口导入共用组件。';
+  }
+  if (resolved?.startsWith(workspace + BFF_ROOT)) {
+    return '请通过 @wisepen/bff/notifications 的公开入口调用通知契约。';
   }
   if (!resolved?.startsWith(root)) return;
   const [target, name, ...subpath] = resolved.slice(root.length).split('/');

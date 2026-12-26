@@ -89,5 +89,16 @@ export default Page;
 | `apps/forum/` | 论坛页面、路由和状态。 |
 | `packages/auth/` | 登录与会话、请求封装、应用挂载和路由保护。 |
 | `packages/base-components/` | 共用基础组件和主题。 |
+| `packages/bff/` | 浏览器内运行的私有包，定义产品接口并适配现有后端。 |
 
 `@/` 指向当前应用的 `src/`。同一应用内的功能从各自的 `index.ts` 公开入口导入。两个应用通过工作区包共享代码。组件分层、样式和 Storybook 约定见[基础组件指南](../packages/base-components/docs/components.md)。
+
+## 主站通知中心
+
+WisePen 的 `/notifications` 和 `/notifications/:messageId` 属于 `apps/wisepen`。论坛在自己的应用中维护通知页面和路由。
+
+主站在 `apps/wisepen/src/features/notifications/notifications-query.ts` 用 `createNotificationsApi(requestJson)` 绑定 `@wisepen/bff/notifications`。`@wisepen/auth` 的 `requestJson` 处理同源 `/api`、取消和响应错误。`packages/bff/src/notifications/legacy.ts` 校验现有接口并转换结果。正式 BFF 路径和响应格式确定后，在同目录实现新的调用与校验，并更新 `index.ts` 中的绑定。保留 `NotificationsApi` 的输入、结果和失败语义。
+
+通知查询键为 `['protected', sessionScope, 'notifications']`。`sessionScope` 是 `@wisepen/auth` 确认本次登录后分配的内存标识。普通身份复查沿用范围，暂时无法确认身份时暂停通知操作。旧范围失效时，认证包取消并移除该范围的查询。写入前检查是否可操作，处理回包前检查发起时的范围是否仍然有效。
+
+Biome 检查应用源码和 BFF 包中可静态识别的越界导入。包的 `exports` 公开通知入口。运行时拼出的导入路径由代码评审核对。
