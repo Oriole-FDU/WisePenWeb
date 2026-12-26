@@ -28,7 +28,7 @@ pnpm start
 | --- | --- |
 | [开发指南](docs/DEVELOPMENT.md) | 查找代码目录、模块边界、React 写法、测试和构建命令 |
 | [论坛界面设计规范](apps/forum/DESIGN.md) | 核对论坛页面的布局、用色、文案和交互反馈 |
-| [基础组件指南](packages/base-components/docs/components.md) | 选择组件层级，维护 shadcn/ui 源码和 Storybook 示例 |
+| [基础组件指南](packages/base-components/docs/components.md) | 选择组件层级，维护 shadcn/ui 源码，用 `pnpm storybook` 预览基础组件 |
 | [贡献指南](CONTRIBUTING.md) | 准备提交、选择验证范围和发起 Pull Request |
 
 ## 许可证

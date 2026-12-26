@@ -8,7 +8,7 @@
 - `apps/*/src/components/`：跨功能复用的组合组件，可组合基础组件，不包含某个 feature 的业务状态或请求。
 - `apps/*/src/features/<name>/`：属于单一业务功能的页面与组件。feature 之间通过对方的 `index.ts` 公开入口调用。
 
-`@wisepen/base-components` 是私有 pnpm 工作区包。Web 和 Storybook 通过 `@wisepen/base-components/components/<组件名>` 使用同一套组件。组件样式入口位于 `packages/base-components/src/styles/components.scss`，由 Web 的全局样式导入。应用主题仍由 Web 提供。
+`@wisepen/base-components` 是私有 pnpm 工作区包。主站、论坛和 Storybook 通过 `@wisepen/base-components/components/<组件名>` 使用同一套组件。三者各自加载包内的[组件样式](../src/styles/components.scss)和[共用主题](../src/styles/theme.scss)。
 
 基础组件包不能依赖应用或登录包。Web 共用目录不能导入功能或应用层，功能也不能反向导入应用层。应用层和跨功能调用使用对应功能的 `index.ts`。`pnpm lint` 通过 Oxlint 的 `wisepen/import-boundaries` 检查静态导入、类型导入、重导出和固定路径的动态导入。
 
@@ -35,13 +35,17 @@ pnpm --filter @wisepen/base-components exec shadcn add button
 
 ## Storybook
 
-Storybook 用于浏览基础与共享组件的示例。故事文件位于 `packages/base-components/src/stories/base/`，使用 `*.stories.tsx` 命名，由 Web 的 Storybook 配置加载。
+Storybook 的配置、示例和构建依赖都在 `packages/base-components/`。示例集中在 [`src/stories/base/`](../src/stories/base/)，文件名以 `.stories.tsx` 结尾。[主配置](../.storybook/main.ts)从包内的 `src/stories/` 加载示例。
+
+仓库根目录的两个命令都转发给 `@wisepen/base-components`。
 
 ```bash
 pnpm storybook
 pnpm storybook:build
 ```
 
-本地启动后按控制台提示访问 Storybook。`pnpm storybook:build` 生成 `apps/wisepen/storybook-static/`，可作为独立静态站点托管。需要汇集多个应用的示例或单独维护文档站配置时，再单设 Storybook app。
+本地预览默认使用 `6006` 端口，不会自动打开浏览器。静态站点输出到 `packages/base-components/storybook-static/`。[Storybook 工作流](../../../.github/workflows/storybook.yml)在 Pull Request 和推送到 `main` 时验证静态构建，不发布站点。
 
-GitHub Actions 在 Pull Request 和推送到 `main` 时只检查 Storybook 静态构建。
+[预览入口](../.storybook/preview.ts)加载[包内样式](../.storybook/preview.scss)。Rsbuild 先用 Sass 展开组件样式和主题，再由 Tailwind 扫描包内的 `src/`，生成组件和示例用到的工具类。预览不依赖主站或论坛的样式入口。
+
+需要汇集多个应用的示例或单独维护文档站配置时，再单设 Storybook app。

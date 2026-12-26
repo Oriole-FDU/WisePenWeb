@@ -53,10 +53,10 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 
 | 目录 | 职责 |
 | --- | --- |
-| [`apps/wisepen/`](../apps/wisepen/) | 主站首页、路由、通知中心和基础组件 Storybook |
+| [`apps/wisepen/`](../apps/wisepen/) | 主站首页、路由和通知中心 |
 | [`apps/forum/`](../apps/forum/) | 论坛路由、页面和状态，包括社区、帖子、通知、个人资料和设置 |
 | [`packages/auth/`](../packages/auth/) | 应用挂载、登录与会话、同源请求、路由保护和登录后回跳 |
-| [`packages/base-components/`](../packages/base-components/) | 共用基础组件、主题和 Storybook 示例 |
+| [`packages/base-components/`](../packages/base-components/) | 共用基础组件、主题及 [Storybook 配置和示例](../packages/base-components/docs/components.md#storybook) |
 | [`packages/bff/`](../packages/bff/) | 浏览器内运行的私有 TypeScript 包，定义产品接口并适配现有后端 |
 
 ### 模块边界
@@ -202,8 +202,8 @@ pnpm format
 | --- | --- |
 | `pnpm build` | 运行 `apps/*` 下各应用的 `build` 脚本。主站和论坛分别先检查自身类型，再构建到 `apps/wisepen/build/` 和 `apps/forum/build/` |
 | `pnpm --filter wisepen build`、`pnpm --filter forum build` | 单独构建主站或论坛 |
-| `pnpm storybook` | 启动主站的 Storybook，浏览基础组件和共享组件示例 |
-| `pnpm storybook:build` | 生成静态站点 `apps/wisepen/storybook-static/` |
+| `pnpm storybook` | 启动基础组件包的 Storybook，默认端口为 `6006` |
+| `pnpm storybook:build` | 生成静态站点 `packages/base-components/storybook-static/` |
 | `pnpm analyze`、`pnpm --filter forum analyze` | 分别生成主站和论坛的 Rsdoctor 报告，报告和分析产物写入各应用的 `.rsdoctor/` |
 
 提交前的验证范围、提交信息和 PR 说明见[贡献指南](../CONTRIBUTING.md)。
