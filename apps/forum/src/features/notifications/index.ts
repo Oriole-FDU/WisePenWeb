@@ -1,2 +1,2 @@
-export { NotificationsPage } from './notifications-page';
-export { useUnreadNotificationCount } from './notifications-store';
+export { NotificationsPage } from './pages/notifications-page';
+export { useUnreadNotificationCount } from './state/notifications-store';
