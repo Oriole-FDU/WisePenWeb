@@ -165,7 +165,7 @@ export default Page;
 | `pnpm lint` | Oxlint 结合类型信息检查代码、模块边界及未使用的禁用注释，只读 |
 | `pnpm format:check` | Prettier 只读检查手写 JS 和 TS 文件的格式，CI 也运行此命令 |
 | `pnpm typecheck` | 两个应用和共用包的 TypeScript 类型 |
-| `pnpm test` | 仅在论坛运行 Rstest。[测试配置](../apps/forum/rstest.config.mjs)允许找不到测试文件时成功退出，报告中的文件数和用例数反映了实际执行数量 |
+| `pnpm test` | 仅运行论坛的 [Rstest](../apps/forum/rstest.config.mjs)。当前没有测试用例，`passWithNoTests` 允许命令成功退出。零用例不代表产品流程通过验收，详见[测试策略](../CONTRIBUTING.md#测试策略) |
 
 ### 自动修复与排版
 
