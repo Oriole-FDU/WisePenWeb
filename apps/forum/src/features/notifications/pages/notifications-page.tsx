@@ -11,11 +11,12 @@ export const NotificationsPage: React.FC = () => {
   const notifications = useNotificationsStore((state) => state.notifications);
   const markRead = useNotificationsStore((state) => state.markRead);
   const markAllRead = useNotificationsStore((state) => state.markAllRead);
-  const unreadCount = notifications.filter((notification) => notification.unread).length;
+  const unreadNotifications = notifications.filter((notification) => notification.unread);
+  const unreadCount = unreadNotifications.length;
 
   return (
     <ForumColumn className="py-4 sm:py-6">
-      <div className="px-4 pb-10">
+      <div className="px-4">
         <ForumPageHeading
           id="notifications-page-title"
           title="通知"
@@ -47,7 +48,7 @@ export const NotificationsPage: React.FC = () => {
           </TabsContent>
           <TabsContent value="unread" className="mt-2">
             <NotificationList
-              notifications={notifications.filter((notification) => notification.unread)}
+              notifications={unreadNotifications}
               onRead={markRead}
               emptyText="没有未读通知"
             />
