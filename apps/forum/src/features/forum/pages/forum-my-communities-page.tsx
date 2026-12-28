@@ -7,10 +7,9 @@ import { Link, useSearchParams } from 'react-router';
 import { ForumCommunityListItem } from '../components/community/forum-community-list-item';
 import { ForumColumn } from '../components/layout/forum-column';
 import { ForumPageHeading } from '../components/layout/forum-page-heading';
+import { getForumCommunityRole, isForumCommunityJoined } from '../lib/forum-community-permissions';
 import { FORUM_COMMUNITIES_NEW_PATH, FORUM_COMMUNITIES_PATH } from '../lib/forum-routes';
 import {
-  getForumCommunityRole,
-  isForumCommunityJoined,
   useForumCommunities,
   useForumCommunityStore,
   useForumJoinedIds,

@@ -15,15 +15,10 @@ import {
 import { Field, FieldError, FieldLabel } from '@wisepen/base-components/components/field';
 import * as React from 'react';
 
-import {
-  findForumCommunityCategory,
-  forumCommunityCategories,
-  type ForumCommunityCategory,
-  type ForumCommunityCategoryId,
-  forumCommunityTagSuggestions,
-  normalizeForumCommunityTags,
-  searchForumCommunityCategories,
-} from '../../state/forum-community';
+import { forumCommunityCategories, forumCommunityTagSuggestions } from '../../data/communities';
+import { findForumCommunityCategory, normalizeForumCommunityTags } from '../../lib/forum-community';
+import { searchForumCommunityCategories } from '../../lib/forum-community-search';
+import type { ForumCommunityCategory, ForumCommunityCategoryId } from '../../types/forum-community';
 
 // TODO: 分类改为大量分类标签直接点选，并接入真实分类数据源。
 const categoryGroups = Array.from(
@@ -166,7 +161,7 @@ export const ForumCommunityTagEditor: React.FC<ForumCommunityTagEditorProps> = (
         value={[...tags]}
         onInputValueChange={setQuery}
         onValueChange={(nextTags) => {
-          onChange(normalizeForumCommunityTags(nextTags).slice(0, 4));
+          onChange(normalizeForumCommunityTags(nextTags));
         }}
       >
         <ComboboxChips ref={anchor} className="w-full" aria-invalid={Boolean(error)}>

@@ -18,25 +18,14 @@ import { PostAttachments } from '../components/content/post-attachments';
 import { PostEditor } from '../components/content/post-editor';
 import { ForumColumn } from '../components/layout/forum-column';
 import { ForumPageHeading } from '../components/layout/forum-page-heading';
-import {
-  formatAttachmentType,
-  formatFileSize,
-  type PostAttachment,
-} from '../lib/forum-attachments';
+import { formatAttachmentType, formatFileSize } from '../lib/forum-attachments';
 import { FORUM_HOME_PATH, forumCommunityPath } from '../lib/forum-routes';
-import {
-  type ForumCommunityId,
-  getForumCommunityById,
-  useForumCommunities,
-} from '../state/forum-community';
-import {
-  deletePostDraft,
-  type PostDraft,
-  readPostDrafts,
-  savePostDraft,
-} from '../state/forum-drafts';
-import { type LocalForumPost, saveLocalPost } from '../state/forum-feed';
+import { getForumCommunityById, useForumCommunities } from '../state/forum-community';
+import { deletePostDraft, readPostDrafts, savePostDraft } from '../state/forum-drafts';
+import { saveLocalPost } from '../state/forum-feed';
 import { useForumViewerId } from '../state/forum-viewer';
+import type { ForumCommunityId } from '../types/forum-community';
+import type { LocalForumPost, PostAttachment, PostDraft } from '../types/forum-post';
 
 interface FormErrors {
   title?: string;

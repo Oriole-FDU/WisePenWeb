@@ -18,16 +18,15 @@ import {
 } from '../components/community/forum-community-form-fields';
 import { ForumColumn } from '../components/layout/forum-column';
 import { ForumPageHeading } from '../components/layout/forum-page-heading';
+import { getForumCommunityCategory, validateForumCommunityDraft } from '../lib/forum-community';
 import { FORUM_COMMUNITIES_PATH, forumCommunityPath } from '../lib/forum-routes';
-import {
-  type ForumCommunityCategoryId,
-  type ForumCommunityDraft,
-  type ForumCommunityFieldErrors,
-  getForumCommunityCategory,
-  useForumCommunityStore,
-  validateForumCommunityDraft,
-} from '../state/forum-community';
+import { useForumCommunityStore } from '../state/forum-community';
 import { useForumViewerId } from '../state/forum-viewer';
+import type {
+  ForumCommunityCategoryId,
+  ForumCommunityDraft,
+  ForumCommunityFieldErrors,
+} from '../types/forum-community';
 
 export const ForumCreateCommunityPage: React.FC = () => {
   const [searchParams] = useSearchParams();

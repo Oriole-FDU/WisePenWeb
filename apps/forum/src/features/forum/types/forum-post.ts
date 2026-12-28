@@ -29,3 +29,32 @@ export interface ForumPost {
   content: ForumPostContent;
   stats: ForumPostStats;
 }
+
+export type PostAttachmentKind = 'image' | 'file';
+
+export interface PostAttachment {
+  id: string;
+  name: string;
+  type: string;
+  size: number;
+  kind: PostAttachmentKind;
+}
+
+export interface LocalForumPost {
+  id: string;
+  title: string;
+  communityId: ForumCommunityId;
+  contentMarkdown: string;
+  attachments: PostAttachment[];
+  createdAt: string;
+  authorUid?: string;
+}
+
+export interface PostDraft {
+  id: string;
+  title: string;
+  communityId: ForumCommunityId;
+  contentMarkdown: string;
+  attachments: PostAttachment[];
+  updatedAt: string;
+}

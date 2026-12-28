@@ -13,20 +13,18 @@ import { Link, useSearchParams } from 'react-router';
 import { ForumCommunityCard } from '../components/community/forum-community-card';
 import { ForumColumn } from '../components/layout/forum-column';
 import { ForumPageHeading } from '../components/layout/forum-page-heading';
+import { forumCommunityCategories } from '../data/communities';
+import { isForumCommunityCategoryId } from '../lib/forum-community';
+import { getForumCommunityRole, isForumCommunityJoined } from '../lib/forum-community-permissions';
+import { searchForumCommunities } from '../lib/forum-community-search';
 import { FORUM_COMMUNITIES_NEW_PATH, forumCommunityCreatePath } from '../lib/forum-routes';
 import {
-  type ForumCommunity,
-  forumCommunityCategories,
-  type ForumCommunityCategoryId,
-  getForumCommunityRole,
-  isForumCommunityCategoryId,
-  isForumCommunityJoined,
-  searchForumCommunities,
   useForumCommunities,
   useForumCommunityStore,
   useForumJoinedIds,
 } from '../state/forum-community';
 import { useForumViewerId } from '../state/forum-viewer';
+import type { ForumCommunity, ForumCommunityCategoryId } from '../types/forum-community';
 
 type CommunityFilter = 'all' | ForumCommunityCategoryId;
 

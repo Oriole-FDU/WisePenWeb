@@ -4,12 +4,9 @@ import { Input } from '@wisepen/base-components/components/input';
 import { ArrowDown, ArrowUp, Check, Plus, Trash2 } from 'lucide-react';
 import * as React from 'react';
 
-import {
-  type ForumCommunity,
-  type ForumCommunityRule,
-  useForumCommunityStore,
-} from '../../state/forum-community';
+import { useForumCommunityStore } from '../../state/forum-community';
 import { useForumViewerId } from '../../state/forum-viewer';
+import type { ForumCommunity, ForumCommunityRule } from '../../types/forum-community';
 
 interface ForumCommunityManageRulesProps {
   canModerate: boolean;

@@ -8,15 +8,14 @@ import { ForumCommunityAvatar } from '../components/community/forum-community-av
 import { ForumPostItem } from '../components/content/forum-post-item';
 import { ForumBackButton } from '../components/layout/forum-back-button';
 import { ForumColumn } from '../components/layout/forum-column';
+import { getForumCommunityCategory } from '../lib/forum-community';
+import { getForumCommunityRole, isForumCommunityJoined } from '../lib/forum-community-permissions';
 import {
   FORUM_COMMUNITIES_PATH,
   forumCommunityManagePath,
   forumPostPath,
 } from '../lib/forum-routes';
 import {
-  getForumCommunityCategory,
-  getForumCommunityRole,
-  isForumCommunityJoined,
   useForumCommunities,
   useForumCommunityStore,
   useForumJoinedIds,

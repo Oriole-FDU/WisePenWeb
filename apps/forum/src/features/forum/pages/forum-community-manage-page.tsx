@@ -12,22 +12,19 @@ import { ForumCommunityManageRules } from '../components/community/forum-communi
 import { ForumCommunityManageSettings } from '../components/community/forum-community-manage-settings';
 import { ForumBackButton } from '../components/layout/forum-back-button';
 import { ForumColumn } from '../components/layout/forum-column';
+import { formatCommunityActivity, getForumCommunityCategory } from '../lib/forum-community';
+import { getForumCommunityRole } from '../lib/forum-community-permissions';
 import {
   FORUM_COMMUNITIES_PATH,
   type ForumCommunityManageTab,
   forumCommunityPath,
   forumPostPath,
 } from '../lib/forum-routes';
-import {
-  formatCommunityActivity,
-  type ForumCommunity,
-  getForumCommunityCategory,
-  getForumCommunityRole,
-  useForumCommunities,
-} from '../state/forum-community';
+import { useForumCommunities } from '../state/forum-community';
 import { getForumPostsByCommunity } from '../state/forum-feed';
 import { getPostModeration, useForumPostModerationStore } from '../state/forum-moderation';
 import { useForumViewerId } from '../state/forum-viewer';
+import type { ForumCommunity } from '../types/forum-community';
 
 const manageTabs: readonly { id: ForumCommunityManageTab; label: string }[] = [
   { id: 'overview', label: '概览' },

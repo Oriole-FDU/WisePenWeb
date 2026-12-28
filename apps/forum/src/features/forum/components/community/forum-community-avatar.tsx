@@ -2,7 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@wisepen/base-components/co
 import { cn } from 'cn';
 import type * as React from 'react';
 
-import type { ForumCommunity } from '../../state/forum-community';
+import type { ForumCommunity } from '../../types/forum-community';
 
 interface ForumCommunityAvatarProps {
   className?: string;

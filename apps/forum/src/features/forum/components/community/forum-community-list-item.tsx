@@ -9,13 +9,10 @@ import { Settings } from 'lucide-react';
 import type * as React from 'react';
 import { Link } from 'react-router';
 
+import { formatCommunityActivity } from '../../lib/forum-community';
 import { forumCommunityManagePath, forumCommunityPath } from '../../lib/forum-routes';
-import {
-  formatCommunityActivity,
-  type ForumCommunity,
-  type ForumCommunityRole,
-} from '../../state/forum-community';
 import { getForumCommunityPostCount } from '../../state/forum-feed';
+import type { ForumCommunity, ForumCommunityRole } from '../../types/forum-community';
 import { ForumCommunityAvatar } from './forum-community-avatar';
 
 interface ForumCommunityListItemProps {

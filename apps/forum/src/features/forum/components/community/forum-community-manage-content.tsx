@@ -5,9 +5,10 @@ import * as React from 'react';
 import { Link } from 'react-router';
 
 import { forumPostPath } from '../../lib/forum-routes';
-import { type ForumCommunity, useForumCommunityStore } from '../../state/forum-community';
+import { useForumCommunityStore } from '../../state/forum-community';
 import { getForumPostsByCommunity } from '../../state/forum-feed';
 import { getPostModeration, useForumPostModerationStore } from '../../state/forum-moderation';
+import type { ForumCommunity } from '../../types/forum-community';
 
 type ContentFilter = 'all' | 'pinned' | 'removed';
 

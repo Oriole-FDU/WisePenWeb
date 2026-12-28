@@ -17,8 +17,8 @@ import {
   formatAttachmentType,
   formatFileSize,
   getAttachmentKind,
-  type PostAttachment,
 } from '../../lib/forum-attachments';
+import type { PostAttachment } from '../../types/forum-post';
 
 type AttachmentStatus = 'uploading' | 'success' | 'failed' | 'needs-reselect';
 

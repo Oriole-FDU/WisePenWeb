@@ -1,12 +1,4 @@
-export type PostAttachmentKind = 'image' | 'file';
-
-export interface PostAttachment {
-  id: string;
-  name: string;
-  type: string;
-  size: number;
-  kind: PostAttachmentKind;
-}
+import type { PostAttachment, PostAttachmentKind } from '../types/forum-post';
 
 const IMAGE_EXTENSION_PATTERN = /\.(?:avif|bmp|gif|heic|jpe?g|png|svg|webp)$/i;
 let attachmentSequence = 0;

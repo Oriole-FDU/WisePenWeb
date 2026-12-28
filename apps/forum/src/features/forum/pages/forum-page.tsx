@@ -7,15 +7,12 @@ import { ForumPostItem } from '../components/content/forum-post-item';
 import { ForumPosterGallery } from '../components/content/forum-poster-gallery';
 import { ForumColumn } from '../components/layout/forum-column';
 import { preferredRecommendationIds } from '../data/communities';
+import { isForumCommunityJoined } from '../lib/forum-community-permissions';
 import { forumPostPath } from '../lib/forum-routes';
-import {
-  type ForumCommunity,
-  isForumCommunityJoined,
-  useForumCommunities,
-  useForumJoinedIds,
-} from '../state/forum-community';
+import { useForumCommunities, useForumJoinedIds } from '../state/forum-community';
 import { readForumFeedPosts } from '../state/forum-feed';
 import { useForumViewerId } from '../state/forum-viewer';
+import type { ForumCommunity } from '../types/forum-community';
 import type { ForumPost } from '../types/forum-post';
 
 type FeedTab = 'explore' | 'following';

@@ -1,23 +1,10 @@
-import { parsePostAttachments, type PostAttachment } from '../lib/forum-attachments';
-import {
-  findForumCommunityByName,
-  type ForumCommunityId,
-  forumCommunityIds,
-  isForumCommunityId,
-} from './forum-community';
-
-export type { PostAttachment } from '../lib/forum-attachments';
+import { forumCommunityIds } from '../data/communities';
+import { parsePostAttachments } from '../lib/forum-attachments';
+import type { ForumCommunityId } from '../types/forum-community';
+import type { PostDraft } from '../types/forum-post';
+import { findForumCommunityByName, isForumCommunityId } from './forum-community';
 
 const POST_DRAFTS_KEY = 'wisepen:forum:post-drafts';
-
-export interface PostDraft {
-  id: string;
-  title: string;
-  communityId: ForumCommunityId;
-  contentMarkdown: string;
-  attachments: PostAttachment[];
-  updatedAt: string;
-}
 
 interface StoredPostDraft {
   id: string;

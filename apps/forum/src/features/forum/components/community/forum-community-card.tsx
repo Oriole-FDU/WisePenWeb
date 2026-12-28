@@ -5,12 +5,9 @@ import { Check, Plus, Settings } from 'lucide-react';
 import type * as React from 'react';
 import { Link } from 'react-router';
 
+import { getForumCommunityCategory } from '../../lib/forum-community';
 import { forumCommunityManagePath, forumCommunityPath } from '../../lib/forum-routes';
-import {
-  type ForumCommunity,
-  type ForumCommunityRole,
-  getForumCommunityCategory,
-} from '../../state/forum-community';
+import type { ForumCommunity, ForumCommunityRole } from '../../types/forum-community';
 import { ForumCommunityAvatar } from './forum-community-avatar';
 
 interface ForumCommunityCardProps {

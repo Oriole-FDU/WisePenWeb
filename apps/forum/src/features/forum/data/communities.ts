@@ -1,4 +1,5 @@
 import type {
+  ForumCommunity,
   ForumCommunityCategory,
   ForumCommunityId,
   ForumCommunitySeed,
@@ -549,14 +550,9 @@ export const forumCommunityTagSuggestions = [
   '天文',
 ] satisfies readonly string[];
 
-export const seedOwnerUids = [
-  'zhouyuan',
-  'linzhiyuan',
-  'chenyu',
-  'suhe',
-] satisfies readonly string[];
+const seedOwnerUids = ['zhouyuan', 'linzhiyuan', 'chenyu', 'suhe'] satisfies readonly string[];
 
-export const seedMemberUids = [
+const seedMemberUids = [
   'zhaojingyan',
   'zhouyuan',
   'linzhiyuan',
@@ -564,7 +560,7 @@ export const seedMemberUids = [
   'suhe',
 ] satisfies readonly string[];
 
-export const seedCommunityData = [
+const seedCommunityData = [
   {
     id: 'frontend',
     slug: 'frontend',
@@ -824,7 +820,32 @@ export const seedCommunityData = [
   },
 ] satisfies readonly ForumCommunitySeed[];
 
-export const forumCommunityIds = seedCommunityData.map((community) => community.id);
+export const initialCommunities = seedCommunityData.map<ForumCommunity>((community, index) => {
+  const ownerUid =
+    community.ownerUid ??
+    (community.id === 'frontend' ? 'local-user' : seedOwnerUids[index % seedOwnerUids.length]);
+  const memberUids = [
+    ownerUid,
+    ...seedMemberUids.filter(
+      (uid, memberIndex) => uid !== ownerUid && (index + memberIndex) % 3 === 0
+    ),
+  ];
+  return {
+    ...community,
+    rules: community.rules.map((text, ruleIndex) => ({
+      id: `${community.id}-rule-${ruleIndex + 1}`,
+      text,
+    })),
+    ownerUid,
+    moderatorUids: [],
+    memberUids: [...new Set(memberUids)],
+    status: 'active',
+    createdAt: new Date(Date.UTC(2025, 9, 1 + index)).toISOString(),
+    lastActiveAt: new Date(Date.now() - (index + 1) * 37 * 60 * 1000).toISOString(),
+  };
+});
+
+export const forumCommunityIds = initialCommunities.map((community) => community.id);
 
 export const defaultJoinedCommunities = [
   'frontend',

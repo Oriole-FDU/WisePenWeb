@@ -1,18 +1,8 @@
 import { forumFeedPosts } from '../data/posts';
-import { parsePostAttachments, type PostAttachment } from '../lib/forum-attachments';
-import type { ForumPost } from '../types/forum-post';
+import { parsePostAttachments } from '../lib/forum-attachments';
+import type { ForumPost, LocalForumPost } from '../types/forum-post';
 
 const LOCAL_POSTS_KEY = 'wisepen:forum:local-posts';
-
-export interface LocalForumPost {
-  id: string;
-  title: string;
-  communityId: string;
-  contentMarkdown: string;
-  attachments: PostAttachment[];
-  createdAt: string;
-  authorUid?: string;
-}
 
 function isLocalForumPost(value: unknown): value is {
   id: string;

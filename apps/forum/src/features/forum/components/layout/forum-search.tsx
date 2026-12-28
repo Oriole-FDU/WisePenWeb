@@ -16,13 +16,11 @@ import { Clock3, History, Search, Trash2, X } from 'lucide-react';
 import * as React from 'react';
 import { useNavigate } from 'react-router';
 
+import { getForumCommunityCategory } from '../../lib/forum-community';
+import { searchForumCommunities } from '../../lib/forum-community-search';
 import { FORUM_COMMUNITIES_PATH, forumCommunityPath } from '../../lib/forum-routes';
-import {
-  type ForumCommunity,
-  getForumCommunityCategory,
-  searchForumCommunities,
-  useForumCommunities,
-} from '../../state/forum-community';
+import { useForumCommunities } from '../../state/forum-community';
+import type { ForumCommunity } from '../../types/forum-community';
 import { ForumCommunityAvatar } from '../community/forum-community-avatar';
 
 const SEARCH_HISTORY_KEY = 'wisepen:forum:search-history';

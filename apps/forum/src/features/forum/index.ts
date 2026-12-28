@@ -6,6 +6,7 @@ export { ForumBackButton } from './components/layout/forum-back-button';
 export { ForumColumn } from './components/layout/forum-column';
 export { ForumPageHeading } from './components/layout/forum-page-heading';
 export { ForumSearch } from './components/layout/forum-search';
+export { isForumCommunityJoined } from './lib/forum-community-permissions';
 export {
   FORUM_COMMUNITIES_MINE_PATH,
   FORUM_COMMUNITIES_NEW_PATH,
@@ -32,7 +33,6 @@ export { ForumPostDetailPage } from './pages/forum-post-detail-page';
 export { NewPostPage } from './pages/new-post-page';
 export {
   getForumCommunityById,
-  isForumCommunityJoined,
   useForumCommunities,
   useForumJoinedIds,
 } from './state/forum-community';

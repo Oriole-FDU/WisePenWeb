@@ -5,7 +5,7 @@ import * as React from 'react';
 import { Link } from 'react-router';
 
 import { forumCommunityPath } from '../../lib/forum-routes';
-import type { ForumCommunity } from '../../state/forum-community';
+import type { ForumCommunity } from '../../types/forum-community';
 import { ForumCommunityAvatar } from './forum-community-avatar';
 
 interface ForumCommunityRecommendationsProps {

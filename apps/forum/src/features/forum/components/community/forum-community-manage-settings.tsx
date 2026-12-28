@@ -34,19 +34,23 @@ import {
   validateAvatarFile,
 } from '@/features/account';
 
-import { forumCommunityPath } from '../../lib/forum-routes';
+import {
+  normalizeForumCommunityTags,
+  validateForumCommunityDraft,
+} from '../../lib/forum-community';
 import {
   canArchiveForumCommunity,
   canEditForumCommunity,
   canTransferForumCommunity,
-  type ForumCommunity,
-  type ForumCommunityCategoryId,
-  type ForumCommunityFieldErrors,
-  normalizeForumCommunityTags,
-  useForumCommunityStore,
-  validateForumCommunityDraft,
-} from '../../state/forum-community';
+} from '../../lib/forum-community-permissions';
+import { forumCommunityPath } from '../../lib/forum-routes';
+import { useForumCommunityStore } from '../../state/forum-community';
 import { useForumViewerId } from '../../state/forum-viewer';
+import type {
+  ForumCommunity,
+  ForumCommunityCategoryId,
+  ForumCommunityFieldErrors,
+} from '../../types/forum-community';
 import { ForumCommunityAvatar } from './forum-community-avatar';
 import {
   ForumCommunityCategoryField,
