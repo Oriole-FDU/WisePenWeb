@@ -60,6 +60,8 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 | [`packages/bff/`](../packages/bff/) | 浏览器内运行的私有 TypeScript 包，定义产品接口并适配现有后端 |
 | [`configs/`](../configs/) | [应用清单](../configs/apps.mjs)、[共享 Rspack 配置](../configs/rspack.mjs)和 Oxlint 本地插件 |
 
+手写 JavaScript 和 TypeScript 文件名使用 kebab-case，组件名保留 PascalCase。例如 [`ForumLayout`](../apps/forum/src/app/layouts/forum-layout.tsx) 定义在 `forum-layout.tsx` 中。`pnpm lint` 通过 `unicorn/filename-case` 检查文件名，保留 `.d.ts`、`.stories.tsx` 等后缀。
+
 ### 模块边界
 
 `@/` 指向当前应用的 `src/`。主站与论坛不直接导入对方的代码，两个应用通过工作区包共享功能。
@@ -69,7 +71,7 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 | `app/` 和 `main.tsx` | 通过具体功能的 `index.ts` 引用业务代码。主站[通知路由](../apps/wisepen/src/app/routes/notifications-route.tsx)从 `@/features/notifications` 导入页面。 |
 | `features/<name>/` | 同一功能内可直接引用内部文件。跨功能引用经过对方的公开入口。功能不能反向导入 `app/` 或 `main.tsx`。 |
 | `components/`、`hooks/`、`lib/` 等共用目录 | 共用代码不能依赖应用层或 `features/`。 |
-| `src/apis/`、`src/utils/`、`features/<name>/apis/` 和 `*Api.ts` | 这些模块保持纯 TypeScript，不能引用 `react`、`react-dom` 或其子路径。 |
+| `src/apis/`、`src/utils/`、`features/<name>/apis/`、`api.ts` 和 `*-api.ts` | 应用和登录包中的这些模块保持纯 TypeScript，不能引用 `react`、`react-dom` 或其子路径。旧写法 `*Api.ts` 也受此限制。 |
 
 两个应用只通过 `@wisepen/auth` 使用登录和会话功能。相对路径、`@/` 和包子路径都不能绕过公开入口访问登录包的目录、源码或索引文件。
 
@@ -188,7 +190,7 @@ pnpm format
 
 | 检查结果 | 主要规则 |
 | --- | --- |
-| 错误，会阻断检查 | React Compiler 违规、显式 `any`、未使用的导入、模块越界 |
+| 错误，会阻断检查 | 文件名不符合 kebab-case、React Compiler 违规、显式 `any`、未使用的导入、模块越界 |
 | 错误，适用于应用和登录包的 TS、TSX 源码 | TanStack Query 检查查询键依赖、`QueryClient` 实例是否稳定，以及 Hook 是否把整个查询结果放进依赖数组 |
 | 警告 | Hook 依赖数组、`eslint-plugin-react-you-might-not-need-an-effect` 提示的 Effect 用法、未使用的变量和 `prefer-tag-over-role` |
 

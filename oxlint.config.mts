@@ -179,6 +179,7 @@ const commonRules: OxlintConfig['rules'] = {
   'typescript/prefer-literal-enum-member': 'warn',
   'typescript/prefer-namespace-keyword': 'error',
   'typescript/prefer-optional-chain': 'warn',
+  'unicorn/filename-case': 'error',
   'unicorn/new-for-builtins': 'error',
   'unicorn/no-document-cookie': 'warn',
   'unicorn/no-instanceof-array': 'warn',

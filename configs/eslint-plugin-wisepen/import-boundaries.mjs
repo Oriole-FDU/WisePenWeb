@@ -50,6 +50,8 @@ function boundaryError(file, specifier) {
     layer === 'apis' ||
     layer === 'utils' ||
     (layer === 'features' && directory === 'apis') ||
+    file.endsWith('/api.ts') ||
+    file.endsWith('-api.ts') ||
     file.endsWith('Api.ts');
   if (pure && reactPackage.test(specifier)) {
     return '工具和 API 层保持为纯 TypeScript，把 React 相关代码移到组件或 Hook。';
