@@ -1,6 +1,6 @@
 import { rspack } from '@rspack/core';
 
-import { createAppConfig, FORUM_PORT } from '../../config/rspack.mjs';
+import { createAppConfig, FORUM_PORT } from '../../configs/rspack.mjs';
 
 export default (env, { mode }) => {
   const config = createAppConfig({ directory: import.meta.dirname, port: 3000, env, mode });

@@ -215,7 +215,7 @@ const commonRules: OxlintConfig['rules'] = {
 export default defineConfig({
   plugins: ['react', 'typescript', 'jsx-a11y', 'oxc', 'unicorn'],
   jsPlugins: [
-    './tools/eslint-plugin-wisepen/index.mjs',
+    './configs/eslint-plugin-wisepen/index.mjs',
     { name: 'eff', specifier: 'eslint-plugin-react-you-might-not-need-an-effect' },
     'eslint-plugin-unused-imports',
     'eslint-plugin-simple-import-sort',

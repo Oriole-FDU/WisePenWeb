@@ -34,7 +34,7 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 
 ### 路径与连接问题
 
-[Rspack 开发代理](../config/rspack.mjs)只转发主机名、端口与上表一致且路径以 `/api/` 开头的请求。页面刷新、静态文件和热更新仍由开发服务器处理。
+[Rspack 开发代理](../configs/rspack.mjs)只转发主机名、端口与上表一致且路径以 `/api/` 开头的请求。页面刷新、静态文件和热更新仍由开发服务器处理。
 
 代理把 `/api/` 前缀改为 `/`。本机 `/api/user/getUserInfo` 暂按后端控制器路径转发到 `/user/getUserInfo`，实际入口和前缀仍需测试网关验证。
 
@@ -49,7 +49,7 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 
 ## 目录与依赖
 
-仓库根目录管理 [pnpm 工作区](../pnpm-workspace.yaml)、锁文件和检查配置。两个应用共用 [`config/rspack.mjs`](../config/rspack.mjs)，各自维护入口、路由和构建目录。
+仓库根目录管理 [pnpm 工作区](../pnpm-workspace.yaml)、锁文件和检查配置。两个应用各自维护入口、路由和构建目录。
 
 | 目录 | 职责 |
 | --- | --- |
@@ -58,6 +58,7 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 | [`packages/auth/`](../packages/auth/) | 应用挂载、登录与会话、同源请求、路由保护和登录后回跳 |
 | [`packages/base-components/`](../packages/base-components/) | 共用基础组件、主题及 [Storybook 配置和示例](../packages/base-components/docs/components.md#storybook) |
 | [`packages/bff/`](../packages/bff/) | 浏览器内运行的私有 TypeScript 包，定义产品接口并适配现有后端 |
+| [`configs/`](../configs/) | [应用清单](../configs/apps.mjs)、[共享 Rspack 配置](../configs/rspack.mjs)和 Oxlint 本地插件 |
 
 ### 模块边界
 
@@ -74,7 +75,7 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 
 应用和登录包通过公开入口使用基础组件和 BFF。基础组件与 BFF 都不能依赖应用或登录包。BFF 也不能引用 `react`、`react-dom` 或其子路径，请求函数由应用注入。类型导入遵守相同边界。
 
-[`wisepen/import-boundaries`](../tools/eslint-plugin-wisepen/import-boundaries.mjs) 在两个应用和三个包的 `src/` 中根据包名、`@/` 和相对路径判断模块归属。
+[`wisepen/import-boundaries`](../configs/eslint-plugin-wisepen/import-boundaries.mjs) 在两个应用和三个包的 `src/` 中根据包名、`@/` 和相对路径判断模块归属。
 
 `pnpm lint` 检查静态导入、类型导入、重导出，以及路径固定的 `import()` 和 `require()`。运行时拼出的路径需要评审者核对。
 
@@ -120,7 +121,7 @@ export default Page;
 
 `pnpm lint` 检查导入写法、组件声明与属性名称。组件识别依据是同文件的 JSX 引用、React 组件类型，或函数直接返回的 JSX。`pnpm typecheck` 能发现类型导入被用于运行时的错误，例如 `import type * as React` 后调用 `React.useId()`。
 
-函数名以 `use` 加大写字母或数字开头时，函数体必须调用 Hook。[Hook 命名规则](../tools/eslint-plugin-wisepen/hooks.mjs)能识别成员调用和具名导入的本地别名。它检查应用、登录包和基础组件包 `src/` 下的 `.js`、`.jsx`、`.ts` 和 `.tsx` 文件。
+函数名以 `use` 加大写字母或数字开头时，函数体必须调用 Hook。[Hook 命名规则](../configs/eslint-plugin-wisepen/hooks.mjs)能识别成员调用和具名导入的本地别名。它检查应用、登录包和基础组件包 `src/` 下的 `.js`、`.jsx`、`.ts` 和 `.tsx` 文件。
 
 ### 对象类型与例外
 
@@ -181,7 +182,7 @@ pnpm format
 
 ### Oxlint 与人工评审
 
-[Oxlint 配置](../oxlint.config.mts)按文件范围启用原生规则、ESLint 插件和 [WisePen 插件](../tools/eslint-plugin-wisepen/index.mjs)。
+[Oxlint 配置](../oxlint.config.mts)按文件范围启用原生规则、ESLint 插件和 [WisePen 插件](../configs/eslint-plugin-wisepen/index.mjs)。
 
 基础组件的生成文件和手写示例适用不同规则，范围见[基础组件指南](../packages/base-components/docs/components.md#shadcnui-源码管理)。
 

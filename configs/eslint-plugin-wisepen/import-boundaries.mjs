@@ -1,7 +1,7 @@
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { appPackages } from '../../config/apps.mjs';
+import { appPackages } from '../apps.mjs';
 import { definition, unwrap } from './ast.mjs';
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));

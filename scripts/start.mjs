@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 
-import { appPackages } from '../config/apps.mjs';
+import { appPackages } from '../configs/apps.mjs';
 
 const startDirs = new Map();
 for (const { name, scripts, directory } of appPackages) {
