@@ -12,7 +12,7 @@ import { ForumCommentsSection } from '../components/content/forum-comments-secti
 import { ForumPostItem } from '../components/content/forum-post-item';
 import { ForumBackButton } from '../components/layout/forum-back-button';
 import { ForumColumn } from '../components/layout/forum-column';
-import { forumCommentsByPost } from '../data';
+import { forumCommentsByPost } from '../data/comments';
 import { FORUM_HOME_PATH, forumCommunityPath } from '../lib/forum-routes';
 import { getForumCommunityRole, useForumCommunities } from '../state/forum-community';
 import { getForumPostById } from '../state/forum-feed';

@@ -1,8 +1,6 @@
-import { forumFeedPosts } from '../data';
+import { forumFeedPosts } from '../data/posts';
 import { parsePostAttachments, type PostAttachment } from '../lib/forum-attachments';
 import type { ForumPost } from '../types/forum-post';
-
-export { forumFeedPosts };
 
 const LOCAL_POSTS_KEY = 'wisepen:forum:local-posts';
 

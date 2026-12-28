@@ -9,7 +9,7 @@ import {
   seedCommunityData,
   seedMemberUids,
   seedOwnerUids,
-} from '../data';
+} from '../data/communities';
 import type {
   CreateForumCommunityResult,
   ForumCommunity,

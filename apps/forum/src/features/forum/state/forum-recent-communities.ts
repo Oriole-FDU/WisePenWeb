@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import { defaultRecentCommunityIds } from '../data';
+import { defaultRecentCommunityIds } from '../data/communities';
 import { type ForumCommunityId, isForumCommunityId } from './forum-community';
 
 const RECENT_COMMUNITIES_KEY = 'wisepen:forum:recent-communities';

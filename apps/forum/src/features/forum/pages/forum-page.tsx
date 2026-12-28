@@ -6,7 +6,7 @@ import { ForumCommunityRecommendations } from '../components/community/forum-com
 import { ForumPostItem } from '../components/content/forum-post-item';
 import { ForumPosterGallery } from '../components/content/forum-poster-gallery';
 import { ForumColumn } from '../components/layout/forum-column';
-import { preferredRecommendationIds } from '../data';
+import { preferredRecommendationIds } from '../data/communities';
 import { forumPostPath } from '../lib/forum-routes';
 import {
   type ForumCommunity,

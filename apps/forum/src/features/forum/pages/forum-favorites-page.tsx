@@ -6,9 +6,8 @@ import { Link } from 'react-router';
 import { ForumPostItem } from '../components/content/forum-post-item';
 import { ForumColumn } from '../components/layout/forum-column';
 import { ForumPageHeading } from '../components/layout/forum-page-heading';
-import { defaultFavoritePostIds } from '../data';
+import { defaultFavoritePostIds, forumFeedPosts } from '../data/posts';
 import { FORUM_HOME_PATH, forumPostPath } from '../lib/forum-routes';
-import { forumFeedPosts } from '../state/forum-feed';
 
 export const ForumFavoritesPage: React.FC = () => {
   const [savedIds, setSavedIds] = React.useState([...defaultFavoritePostIds]);

@@ -7,7 +7,7 @@ import {
 import { cn } from 'cn';
 import * as React from 'react';
 
-import { forumPosters } from '../../data';
+import { forumPosters } from '../../data/posters';
 import type { ForumPoster, ForumPosterTheme } from '../../types/forum-poster';
 
 const AUTO_PLAY_INTERVAL = 7000;

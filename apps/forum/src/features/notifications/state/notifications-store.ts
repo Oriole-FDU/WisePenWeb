@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { initialNotifications } from '../data';
+import { initialNotifications } from '../data/notifications';
 import type { NotificationItem } from '../types';
 
 interface NotificationsState {

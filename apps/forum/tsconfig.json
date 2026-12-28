@@ -8,8 +8,7 @@
       "@wisepen/base-components/components": [
         "../../packages/base-components/src/components"
       ]
-    },
-    "resolveJsonModule": true
+    }
   },
   "include": [
     "src"
