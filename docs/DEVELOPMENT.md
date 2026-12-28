@@ -56,7 +56,7 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 | [`apps/wisepen/`](../apps/wisepen/) | 主站首页、路由和通知中心 |
 | [`apps/forum/`](../apps/forum/) | 论坛路由、页面和状态，包括社区、帖子、通知、个人资料和设置 |
 | [`packages/auth/`](../packages/auth/) | 应用挂载、登录与会话、同源请求、路由保护和登录后回跳 |
-| [`packages/base-components/`](../packages/base-components/) | 共用基础组件、主题及 [Storybook 配置和示例](../packages/base-components/docs/components.md#storybook) |
+| [`packages/base-components/`](../packages/base-components/) | 共用基础组件、主题及 [Storybook 配置和示例](../packages/base-components/docs/COMPONENTS.md#storybook) |
 | [`packages/bff/`](../packages/bff/) | 浏览器内运行的私有 TypeScript 包，定义产品接口并适配现有后端 |
 | [`configs/`](../configs/) | [应用清单](../configs/apps.mjs)、[共享 Rspack 配置](../configs/rspack.mjs)和 Oxlint 本地插件 |
 
@@ -66,7 +66,7 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 
 | 导入方 | 依赖规则 |
 | --- | --- |
-| `app/` 和 `main.tsx` | 通过具体功能的 `index.ts` 引用业务代码。主站[通知路由](../apps/wisepen/src/app/routes/notificationsRoute.tsx)从 `@/features/notifications` 导入页面。 |
+| `app/` 和 `main.tsx` | 通过具体功能的 `index.ts` 引用业务代码。主站[通知路由](../apps/wisepen/src/app/routes/notifications-route.tsx)从 `@/features/notifications` 导入页面。 |
 | `features/<name>/` | 同一功能内可直接引用内部文件。跨功能引用经过对方的公开入口。功能不能反向导入 `app/` 或 `main.tsx`。 |
 | `components/`、`hooks/`、`lib/` 等共用目录 | 共用代码不能依赖应用层或 `features/`。 |
 | `src/apis/`、`src/utils/`、`features/<name>/apis/` 和 `*Api.ts` | 这些模块保持纯 TypeScript，不能引用 `react`、`react-dom` 或其子路径。 |
@@ -83,7 +83,7 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 
 两个应用各自在 `src/styles/global.scss` 加载共用主题。Rspack 先用 Sass 处理全局样式，再交给 Tailwind。组件局部样式可放在 `.module.scss` 中。
 
-[论坛界面设计规范](../apps/forum/DESIGN.md#组件)说明了哪些区域可以写局部样式。[基础组件指南](../packages/base-components/docs/components.md)介绍了组件分层、shadcn/ui 源码和 Storybook 示例。
+[论坛界面设计规范](../apps/forum/DESIGN.md#组件)说明了哪些区域可以写局部样式。[基础组件指南](../packages/base-components/docs/COMPONENTS.md)介绍了组件分层、shadcn/ui 源码和 Storybook 示例。
 
 ## React 与 TypeScript
 
@@ -134,7 +134,7 @@ export default Page;
 - **跨文件使用的组件。** `const Pending = () => null` 在另一个路由文件中以 `<Pending />` 使用时，仍按普通组件标注 `React.FC`。当前文件没有 JSX 返回值或 JSX 引用时，lint 无法确认它是组件。
 - **工厂和包装函数。** `const Search = createSearch()` 的属性由工厂决定，能否加标注取决于调用处。`React.memo`、`React.lazy` 和 `React.forwardRef` 保留各自的返回类型和包装行为。
 - **泛型推导。** `const List = <T,>({ items, render }: ListProps<T>) => …` 由输入推导 `T`。传入 `items={[1]}` 时，`render` 的参数应推导为 `number`。评审者需要确认 `React.FC` 或类型断言没有把泛型固定下来。
-- **类型契约。** [`ReplaceRouteProps`](../packages/auth/src/routes/sessionRoutes.tsx) 的两个分支要求不同的必填属性，因此保留联合类型。[`CurrentUser`](../packages/auth/src/apis/session-api.ts) 通过 `z.infer` 与校验规则同步，因此保留推导。只有属性约束保持一致时，交叉类型才能改成接口扩展。
+- **类型契约。** [`ReplaceRouteProps`](../packages/auth/src/routes/session-routes.tsx) 的两个分支要求不同的必填属性，因此保留联合类型。[`CurrentUser`](../packages/auth/src/apis/session-api.ts) 通过 `z.infer` 与校验规则同步，因此保留推导。只有属性约束保持一致时，交叉类型才能改成接口扩展。
 
 ## 主站通知中心
 
@@ -184,7 +184,7 @@ pnpm format
 
 [Oxlint 配置](../oxlint.config.mts)按文件范围启用原生规则、ESLint 插件和 [WisePen 插件](../configs/eslint-plugin-wisepen/index.mjs)。
 
-基础组件的生成文件和手写示例适用不同规则，范围见[基础组件指南](../packages/base-components/docs/components.md#shadcnui-源码管理)。
+基础组件的生成文件和手写示例适用不同规则，范围见[基础组件指南](../packages/base-components/docs/COMPONENTS.md#shadcnui-源码管理)。
 
 | 检查结果 | 主要规则 |
 | --- | --- |

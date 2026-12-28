@@ -22,7 +22,7 @@ import {
   readLoginTarget,
   safeProtectedTarget,
   type SessionRouteConfig,
-} from './authRedirect';
+} from './auth-redirect';
 
 interface ExpiredTarget {
   userId: string;

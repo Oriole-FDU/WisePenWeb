@@ -17,7 +17,7 @@
 | 主站或论坛 | 受影响的页面和操作符合预期。`pnpm test` 只运行论坛测试，用例数为零时，PR 中要说明实际采用的验证方式。 |
 | 登录、会话或跨应用共享代码 | 主站和论坛的调用方都能正常使用。涉及退出或换号时，旧请求的响应不会更新新账号的数据。 |
 | 论坛界面 | 页面布局、颜色、文案和交互反馈符合[论坛界面设计规范](apps/forum/DESIGN.md#交付前检查)。 |
-| 基础组件或 Storybook 示例 | 组件和示例符合[基础组件指南](packages/base-components/docs/components.md)，`pnpm storybook:build` 能生成静态站点。 |
+| 基础组件或 Storybook 示例 | 组件和示例符合[基础组件指南](packages/base-components/docs/COMPONENTS.md)，`pnpm storybook:build` 能生成静态站点。 |
 | 文档 | 链接、文件名大小写和命令与仓库一致。 |
 
 ## 提交信息

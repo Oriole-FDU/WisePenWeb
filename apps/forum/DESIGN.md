@@ -51,7 +51,7 @@
 
 论坛页面统一使用 `ForumLayout + ForumColumn`。公共页面壳只维护一份，单个页面不复制顶栏、侧边栏或内容定位逻辑，也不为局部需求另起一套布局。
 
-- [`ForumLayout`](src/app/layouts/ForumLayout.tsx) 和公共组件负责顶栏、侧边栏、搜索和头像菜单。侧边栏或标签栏高亮当前页面。
+- [`ForumLayout`](src/app/layouts/forum-layout.tsx) 和公共组件负责顶栏、侧边栏、搜索和头像菜单。侧边栏或标签栏高亮当前页面。
 - [`ForumColumn`](src/features/forum/components/forum-column.tsx) 负责主内容列的宽度和位置，每页只保留一列。悬浮区域与内容列或分割线对齐，不能比列表宽出一截。
 - [`ForumBackButton`](src/features/forum/components/forum-back-button.tsx) 是统一的返回入口。
 
@@ -73,7 +73,7 @@
 | 填写表单项 | `Field + Input/Textarea` |
 | 跳转页面 | `Link`，保留链接语义，不能用 `button` 代替 |
 
-论坛页面只有富文本正文等需要定制内容排版的区域可以写局部 CSS。组件放在哪一层、如何维护 shadcn/ui 源码和示例，见[基础组件指南](../../packages/base-components/docs/components.md)。
+论坛页面只有富文本正文等需要定制内容排版的区域可以写局部 CSS。组件放在哪一层、如何维护 shadcn/ui 源码和示例，见[基础组件指南](../../packages/base-components/docs/COMPONENTS.md)。
 
 ## 交互反馈
 

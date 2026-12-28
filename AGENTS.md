@@ -5,7 +5,7 @@
 ## 按任务查阅
 
 - 应用与共享包的边界见[目录与依赖](docs/DEVELOPMENT.md#目录与依赖)，组件和类型写法见 [React 与 TypeScript](docs/DEVELOPMENT.md#react-与-typescript)。
-- [论坛界面设计规范](apps/forum/DESIGN.md)只适用于论坛。共享组件和 Storybook 见[基础组件指南](packages/base-components/docs/components.md)。
+- [论坛界面设计规范](apps/forum/DESIGN.md)只适用于论坛。共享组件和 Storybook 见[基础组件指南](packages/base-components/docs/COMPONENTS.md)。
 - 环境与启动见[快速开始](README.md#快速开始)，联调见[开发 API 代理](docs/DEVELOPMENT.md#开发-api-代理)。
 
 ## 操作与交付

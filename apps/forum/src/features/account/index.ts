@@ -1,6 +1,4 @@
-export { PROFILE_PATH, SETTINGS_PATH, userProfilePath } from './account/account-routes';
-export { ProfileMenu } from './account/profile-menu';
-export { UserAvatar } from './account/user-avatar';
+export { PROFILE_PATH, SETTINGS_PATH, userProfilePath } from './account-routes';
 export {
   AVATAR_ACCEPT,
   AVATAR_MAX_BYTES,
@@ -13,3 +11,5 @@ export {
   useCurrentUserDisplayName,
   useCurrentUserProfile,
 } from './profile/use-current-user-profile';
+export { ProfileMenu } from './profile-menu';
+export { UserAvatar } from './user-avatar';
