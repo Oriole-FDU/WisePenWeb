@@ -6,8 +6,14 @@ import { definition, unwrap } from './ast.mjs';
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
 const reactPackage = /^react(?:-dom)?(?:\/|$)/;
-const leafPackages = new Set(['base-components', 'bff', 'image-viewer', 'media-picker']);
-const injectedAbilityPackages = new Set(['image-viewer', 'media-picker']);
+const leafPackages = new Set([
+  'avatar-picker',
+  'base-components',
+  'bff',
+  'image-viewer',
+  'profile-background-picker',
+]);
+const hostDrivenPackages = new Set(['avatar-picker', 'image-viewer', 'profile-background-picker']);
 
 function inside(path, root) {
   return path === root || path?.startsWith(`${root}/`);
@@ -39,12 +45,16 @@ function boundaryError(file, specifier) {
     inside(specifier, '@wisepen/bff') ||
     inside(resolved, 'packages/bff') ||
     /(?:^|\/)node_modules\/@wisepen\/bff(?:\/|$)/.test(resolved);
-  const importsInjectedAbilityPackage =
+  const importsHostDrivenPackage =
     inside(specifier, '@wisepen/image-viewer') ||
-    inside(specifier, '@wisepen/media-picker') ||
+    inside(specifier, '@wisepen/avatar-picker') ||
+    inside(specifier, '@wisepen/profile-background-picker') ||
     inside(resolved, 'packages/image-viewer') ||
-    inside(resolved, 'packages/media-picker') ||
-    /(?:^|\/)node_modules\/@wisepen\/(?:image-viewer|media-picker)(?:\/|$)/.test(resolved);
+    inside(resolved, 'packages/avatar-picker') ||
+    inside(resolved, 'packages/profile-background-picker') ||
+    /(?:^|\/)node_modules\/@wisepen\/(?:avatar-picker|image-viewer|profile-background-picker)(?:\/|$)/.test(
+      resolved
+    );
 
   if (area === 'packages' && leafPackages.has(owner)) {
     if (owner === 'bff' && reactPackage.test(specifier)) {
@@ -54,15 +64,15 @@ function boundaryError(file, specifier) {
       if (owner === 'bff') {
         return 'BFF 包不能依赖应用或认证代码，请由应用注入传输函数。';
       }
-      if (injectedAbilityPackages.has(owner)) {
+      if (hostDrivenPackages.has(owner)) {
         return '交互包不能依赖应用或认证代码，请由宿主传入素材、上传和保存能力。';
       }
       return '基础组件包不能依赖应用或认证代码，请通过组件属性传入业务数据。';
     }
-    if (injectedAbilityPackages.has(owner) && importsBff) {
+    if (hostDrivenPackages.has(owner) && importsBff) {
       return '交互包不能依赖 BFF，请由宿主注入上传、保存和业务数据。';
     }
-    if (owner === 'base-components' && (importsBff || importsInjectedAbilityPackage)) {
+    if (owner === 'base-components' && (importsBff || importsHostDrivenPackage)) {
       return '基础组件包不能依赖交互包或 BFF，请保持基础能力在下层。';
     }
     return;

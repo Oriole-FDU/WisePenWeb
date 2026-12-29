@@ -239,7 +239,7 @@ export default defineConfig({
   overrides: [
     {
       files: [
-        '{apps/*,packages/auth,packages/base-components,packages/bff,packages/image-viewer,packages/media-picker}/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}',
+        '{apps/*,packages/auth,packages/base-components,packages/bff,packages/avatar-picker,packages/image-viewer,packages/profile-background-picker}/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}',
       ],
       rules: { 'wisepen/import-boundaries': 'error' },
     },
@@ -278,7 +278,7 @@ export default defineConfig({
     },
     {
       files: [
-        '{apps/*,packages/auth,packages/image-viewer,packages/media-picker}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}',
+        '{apps/*,packages/auth,packages/avatar-picker,packages/image-viewer,packages/profile-background-picker}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}',
       ],
       rules: {
         'wisepen/react-namespace': 'error',
@@ -304,7 +304,7 @@ export default defineConfig({
     },
     {
       files: [
-        '{apps/*,packages/auth,packages/base-components,packages/image-viewer,packages/media-picker}/src/**/*.{js,jsx,ts,tsx}',
+        '{apps/*,packages/auth,packages/base-components,packages/avatar-picker,packages/image-viewer,packages/profile-background-picker}/src/**/*.{js,jsx,ts,tsx}',
       ],
       rules: {
         'wisepen/no-unnecessary-use-prefix': 'error',

@@ -474,6 +474,12 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  packages/avatar-picker:
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   packages/base-components:
     dependencies:
       '@base-ui/react':
@@ -578,7 +584,7 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
-  packages/media-picker:
+  packages/profile-background-picker:
     devDependencies:
       typescript:
         specifier: 5.9.3
