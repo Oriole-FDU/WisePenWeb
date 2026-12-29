@@ -29,7 +29,7 @@ function isLocalForumPost(value: unknown): value is {
   );
 }
 
-function readLocalPosts(): LocalForumPost[] {
+export function readLocalPosts(): LocalForumPost[] {
   if (typeof window === 'undefined') return [];
   try {
     const raw = window.localStorage.getItem(LOCAL_POSTS_KEY);
