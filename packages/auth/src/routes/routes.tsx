@@ -1,8 +1,8 @@
 import type * as React from 'react';
 import { Link, Outlet, type RouteObject, ScrollRestoration } from 'react-router';
 
-import { LOGIN_PATH, type SessionRouteConfig } from './authRedirect';
-import { LoginRoute, RequireSession, SessionRoot } from './sessionRoutes';
+import { LOGIN_PATH, type SessionRouteConfig } from './auth-redirect';
+import { LoginRoute, RequireSession, SessionRoot } from './session-routes';
 
 interface RouteProblemProps {
   title: string;

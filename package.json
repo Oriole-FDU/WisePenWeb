@@ -5,7 +5,7 @@
   "scripts": {
     "prepare": "husky",
     "start": "node scripts/start.mjs",
-    "build": "pnpm --filter wisepen --filter forum run build",
+    "build": "pnpm --filter \"./apps/*\" run build",
     "analyze": "pnpm --filter wisepen run analyze",
     "test": "pnpm --filter forum run test",
     "typecheck": "pnpm -r --if-present run typecheck",
@@ -14,8 +14,8 @@
     "format": "prettier --write \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}\"",
     "format:check": "prettier --check \"**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}\"",
     "lint:commit": "commitlint --last --verbose",
-    "storybook": "pnpm --filter wisepen run storybook",
-    "storybook:build": "pnpm --filter wisepen run storybook:build"
+    "storybook": "pnpm --filter @wisepen/base-components run storybook",
+    "storybook:build": "pnpm --filter @wisepen/base-components run storybook:build"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

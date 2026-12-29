@@ -5,7 +5,7 @@ import { Link, useMatch } from 'react-router';
 import { AccountMenu } from '@/features/auth';
 
 import { NOTIFICATIONS_ROUTE } from '../routes/paths';
-import { NotificationsNavLink } from './NotificationsNavLink';
+import { NotificationsNavLink } from './notifications-nav-link';
 
 export const AppLayout: React.FC = () => {
   const isNotifications = Boolean(useMatch(NOTIFICATIONS_ROUTE));

@@ -3,10 +3,7 @@ import { cn } from 'cn';
 import { UserRound } from 'lucide-react';
 import type * as React from 'react';
 
-import {
-  type CurrentUserProfile,
-  useCurrentUserProfile,
-} from '../profile/use-current-user-profile';
+import { type CurrentUserProfile, useCurrentUserProfile } from './profile/use-current-user-profile';
 
 interface UserAvatarProps {
   profile?: Pick<CurrentUserProfile, 'avatar' | 'displayName'>;

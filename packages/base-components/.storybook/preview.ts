@@ -1,4 +1,4 @@
-import '../src/styles/global.scss';
+import './preview.scss';
 
 const preview = {
   parameters: {

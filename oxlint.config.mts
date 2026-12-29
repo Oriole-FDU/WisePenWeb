@@ -179,6 +179,7 @@ const commonRules: OxlintConfig['rules'] = {
   'typescript/prefer-literal-enum-member': 'warn',
   'typescript/prefer-namespace-keyword': 'error',
   'typescript/prefer-optional-chain': 'warn',
+  'unicorn/filename-case': 'error',
   'unicorn/new-for-builtins': 'error',
   'unicorn/no-document-cookie': 'warn',
   'unicorn/no-instanceof-array': 'warn',
@@ -215,7 +216,7 @@ const commonRules: OxlintConfig['rules'] = {
 export default defineConfig({
   plugins: ['react', 'typescript', 'jsx-a11y', 'oxc', 'unicorn'],
   jsPlugins: [
-    './tools/eslint-plugin-wisepen/index.mjs',
+    './configs/eslint-plugin-wisepen/index.mjs',
     { name: 'eff', specifier: 'eslint-plugin-react-you-might-not-need-an-effect' },
     'eslint-plugin-unused-imports',
     'eslint-plugin-simple-import-sort',

@@ -1,6 +1,6 @@
 import type { RouteObject } from 'react-router';
 
-import { ForumLayout } from '@/app/layouts/ForumLayout';
+import { ForumLayout } from '@/app/layouts/forum-layout';
 import {
   FORUM_HOME_PATH,
   ForumCommunityFeedPage,

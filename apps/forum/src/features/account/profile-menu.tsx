@@ -11,7 +11,7 @@ import { LogOut, Settings, UserRound } from 'lucide-react';
 import type * as React from 'react';
 import { Link } from 'react-router';
 
-import { useCurrentUserProfile } from '../profile/use-current-user-profile';
+import { useCurrentUserProfile } from './profile/use-current-user-profile';
 import { UserAvatar } from './user-avatar';
 
 interface ProfileMenuProps {
