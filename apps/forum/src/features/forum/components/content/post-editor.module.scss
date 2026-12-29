@@ -105,3 +105,9 @@
     pointer-events: none;
   }
 }
+
+.reader :global(.tiptap) {
+  min-height: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}

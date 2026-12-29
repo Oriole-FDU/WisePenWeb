@@ -31,6 +31,17 @@ import * as React from 'react';
 
 import styles from './post-editor.module.scss';
 
+export function postExtensions(readOnly: boolean) {
+  return [
+    StarterKit.configure({
+      heading: { levels: [2, 3] },
+      link: { openOnClick: readOnly, autolink: true },
+    }),
+    Image.configure({ allowBase64: false }),
+    Markdown,
+  ];
+}
+
 interface PostEditorProps {
   initialMarkdown?: string;
   invalid?: boolean;
@@ -49,12 +60,7 @@ export const PostEditor: React.FC<PostEditorProps> = ({
   const [imageAlt, setImageAlt] = React.useState('');
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({
-        heading: { levels: [2, 3] },
-        link: { openOnClick: false, autolink: true },
-      }),
-      Image.configure({ allowBase64: false }),
-      Markdown,
+      ...postExtensions(false),
       Placeholder.configure({
         placeholder: '输入正文',
       }),
@@ -69,7 +75,7 @@ export const PostEditor: React.FC<PostEditorProps> = ({
       },
     },
     onUpdate: ({ editor: currentEditor }) => {
-      onChange(currentEditor.getMarkdown());
+      onChange(currentEditor.isEmpty ? '' : currentEditor.getMarkdown());
     },
   });
   const active = useEditorState({
