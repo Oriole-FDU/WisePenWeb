@@ -53,7 +53,7 @@ export function readLocalPosts(): LocalForumPost[] {
   }
 }
 
-export function localPostPublishedAt(createdAt: string): string {
+function localPostPublishedAt(createdAt: string): string {
   const date = new Date(createdAt);
   if (Number.isNaN(date.getTime())) return createdAt;
   const elapsed = Date.now() - date.getTime();
@@ -62,16 +62,10 @@ export function localPostPublishedAt(createdAt: string): string {
   if (minutes < 60) return `${minutes} 分钟前`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours} 小时前`;
-  return new Intl.DateTimeFormat('zh-CN', {
-    month: 'numeric',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(date);
+  return new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric' }).format(date);
 }
 
-export function markdownExcerpt(markdown: string): string {
+function markdownExcerpt(markdown: string): string {
   return (
     markdown
       .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
@@ -81,6 +75,16 @@ export function markdownExcerpt(markdown: string): string {
       .trim()
       .slice(0, 180) || '（无正文）'
   );
+}
+
+export function saveLocalPost(post: LocalForumPost): void {
+  try {
+    const existing = readLocalPosts();
+    const next = [post, ...existing.filter((item) => item.id !== post.id)];
+    window.localStorage.setItem(LOCAL_POSTS_KEY, JSON.stringify(next));
+  } catch {
+    // 本地存储不可用时不影响发布结果在当前页面展示。
+  }
 }
 
 export function readForumFeedPosts(): ForumPost[] {
