@@ -115,7 +115,9 @@ export const LoginRoute: React.FC = () => {
   const session = useSessionAccess();
   const location = useLocation();
   const returnTarget = useOutletContext<SessionRouteContext>();
-  const signedOut = session.status === 'anonymous' && session.reason === 'logout';
+  const signedOut =
+    session.status === 'anonymous' &&
+    (session.reason === 'logout' || session.reason === 'credentials-changed');
   React.useEffect(() => {
     if (signedOut) returnTarget.save();
   }, [returnTarget, signedOut]);
@@ -134,5 +136,5 @@ export const LoginRoute: React.FC = () => {
   ) {
     return <ReplaceRoute to={LOGIN_PATH} />;
   }
-  return <LoginPage session={session} />;
+  return <LoginPage session={session} links={returnTarget.config.loginLinks} />;
 };

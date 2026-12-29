@@ -47,9 +47,10 @@ const LoginBackground: React.FC = () => {
 
 interface LoginPageProps {
   session: Exclude<SessionAccess, { status: 'authenticated' }>;
+  links?: React.ReactNode;
 }
 
-export const LoginPage: React.FC<LoginPageProps> = ({ session }) => {
+export const LoginPage: React.FC<LoginPageProps> = ({ session, links }) => {
   if (
     session.status === 'checking' ||
     session.status === 'error' ||
@@ -82,7 +83,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ session }) => {
               <AlertDescription>会话已过期，请重新登录。</AlertDescription>
             </Alert>
           )}
+          {session.status === 'anonymous' && session.reason === 'credentials-changed' && (
+            <Alert className="mb-5">
+              <AlertDescription>密码已修改，请使用新密码重新登录。</AlertDescription>
+            </Alert>
+          )}
           <LoginForm />
+          {links}
           <LoginAgreementDialog />
         </CardContent>
       </Card>

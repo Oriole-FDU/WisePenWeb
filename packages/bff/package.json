@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./notifications": "./src/notifications/index.ts"
+    "./notifications": "./src/notifications/index.ts",
+    "./profile": "./src/profile/index.ts"
   },
   "scripts": {
     "typecheck": "tsc"

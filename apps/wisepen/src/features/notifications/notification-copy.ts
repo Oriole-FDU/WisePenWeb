@@ -1,4 +1,4 @@
-type NotificationLocale = 'en-US' | 'zh-CN';
+import { useLanguage } from '@/lib/appearance-preferences';
 
 export const notificationCopy = {
   'zh-CN': {
@@ -47,27 +47,6 @@ export const notificationCopy = {
   },
 };
 
-function normalizeLanguage(value: string | null): NotificationLocale | undefined {
-  const language = value?.toLowerCase().split('-')[0];
-  if (language === 'en') return 'en-US';
-  if (language === 'zh') return 'zh-CN';
-}
-
-export function readNotificationLocale(): NotificationLocale {
-  if (typeof window === 'undefined') return 'zh-CN';
-  try {
-    const saved = normalizeLanguage(window.localStorage.getItem('wisepen:language'));
-    if (saved) return saved;
-  } catch {
-    // 存储不可用时仍可读取浏览器语言。
-  }
-  for (const language of window.navigator.languages) {
-    const supported = normalizeLanguage(language);
-    if (supported) return supported;
-  }
-  return normalizeLanguage(window.navigator.language) ?? 'zh-CN';
-}
-
-export function readNotificationsTitle(): string {
-  return notificationCopy[readNotificationLocale()].title;
+export function useNotificationsTitle() {
+  return notificationCopy[useLanguage()].title;
 }

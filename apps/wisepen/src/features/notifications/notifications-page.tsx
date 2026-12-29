@@ -17,7 +17,9 @@ import type { NotificationItem } from '@wisepen/bff/notifications';
 import { CheckCheck } from 'lucide-react';
 import * as React from 'react';
 
-import { notificationCopy, readNotificationLocale } from './notification-copy';
+import { useLanguage } from '@/lib/appearance-preferences';
+
+import { notificationCopy } from './notification-copy';
 import type { NotificationLink } from './notification-row';
 import { NotificationsList } from './notifications-list';
 import { useNotifications } from './notifications-query';
@@ -50,7 +52,7 @@ export const NotificationsPage: React.FC<NotificationsPageProps> = ({
   onNavigate,
 }) => {
   const titleId = React.useId();
-  const [locale] = React.useState(readNotificationLocale);
+  const locale = useLanguage();
   const [readFailure, setReadFailure] = React.useState<'failed' | 'forbidden'>();
   const copy = notificationCopy[locale];
   const { canAct, query, items, loadMore, refresh, markRead, markAllRead } =

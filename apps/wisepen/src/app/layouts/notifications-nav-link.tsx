@@ -1,16 +1,16 @@
 import { useSessionCanAct } from '@wisepen/auth';
 import { buttonVariants } from '@wisepen/base-components/components/button';
 import { Bell } from 'lucide-react';
-import * as React from 'react';
+import type * as React from 'react';
 import { NavLink } from 'react-router';
 
-import { readNotificationsTitle } from '@/features/notifications';
+import { useNotificationsTitle } from '@/features/notifications';
 
 import { NOTIFICATIONS_PATH } from '../routes/paths';
 
 export const NotificationsNavLink: React.FC = () => {
   const canAct = useSessionCanAct();
-  const [title] = React.useState(readNotificationsTitle);
+  const title = useNotificationsTitle();
   return (
     <NavLink
       to={NOTIFICATIONS_PATH}

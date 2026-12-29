@@ -7,10 +7,11 @@ export function useCurrentUser() {
   const userId = useSessionStore((state) =>
     state.access.status === 'authenticated' ? state.access.userId : undefined
   );
+  const confirmedNickname = useSessionStore((state) => state.confirmedNickname);
   const { data } = useQuery({
     ...currentUserQuery,
     enabled: false,
     select: (user) => (user.userId === userId ? user.userInfo : undefined),
   });
-  return data;
+  return data && confirmedNickname ? { ...data, nickname: confirmedNickname.value } : data;
 }

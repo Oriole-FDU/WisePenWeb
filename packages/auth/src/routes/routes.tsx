@@ -41,6 +41,7 @@ export function createAppRoutes(config: SessionRouteConfig): RouteObject[] {
           element: <SessionRoot config={config} />,
           children: [
             { path: LOGIN_PATH, element: <LoginRoute /> },
+            ...(config.publicRoutes ?? []),
             {
               element: <RequireSession />,
               children: config.protectedRoutes,

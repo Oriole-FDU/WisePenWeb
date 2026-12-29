@@ -21,7 +21,7 @@ export const AppFrame: React.FC<AppFrameProps> = ({ children, header, fitViewpor
         <SignOutFeedback />
       </div>
       <div
-        className={`flex flex-1 flex-col bg-white${fitViewport ? ' min-h-0 overflow-hidden' : ''}`}
+        className={`flex flex-1 flex-col bg-card${fitViewport ? ' min-h-0 overflow-hidden' : ''}`}
         inert={!canAct}
       >
         {children ?? <Outlet />}

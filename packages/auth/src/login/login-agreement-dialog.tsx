@@ -14,13 +14,17 @@ import type * as React from 'react';
 import { loginAgreement } from './login-agreement';
 import styles from './login-page.module.scss';
 
-export const LoginAgreementDialog: React.FC = () => {
+interface LoginAgreementDialogProps {
+  label?: string;
+}
+
+export const LoginAgreementDialog: React.FC<LoginAgreementDialogProps> = ({ label }) => {
   return (
     <p className={styles.agreement}>
-      登录系统即视为接受
+      {label === undefined && '登录系统即视为接受'}
       <Dialog>
         <DialogTrigger render={<Button variant="link" className={styles.agreementLink} />}>
-          用户协议
+          {label ?? '用户协议'}
         </DialogTrigger>
         <DialogContent className="sm:max-w-lg" showCloseButton={false}>
           <DialogHeader>

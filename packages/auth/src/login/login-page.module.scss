@@ -2,6 +2,7 @@
   --login-background: #fafefe;
   --login-accent: #248286;
   --login-accent-hover: #0c7478;
+  --login-link: #11777b;
   --login-tint: #e1f7f8;
   --login-tint-light: #f3fbfb;
   --login-tint-strong: #cef1f2;
@@ -13,6 +14,16 @@
   min-height: 100dvh;
   padding: 24px;
   background: var(--login-background);
+}
+
+:global(.dark) .page {
+  --login-background: var(--background);
+  --login-accent: #15696e;
+  --login-accent-hover: #0c595e;
+  --login-link: #80d0d3;
+  --login-tint: #11262a;
+  --login-tint-light: #101718;
+  --login-tint-strong: #193739;
 }
 
 .sheet {
@@ -50,6 +61,10 @@
   margin-bottom: 24px;
 }
 
+:global(.dark) .logo {
+  filter: brightness(0) invert(1);
+}
+
 .heading {
   margin-bottom: 24px;
   font-size: 2rem;
@@ -82,7 +97,7 @@
   height: auto;
   padding: 0;
   border: 0;
-  color: #11777b;
+  color: var(--login-link, var(--primary));
   font: inherit;
 
   &:hover,

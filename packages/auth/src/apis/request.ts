@@ -43,7 +43,7 @@ export class ApiError extends Error {
 }
 
 interface RequestOptions {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PUT';
   params?: object;
   body?: object;
   signal?: AbortSignal;
@@ -91,4 +91,8 @@ export async function requestJson<T>(
   const result = schema.safeParse(envelope.data);
   if (!result.success) throw new ApiError('invalid-response', status, envelope.code);
   return result.data;
+}
+
+export async function requestVoid(endpoint: `/${string}`, options?: RequestOptions): Promise<void> {
+  await requestJson(endpoint, z.null(), options);
 }

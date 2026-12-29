@@ -1,3 +1,4 @@
+import type * as React from 'react';
 import { matchPath, matchRoutes, parsePath, type RouteObject } from 'react-router';
 
 export const LOGIN_PATH = '/login';
@@ -5,6 +6,8 @@ export const LOGIN_PATH = '/login';
 export interface SessionRouteConfig {
   homePath: string;
   protectedRoutes: RouteObject[];
+  publicRoutes?: RouteObject[];
+  loginLinks?: React.ReactNode;
 }
 
 interface LoginTarget {

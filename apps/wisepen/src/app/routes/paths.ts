@@ -1,2 +1,11 @@
 export const NOTIFICATIONS_PATH = '/notifications';
 export const NOTIFICATIONS_ROUTE = `${NOTIFICATIONS_PATH}/:messageId?`;
+export const PROFILE_PATH = '/profile';
+export const PROFILE_ACCOUNT_PATH = `${PROFILE_PATH}/account`;
+export const PROFILE_APPEARANCE_PATH = `${PROFILE_PATH}/appearance`;
+export const LOGIN_PATH = '/login';
+export const FORGOT_PASSWORD_PATH = '/password/forgot';
+export const RESET_PASSWORD_PATH = '/password/reset';
+export const VERIFY_EMAIL_PATH = '/email/verify';
+export const REGISTER_PATH = '/register';
+export const BINDING_PATH = '/onboarding/bind';

@@ -18,6 +18,12 @@ type Arrival = 'regular' | 'resume' | 'home';
 type EndedSession = { kind: 'logout' } | { kind: 'expired'; userId: string; canResume: boolean };
 type PreviousIdentity = { kind: 'confirmed'; userId: string; arrival: Arrival } | EndedSession;
 
+interface SignInContinuation {
+  username: string;
+  signal: AbortSignal;
+  onConfirmed: () => void;
+}
+
 export interface AuthenticatedSession {
   status: 'authenticated';
   userId: string;
@@ -33,7 +39,7 @@ export interface BusinessRequestSession {
 
 export type SessionAccess =
   | { status: 'checking' }
-  | { status: 'anonymous'; reason: 'initial' | 'logout' }
+  | { status: 'anonymous'; reason: 'initial' | 'logout' | 'credentials-changed' }
   | { status: 'anonymous'; reason: 'expired'; resumeUserId?: string }
   | AuthenticatedSession
   | { status: 'restricted'; error: ApiError }
@@ -44,6 +50,7 @@ type IdentityCheck = 'ordinary' | 'after-login' | SessionSignal;
 
 interface SessionStore {
   access: SessionAccess;
+  confirmedNickname?: { scope: number; value: string | null };
   signingIn: boolean;
   signOutStatus: SignOutStatus;
   setActive: (active: boolean) => void;
@@ -54,8 +61,11 @@ interface SessionStore {
   completeArrival: (session: AuthenticatedSession) => void;
   beginBusinessRequest: (scope: number) => BusinessRequestSession | undefined;
   recheckBusinessSession: (request: BusinessRequestSession) => void;
+  recheckSessionAfterCredentialWrite: (scope: number) => void;
+  syncCurrentUserNickname: (scope: number, userId: string, nickname: string | null) => void;
+  endBusinessSession: (scope: number) => boolean;
   retryIdentity: () => Promise<void>;
-  signIn: (credentials: LoginRequest) => Promise<void>;
+  signIn: (credentials: LoginRequest, continuation?: SignInContinuation) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -105,6 +115,7 @@ export const useSessionStore = create<SessionStore>((set, get) => {
   let previousIdentity: PreviousIdentity | undefined;
   let identityCheck: IdentityCheck = 'ordinary';
   let broadcast: ((signal: SessionSignal) => void) | undefined;
+  let signInContinuation: SignInContinuation | undefined;
 
   function cancelRead() {
     readVersion++;
@@ -118,7 +129,12 @@ export const useSessionStore = create<SessionStore>((set, get) => {
 
   function updateAccess(access: SessionAccess, signOutStatus = get().signOutStatus) {
     const oldScope = sessionScope(get());
-    set({ access, signOutStatus });
+    const nextScope = access.status === 'authenticated' ? access.scope : undefined;
+    set({
+      access,
+      signOutStatus,
+      confirmedNickname: oldScope === nextScope ? get().confirmedNickname : undefined,
+    });
     if (oldScope !== undefined && oldScope !== sessionScope(get())) {
       const filter = { queryKey: protectedQueryKey(oldScope) };
       void queryClient.cancelQueries(filter);
@@ -126,8 +142,9 @@ export const useSessionStore = create<SessionStore>((set, get) => {
     }
   }
 
-  function endSession(end?: EndedSession) {
+  function endSession(end?: EndedSession, passwordChanged = false) {
     previousIdentity = end;
+    signInContinuation = undefined;
     identityCheck = 'ordinary';
     const access: SessionAccess =
       end?.kind === 'expired'
@@ -136,7 +153,10 @@ export const useSessionStore = create<SessionStore>((set, get) => {
             reason: 'expired',
             resumeUserId: end.canResume ? end.userId : undefined,
           }
-        : { status: 'anonymous', reason: end?.kind ?? 'initial' };
+        : {
+            status: 'anonymous',
+            reason: passwordChanged ? 'credentials-changed' : (end?.kind ?? 'initial'),
+          };
     updateAccess(access, idleSignOut);
     clearCurrentUser();
   }
@@ -144,8 +164,9 @@ export const useSessionStore = create<SessionStore>((set, get) => {
   async function confirmIdentity() {
     if (!active || frozen || writing) return;
     const version = readVersion;
+    const nicknameAtStart = get().confirmedNickname;
     const result = await queryClient.query(currentUserQuery).then(
-      ({ userId }) => ({ ok: true as const, userId }),
+      ({ userId, userInfo }) => ({ ok: true as const, userId, username: userInfo.username }),
       (error: unknown) => ({ ok: false as const, error })
     );
     if (version !== readVersion) return;
@@ -158,6 +179,14 @@ export const useSessionStore = create<SessionStore>((set, get) => {
       if (before?.kind === 'expired' && before.userId === result.userId && before.canResume)
         arrival = 'resume';
       else if (before && !sameUser) arrival = 'home';
+      const continuation =
+        identityCheck === 'after-login' &&
+        signInContinuation?.username === result.username &&
+        !signInContinuation.signal.aborted
+          ? signInContinuation
+          : undefined;
+      signInContinuation = undefined;
+      if (continuation) arrival = 'regular';
       previousIdentity = { kind: 'confirmed', userId: result.userId, arrival };
       identityCheck = 'ordinary';
       const { access, signOutStatus: previousSignOut } = get();
@@ -178,6 +207,10 @@ export const useSessionStore = create<SessionStore>((set, get) => {
           : { status: 'authenticated', userId: result.userId, scope, arrival },
         signOutStatus
       );
+      // 更早发出的身份读取不能覆盖资料页已确认的昵称。
+      if (nicknameAtStart && get().confirmedNickname === nicknameAtStart)
+        set({ confirmedNickname: undefined });
+      continuation?.onConfirmed();
       return result.userId;
     }
 
@@ -220,6 +253,12 @@ export const useSessionStore = create<SessionStore>((set, get) => {
     clearCurrentUser();
   }
 
+  function recheck(access: AuthenticatedSession) {
+    recheckVersion++;
+    set({ access: { ...access, recovery: { status: 'checking' } } });
+    void confirmIdentity();
+  }
+
   return {
     access: { status: 'checking' },
     signingIn: false,
@@ -228,6 +267,7 @@ export const useSessionStore = create<SessionStore>((set, get) => {
       if (active === nextActive) return;
       active = nextActive;
       if (!active) {
+        signInContinuation = undefined;
         hideIdentity();
         return;
       }
@@ -239,13 +279,16 @@ export const useSessionStore = create<SessionStore>((set, get) => {
     },
     setFrozen(nextFrozen) {
       frozen = nextFrozen;
-      if (frozen) hideIdentity();
-      else void confirmIdentity();
+      if (frozen) {
+        signInContinuation = undefined;
+        hideIdentity();
+      } else void confirmIdentity();
     },
     setBroadcast(nextBroadcast) {
       broadcast = nextBroadcast;
     },
     receiveSignal(signal) {
+      signInContinuation = undefined;
       if (signal === 'expired' && previousIdentity?.kind === 'expired' && !writing) return;
       if (
         signal !== 'login' &&
@@ -284,9 +327,25 @@ export const useSessionStore = create<SessionStore>((set, get) => {
         return;
 
       // 同一轮已经发出的业务请求共享一次复查，包括比复查结果更晚到达的 401。
-      recheckVersion++;
-      set({ access: { ...access, recovery: { status: 'checking' } } });
-      void confirmIdentity();
+      recheck(access);
+    },
+    recheckSessionAfterCredentialWrite(scope) {
+      const { access } = get();
+      if (access.status !== 'authenticated' || access.scope !== scope || !active || frozen) return;
+      // 写入前开始的身份读取无法确认服务端是否已经结束会话。
+      cancelRead();
+      recheck(access);
+    },
+    syncCurrentUserNickname(scope, userId, nickname) {
+      const { access } = get();
+      if (access.status === 'authenticated' && access.scope === scope && access.userId === userId)
+        set({ confirmedNickname: { scope, value: nickname } });
+    },
+    endBusinessSession(scope) {
+      if (sessionScope(get()) !== scope) return false;
+      endSession({ kind: 'logout' }, true);
+      broadcast?.('logout');
+      return true;
     },
     async retryIdentity() {
       const { access } = get();
@@ -304,7 +363,7 @@ export const useSessionStore = create<SessionStore>((set, get) => {
       }
       await confirmIdentity();
     },
-    async signIn(credentials) {
+    async signIn(credentials, continuation) {
       const { access } = get();
       if (
         !active ||
@@ -313,6 +372,7 @@ export const useSessionStore = create<SessionStore>((set, get) => {
         (access.status !== 'anonymous' && access.status !== 'login-unconfirmed')
       )
         return;
+      signInContinuation = undefined;
       writing = true;
       cancelRead();
       const version = readVersion;
@@ -328,6 +388,7 @@ export const useSessionStore = create<SessionStore>((set, get) => {
         throw result;
       }
 
+      if (version === readVersion) signInContinuation = continuation;
       broadcast?.('login');
       hideIdentity();
       identityCheck = 'after-login';
@@ -417,6 +478,18 @@ export function beginBusinessRequest(scope: number) {
 
 export function recheckBusinessSession(request: BusinessRequestSession) {
   useSessionStore.getState().recheckBusinessSession(request);
+}
+
+export function recheckSessionAfterCredentialWrite(scope: number) {
+  useSessionStore.getState().recheckSessionAfterCredentialWrite(scope);
+}
+
+export function syncCurrentUserNickname(scope: number, userId: string, nickname: string | null) {
+  useSessionStore.getState().syncCurrentUserNickname(scope, userId, nickname);
+}
+
+export function endBusinessSession(scope: number) {
+  return useSessionStore.getState().endBusinessSession(scope);
 }
 
 export function useCompleteSessionArrival() {

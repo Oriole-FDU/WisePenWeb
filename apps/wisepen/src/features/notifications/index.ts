@@ -1,2 +1,2 @@
-export { readNotificationsTitle } from './notification-copy';
+export { useNotificationsTitle } from './notification-copy';
 export { NotificationsPage } from './notifications-page';
