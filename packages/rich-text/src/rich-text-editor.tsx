@@ -29,18 +29,26 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 
-import styles from './post-editor.module.scss';
+import styles from './rich-text-editor.module.scss';
 
-interface PostEditorProps {
+export interface RichTextEditorProps {
+  ariaDescribedBy?: string;
+  ariaLabel?: string;
+  id?: string;
   initialMarkdown?: string;
   invalid?: boolean;
   onChange: (markdown: string) => void;
+  placeholder?: string;
 }
 
-export const PostEditor: React.FC<PostEditorProps> = ({
+export const RichTextEditor: React.FC<RichTextEditorProps> = ({
+  ariaDescribedBy,
+  ariaLabel = '正文',
+  id = 'rich-text-editor',
   initialMarkdown = '',
   invalid = false,
   onChange,
+  placeholder = '输入正文',
 }) => {
   const [linkOpen, setLinkOpen] = React.useState(false);
   const [linkUrl, setLinkUrl] = React.useState('');
@@ -56,7 +64,7 @@ export const PostEditor: React.FC<PostEditorProps> = ({
       Image.configure({ allowBase64: false }),
       Markdown,
       Placeholder.configure({
-        placeholder: '输入正文',
+        placeholder,
       }),
     ],
     content: initialMarkdown,
@@ -64,8 +72,9 @@ export const PostEditor: React.FC<PostEditorProps> = ({
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        id: 'new-post-body',
-        'aria-label': '帖子正文',
+        id,
+        'aria-label': ariaLabel,
+        ...(ariaDescribedBy ? { 'aria-describedby': ariaDescribedBy } : {}),
       },
     },
     onUpdate: ({ editor: currentEditor }) => {

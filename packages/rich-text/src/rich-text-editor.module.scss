@@ -1,3 +1,4 @@
+// 富文本编辑器只维护正文内容排版，不承载论坛页面布局。
 .editor {
   :global(.tiptap) {
     min-height: 200px;
