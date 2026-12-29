@@ -58,6 +58,8 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 | [`packages/auth/`](../packages/auth/) | 应用挂载、登录与会话、同源请求、路由保护和登录后回跳 |
 | [`packages/base-components/`](../packages/base-components/) | 共用基础组件、主题及 [Storybook 配置和示例](../packages/base-components/docs/COMPONENTS.md#storybook) |
 | [`packages/bff/`](../packages/bff/) | 浏览器内运行的私有 TypeScript 包，定义产品接口并适配现有后端 |
+| [`packages/avatar-picker/`](../packages/avatar-picker/) | 平台预设头像、自定义头像与恢复默认的选择体验 |
+| [`packages/profile-background-picker/`](../packages/profile-background-picker/) | 个人主页背景预设、自定义背景和真实主页预览体验 |
 | [`configs/`](../configs/) | [应用清单](../configs/apps.mjs)、[共享 Rspack 配置](../configs/rspack.mjs)和 Oxlint 本地插件 |
 
 手写 JavaScript 和 TypeScript 文件名使用 kebab-case，组件名保留 PascalCase。例如 [`ForumLayout`](../apps/forum/src/app/layouts/forum-layout.tsx) 定义在 `forum-layout.tsx` 中。`pnpm lint` 通过 `unicorn/filename-case` 检查文件名，保留 `.d.ts`、`.stories.tsx` 等后缀。
@@ -72,12 +74,13 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 | `features/<name>/` | 同一功能内可直接引用内部文件。跨功能引用经过对方的公开入口。功能不能反向导入 `app/` 或 `main.tsx`。 |
 | `components/`、`hooks/`、`lib/` 等共用目录 | 共用代码不能依赖应用层或 `features/`。 |
 | `src/apis/`、`src/utils/`、`features/<name>/apis/`、`api.ts` 和 `*-api.ts` | 应用和登录包中的这些模块保持纯 TypeScript，不能引用 `react`、`react-dom` 或其子路径。旧写法 `*Api.ts` 也受此限制。 |
+| `packages/avatar-picker/`、`packages/profile-background-picker/` | 可以使用基础组件和通用交互原语；不能依赖应用、登录包、BFF、路由或业务存储。应用只从对应包的公开入口导入。 |
 
 两个应用只通过 `@wisepen/auth` 使用登录和会话功能。相对路径、`@/` 和包子路径都不能绕过公开入口访问登录包的目录、源码或索引文件。
 
-应用和登录包通过公开入口使用基础组件和 BFF。基础组件与 BFF 都不能依赖应用或登录包。BFF 也不能引用 `react`、`react-dom` 或其子路径，请求函数由应用注入。类型导入遵守相同边界。
+应用和登录包通过公开入口使用基础组件、BFF 和个人资料交互包。基础组件、BFF 和交互包都不能依赖应用或登录包；交互包也不能依赖 BFF。BFF 不能引用 `react`、`react-dom` 或其子路径，请求函数由应用注入。类型导入遵守相同边界。
 
-[`wisepen/import-boundaries`](../configs/eslint-plugin-wisepen/import-boundaries.mjs) 在两个应用和三个包的 `src/` 中根据包名、`@/` 和相对路径判断模块归属。
+[`wisepen/import-boundaries`](../configs/eslint-plugin-wisepen/import-boundaries.mjs) 在应用和相关工作区包的 `src/` 中根据包名、`@/` 和相对路径判断模块归属。
 
 `pnpm lint` 检查静态导入、类型导入、重导出，以及路径固定的 `import()` 和 `require()`。运行时拼出的路径需要评审者核对。
 

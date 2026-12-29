@@ -474,6 +474,12 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  packages/avatar-picker:
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   packages/base-components:
     dependencies:
       '@base-ui/react':
@@ -567,6 +573,12 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/profile-background-picker:
     devDependencies:
       typescript:
         specifier: 5.9.3
