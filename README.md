@@ -29,6 +29,8 @@ pnpm start
 | [开发指南](docs/DEVELOPMENT.md) | 查找代码目录、模块边界、React 写法、测试和构建命令 |
 | [论坛界面设计规范](apps/forum/DESIGN.md) | 核对论坛页面的布局、用色、文案和交互反馈 |
 | [基础组件指南](packages/base-components/docs/COMPONENTS.md) | 选择组件层级，维护 shadcn/ui 源码，用 `pnpm storybook` 预览基础组件 |
+| [图片查看器包](packages/image-viewer/README.md) | 查看图片查看器的职责边界和[验收标准](packages/image-viewer/docs/ACCEPTANCE.md) |
+| [媒体选择器包](packages/media-picker/README.md) | 查看预设头像、头图选择器的职责边界和[验收标准](packages/media-picker/docs/ACCEPTANCE.md) |
 | [贡献指南](CONTRIBUTING.md) | 准备提交、选择验证范围和发起 Pull Request |
 
 ## 许可证

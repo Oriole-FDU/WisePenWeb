@@ -6,6 +6,8 @@ import { definition, unwrap } from './ast.mjs';
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
 const reactPackage = /^react(?:-dom)?(?:\/|$)/;
+const leafPackages = new Set(['base-components', 'bff', 'image-viewer', 'media-picker']);
+const injectedAbilityPackages = new Set(['image-viewer', 'media-picker']);
 
 function inside(path, root) {
   return path === root || path?.startsWith(`${root}/`);
@@ -33,15 +35,35 @@ function boundaryError(file, specifier) {
     inside(specifier, '@wisepen/auth') ||
     inside(resolved, 'packages/auth') ||
     /(?:^|\/)node_modules\/@wisepen\/auth(?:\/|$)/.test(resolved);
+  const importsBff =
+    inside(specifier, '@wisepen/bff') ||
+    inside(resolved, 'packages/bff') ||
+    /(?:^|\/)node_modules\/@wisepen\/bff(?:\/|$)/.test(resolved);
+  const importsInjectedAbilityPackage =
+    inside(specifier, '@wisepen/image-viewer') ||
+    inside(specifier, '@wisepen/media-picker') ||
+    inside(resolved, 'packages/image-viewer') ||
+    inside(resolved, 'packages/media-picker') ||
+    /(?:^|\/)node_modules\/@wisepen\/(?:image-viewer|media-picker)(?:\/|$)/.test(resolved);
 
-  if (area === 'packages' && (owner === 'bff' || owner === 'base-components')) {
+  if (area === 'packages' && leafPackages.has(owner)) {
     if (owner === 'bff' && reactPackage.test(specifier)) {
       return 'BFF 包保持为纯 TypeScript，请将 React 组件和 Hook 留在应用层。';
     }
     if (specifier.startsWith('@/') || importsApp || importsAuth) {
-      return owner === 'bff'
-        ? 'BFF 包不能依赖应用或认证代码，请由应用注入传输函数。'
-        : '基础组件包不能依赖应用或认证代码，请通过组件属性传入业务数据。';
+      if (owner === 'bff') {
+        return 'BFF 包不能依赖应用或认证代码，请由应用注入传输函数。';
+      }
+      if (injectedAbilityPackages.has(owner)) {
+        return '交互包不能依赖应用或认证代码，请由宿主传入素材、上传和保存能力。';
+      }
+      return '基础组件包不能依赖应用或认证代码，请通过组件属性传入业务数据。';
+    }
+    if (injectedAbilityPackages.has(owner) && importsBff) {
+      return '交互包不能依赖 BFF，请由宿主注入上传、保存和业务数据。';
+    }
+    if (owner === 'base-components' && (importsBff || importsInjectedAbilityPackage)) {
+      return '基础组件包不能依赖交互包或 BFF，请保持基础能力在下层。';
     }
     return;
   }

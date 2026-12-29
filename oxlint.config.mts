@@ -239,7 +239,7 @@ export default defineConfig({
   overrides: [
     {
       files: [
-        '{apps/*,packages/auth,packages/base-components,packages/bff}/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}',
+        '{apps/*,packages/auth,packages/base-components,packages/bff,packages/image-viewer,packages/media-picker}/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}',
       ],
       rules: { 'wisepen/import-boundaries': 'error' },
     },
@@ -277,7 +277,9 @@ export default defineConfig({
       rules: { 'typescript/consistent-type-definitions': ['error', 'interface'] },
     },
     {
-      files: ['{apps/*,packages/auth}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+      files: [
+        '{apps/*,packages/auth,packages/image-viewer,packages/media-picker}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}',
+      ],
       rules: {
         'wisepen/react-namespace': 'error',
         'wisepen/react-component': 'error',
@@ -301,7 +303,9 @@ export default defineConfig({
       },
     },
     {
-      files: ['{apps/*,packages/auth,packages/base-components}/src/**/*.{js,jsx,ts,tsx}'],
+      files: [
+        '{apps/*,packages/auth,packages/base-components,packages/image-viewer,packages/media-picker}/src/**/*.{js,jsx,ts,tsx}',
+      ],
       rules: {
         'wisepen/no-unnecessary-use-prefix': 'error',
         'eff/no-derived-state': 'warn',

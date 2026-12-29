@@ -572,6 +572,18 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  packages/image-viewer:
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/media-picker:
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
 packages:
 
   '@adobe/css-tools@4.5.0':
