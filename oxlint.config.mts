@@ -238,9 +238,7 @@ export default defineConfig({
   ],
   overrides: [
     {
-      files: [
-        '{apps/*,packages/auth,packages/base-components,packages/bff}/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}',
-      ],
+      files: ['{apps,packages}/*/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
       rules: { 'wisepen/import-boundaries': 'error' },
     },
     {
@@ -277,7 +275,8 @@ export default defineConfig({
       rules: { 'typescript/consistent-type-definitions': ['error', 'interface'] },
     },
     {
-      files: ['{apps/*,packages/auth}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+      files: ['{apps,packages}/*/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+      excludeFiles: ['packages/base-components/**', 'packages/bff/**'],
       rules: {
         'wisepen/react-namespace': 'error',
         'wisepen/react-component': 'error',
@@ -301,7 +300,8 @@ export default defineConfig({
       },
     },
     {
-      files: ['{apps/*,packages/auth,packages/base-components}/src/**/*.{js,jsx,ts,tsx}'],
+      files: ['{apps,packages}/*/src/**/*.{js,jsx,ts,tsx}'],
+      excludeFiles: ['packages/bff/**'],
       rules: {
         'wisepen/no-unnecessary-use-prefix': 'error',
         'eff/no-derived-state': 'warn',

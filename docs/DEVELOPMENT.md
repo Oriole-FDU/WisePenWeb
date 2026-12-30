@@ -75,9 +75,9 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 
 两个应用只通过 `@wisepen/auth` 使用登录和会话功能。相对路径、`@/` 和包子路径都不能绕过公开入口访问登录包的目录、源码或索引文件。
 
-应用和登录包通过公开入口使用基础组件和 BFF。基础组件与 BFF 都不能依赖应用或登录包。BFF 也不能引用 `react`、`react-dom` 或其子路径，请求函数由应用注入。类型导入遵守相同边界。
+在 `packages/*` 下新增共用包后，`pnpm lint` 自动检查它的源码，无需在 Oxlint 配置或导入规则中登记包名。[`wisepen/import-boundaries`](../configs/eslint-plugin-wisepen/import-boundaries.mjs) 检查 `apps/*/src/` 和 `packages/*/src/`，根据工作区各目录的 `package.json` 识别包名。跨包引用使用公开入口，不能直接引用其他包的源码。
 
-[`wisepen/import-boundaries`](../configs/eslint-plugin-wisepen/import-boundaries.mjs) 在两个应用和三个包的 `src/` 中根据包名、`@/` 和相对路径判断模块归属。
+应用和登录包可以使用基础组件和 BFF。新增的共用包可以使用基础组件，由调用方传入业务数据和请求能力，不能依赖应用、登录包或 BFF。基础组件包不能反向依赖其他工作区包。BFF 不能依赖应用、登录包、`react`、`react-dom` 或它们的子路径。类型导入遵守相同边界。
 
 `pnpm lint` 检查静态导入、类型导入、重导出，以及路径固定的 `import()` 和 `require()`。运行时拼出的路径需要评审者核对。
 
@@ -91,7 +91,7 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 
 ### React 导入与组件声明
 
-两个应用和登录包从 `react` 导入一次命名空间，其他包沿用各自的导入写法。
+应用和共用包从 `react` 导入一次命名空间。基础组件包沿用自己的导入和组件写法，BFF 不使用 React。
 
 | 使用场景 | 写法 |
 | --- | --- |
@@ -123,7 +123,7 @@ export default Page;
 
 `pnpm lint` 检查导入写法、组件声明与属性名称。组件识别依据是同文件的 JSX 引用、React 组件类型，或函数直接返回的 JSX。`pnpm typecheck` 能发现类型导入被用于运行时的错误，例如 `import type * as React` 后调用 `React.useId()`。
 
-函数名以 `use` 加大写字母或数字开头时，函数体必须调用 Hook。[Hook 命名规则](../configs/eslint-plugin-wisepen/hooks.mjs)能识别成员调用和具名导入的本地别名。它检查应用、登录包和基础组件包 `src/` 下的 `.js`、`.jsx`、`.ts` 和 `.tsx` 文件。
+函数名以 `use` 加大写字母或数字开头时，函数体必须调用 Hook。[Hook 命名规则](../configs/eslint-plugin-wisepen/hooks.mjs)能识别成员调用和具名导入的本地别名。除 BFF 外，所有应用和包 `src/` 下的 `.js`、`.jsx`、`.ts` 和 `.tsx` 文件都接受 Hook 命名和 Effect 检查。
 
 ### 对象类型与例外
 

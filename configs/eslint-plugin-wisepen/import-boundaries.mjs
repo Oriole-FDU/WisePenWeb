@@ -1,11 +1,15 @@
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { appPackages } from '../apps.mjs';
+import { appPackages, workspacePackages } from '../apps.mjs';
 import { definition, unwrap } from './ast.mjs';
 
 const workspace = fileURLToPath(new URL('../../', import.meta.url));
 const reactPackage = /^react(?:-dom)?(?:\/|$)/;
+const sharedPackages = workspacePackages('packages').map(({ name, directory }) => ({
+  name,
+  root: workspacePath(directory),
+}));
 
 function inside(path, root) {
   return path === root || path?.startsWith(`${root}/`);
@@ -27,24 +31,39 @@ function boundaryError(file, specifier) {
   const [area, owner, , layer, feature, directory] = file.split('/');
   const root = `${area}/${owner}/src`;
   const resolved = resolveImport(file, root, specifier);
-  const importsApp =
-    inside(resolved, 'apps') || appPackages.some(({ name }) => inside(specifier, name));
-  const importsAuth =
-    inside(specifier, '@wisepen/auth') ||
-    inside(resolved, 'packages/auth') ||
-    /(?:^|\/)node_modules\/@wisepen\/auth(?:\/|$)/.test(resolved);
+  const source = resolved?.split(/(?:^|\/)node_modules\//).at(-1) ?? specifier;
+  const importsApp = inside(source, 'apps') || appPackages.some(({ name }) => inside(source, name));
+  const dependency = sharedPackages.find(
+    (pkg) => inside(source, pkg.name) || inside(source, pkg.root)
+  );
+  const importsAuth = dependency?.root === 'packages/auth';
+  const otherPackage = dependency && dependency.root !== `${area}/${owner}`;
+  const shared = area === 'packages' && owner !== 'auth';
 
-  if (area === 'packages' && (owner === 'bff' || owner === 'base-components')) {
+  if (shared) {
     if (owner === 'bff' && reactPackage.test(specifier)) {
       return 'BFF 包保持为纯 TypeScript，请将 React 组件和 Hook 留在应用层。';
     }
     if (specifier.startsWith('@/') || importsApp || importsAuth) {
       return owner === 'bff'
         ? 'BFF 包不能依赖应用或认证代码，请由应用注入传输函数。'
-        : '基础组件包不能依赖应用或认证代码，请通过组件属性传入业务数据。';
+        : '共用包不能依赖应用或认证代码，请由调用方传入业务数据。';
     }
-    return;
+    if (owner === 'bff') return;
+    if (owner === 'base-components' && otherPackage) {
+      return '基础组件包不能依赖其他工作区包。';
+    }
+    if (dependency?.root === 'packages/bff') {
+      return '共用包不能依赖 BFF，请由调用方传入业务能力。';
+    }
   }
+  if (area === 'apps' && importsAuth && specifier !== '@wisepen/auth') {
+    return '请通过 @wisepen/auth 的公开入口导入登录和会话功能。';
+  }
+  if (otherPackage && (resolved || inside(source, `${dependency.name}/src`))) {
+    return `请通过 ${dependency.name} 的公开入口导入，不要直接引用包内文件。`;
+  }
+  if (shared) return;
 
   const pure =
     layer === 'apis' ||
@@ -56,17 +75,8 @@ function boundaryError(file, specifier) {
   if (pure && reactPackage.test(specifier)) {
     return '工具和 API 层保持为纯 TypeScript，把 React 相关代码移到组件或 Hook。';
   }
-  if (area === 'apps' && importsAuth && specifier !== '@wisepen/auth') {
-    return '请通过 @wisepen/auth 的公开入口导入登录和会话功能。';
-  }
   if (importsApp && !inside(resolved, root)) {
     return '不能直接依赖其他应用，请通过工作区包共享代码。';
-  }
-  if (inside(resolved, 'packages/base-components')) {
-    return '请通过 @wisepen/base-components 的公开入口导入共用组件。';
-  }
-  if (inside(resolved, 'packages/bff')) {
-    return '请通过 @wisepen/bff/notifications 的公开入口调用通知契约。';
   }
   if (!inside(resolved, root)) return;
 
