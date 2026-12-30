@@ -131,6 +131,15 @@ const knownErrors = new Map<number, CampusMessage>([
   [1231, 'forbidden'],
 ]);
 
+function checkingIdentity(scope: number) {
+  const { access } = useSessionStore.getState();
+  return (
+    access.status === 'authenticated' &&
+    access.scope === scope &&
+    access.recovery?.status === 'checking'
+  );
+}
+
 function messageFor(view: CampusView): CampusMessage | undefined {
   switch (view.status) {
     case 'ready':
@@ -163,7 +172,7 @@ export const CampusVerification: React.FC<CampusVerificationProps> = ({
 
   React.useEffect(() => {
     const unsubscribe = useSessionStore.subscribe(() => {
-      if (beginBusinessRequest(scope)) return;
+      if (checkingIdentity(scope) || beginBusinessRequest(scope)) return;
       operation.current?.abort();
       operation.current = null;
       formRef.current?.reset();
@@ -306,8 +315,11 @@ export const CampusVerification: React.FC<CampusVerificationProps> = ({
         userId,
         initial,
         signal: controller.signal,
-        check: (taskId, signal) =>
-          inSession(controller, () => profileApi.checkCampusVerification(taskId, signal)),
+        check: (taskId, signal) => {
+          // 检查成功时后端会执行绑定。后台和身份复查期间跳过本轮，保留原任务。
+          if (document.visibilityState !== 'visible' || checkingIdentity(scope)) return;
+          return inSession(controller, () => profileApi.checkCampusVerification(taskId, signal));
+        },
         onProgress: (progress) => {
           if (isCurrent(controller)) setView(progress);
         },

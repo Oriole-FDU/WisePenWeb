@@ -86,6 +86,9 @@ export function useProfile(scope: number) {
   const client = useQueryClient();
   const query = useQuery({
     ...profileOptions(scope),
+    // 每次进入页面仍重新读取。只在资料明确失效时挂起写入，手动刷新不锁定草稿。
+    staleTime: Infinity,
+    refetchOnMount: 'always',
     enabled: ({ state }) => canAct && !state.error,
   });
   const refreshProfile = React.useCallback(async () => {
@@ -96,12 +99,11 @@ export function useProfile(scope: number) {
 
   React.useEffect(() => {
     function handleVisibility() {
-      if (
-        document.visibilityState === 'visible' &&
-        !profileWrites.has(scope) &&
-        beginBusinessRequest(scope)
-      )
-        void client.fetchQuery(profileOptions(scope)).catch(() => {});
+      if (document.visibilityState !== 'visible') return;
+      // 保留草稿，等身份复查结束后重新读取只读字段。旧的读取不能恢复写权限。
+      const filter = { queryKey: profileQueryKey(scope), exact: true };
+      void client.cancelQueries(filter);
+      void client.invalidateQueries({ ...filter, refetchType: 'none' });
     }
     document.addEventListener('visibilitychange', handleVisibility);
     return () => document.removeEventListener('visibilitychange', handleVisibility);
@@ -183,5 +185,6 @@ export function useProfile(scope: number) {
     }
   }
 
-  return { query, refreshProfile, saveProfile };
+  const canWrite = canAct && !query.isStale && !query.isError;
+  return { query, refreshProfile, saveProfile, canWrite };
 }

@@ -13,7 +13,7 @@ interface CampusPollingOptions {
   userId: string;
   signal: AbortSignal;
   initial?: CampusTask;
-  check: (taskId: string, signal: AbortSignal) => Promise<CampusTask>;
+  check: (taskId: string, signal: AbortSignal) => Promise<CampusTask> | undefined;
   onProgress: (progress: CampusProgress) => void;
 }
 
@@ -86,7 +86,7 @@ export async function pollCampusVerification({
     signal.throwIfAborted();
     if (Date.now() >= expiresAt) return 'expired';
     task = await check(taskId, signal);
-    checked = true;
+    checked = task !== undefined;
   }
 }
 

@@ -80,12 +80,21 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
   const [phase, setPhase] = React.useState<
     'form' | 'registering' | 'signing-in' | 'created' | 'unknown'
   >('form');
+  const entering = phase === 'form' || phase === 'registering';
+  const anonymous = access.status === 'anonymous';
+  const keepForm = anonymous || access.status === 'checking' || access.status === 'error';
 
   React.useLayoutEffect(() => () => request.current?.abort(), []);
-  const shouldBlock = () =>
-    (dirty || agreement) &&
-    !registrationSettled.current &&
-    useSessionStore.getState().access.status === 'anonymous';
+  React.useEffect(() => {
+    function checkBeforeRegistering() {
+      if (document.visibilityState === 'visible')
+        useSessionStore.getState().recheckAnonymousSession();
+    }
+    document.addEventListener('visibilitychange', checkBeforeRegistering);
+    return () => document.removeEventListener('visibilitychange', checkBeforeRegistering);
+  }, []);
+
+  const shouldBlock = () => (dirty || agreement) && !registrationSettled.current && keepForm;
 
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -177,7 +186,11 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
     registrationSettled.current = true;
     if (form.isConnected) newPasswordFields.clear(form);
     const current = useSessionStore.getState();
-    if (current.access !== before.access || current.signingIn) {
+    if (
+      document.visibilityState !== 'visible' ||
+      current.access !== before.access ||
+      current.signingIn
+    ) {
       setPhase('created');
       return;
     }
@@ -195,8 +208,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
     }
   }
 
-  const showForm = (phase === 'form' || phase === 'registering') && access.status === 'anonymous';
-  const pending = phase === 'registering' || signingIn;
+  const pending = phase === 'registering' || signingIn || !anonymous;
   const canRecheck =
     phase === 'created' &&
     (access.status === 'login-unconfirmed' ||
@@ -205,8 +217,9 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
 
   return (
     <PublicAuthCard title="注册">
-      {showForm && (
+      {entering && keepForm && (
         <form
+          hidden={!anonymous}
           method="post"
           noValidate
           aria-busy={pending}
@@ -311,7 +324,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
           </AlertDescription>
         </Alert>
       )}
-      {!showForm && (phase === 'form' || phase === 'registering') && (
+      {entering && !anonymous && (
         <Alert>
           <AlertDescription>
             {access.status === 'authenticated'

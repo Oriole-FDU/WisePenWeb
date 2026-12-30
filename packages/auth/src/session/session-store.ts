@@ -37,10 +37,13 @@ export interface BusinessRequestSession {
   recheckVersion: number;
 }
 
-export type SessionAccess =
-  | { status: 'checking' }
+type AnonymousSession =
   | { status: 'anonymous'; reason: 'initial' | 'logout' | 'credentials-changed' }
-  | { status: 'anonymous'; reason: 'expired'; resumeUserId?: string }
+  | { status: 'anonymous'; reason: 'expired'; resumeUserId?: string };
+
+export type SessionAccess =
+  | { status: 'checking'; anonymous?: AnonymousSession }
+  | AnonymousSession
   | AuthenticatedSession
   | { status: 'restricted'; error: ApiError }
   | { status: 'login-unconfirmed'; error: ApiError }
@@ -58,6 +61,7 @@ interface SessionStore {
   setBroadcast: (broadcast?: (signal: SessionSignal) => void) => void;
   receiveSignal: (signal: SessionSignal) => void;
   becameVisible: () => void;
+  recheckAnonymousSession: () => void;
   completeArrival: (session: AuthenticatedSession) => void;
   beginBusinessRequest: (scope: number) => BusinessRequestSession | undefined;
   recheckBusinessSession: (request: BusinessRequestSession) => void;
@@ -220,6 +224,11 @@ export const useSessionStore = create<SessionStore>((set, get) => {
     const unconfirmedSignOut =
       signOutStatus.status === 'error' && signOutStatus.result === 'unconfirmed';
     if (error.kind === 'unauthorized') {
+      if (access.status === 'checking' && access.anonymous) {
+        // 仍未登录时保留同一次注册的会话引用。收到换号信号会先丢弃它。
+        set({ access: access.anonymous });
+        return;
+      }
       if (identityCheck === 'after-login') {
         updateAccess({ status: 'login-unconfirmed', error });
         clearCurrentUser();
@@ -249,7 +258,7 @@ export const useSessionStore = create<SessionStore>((set, get) => {
   }
 
   function hideIdentity() {
-    if (get().access.status !== 'checking') updateAccess({ status: 'checking' });
+    updateAccess({ status: 'checking' });
     clearCurrentUser();
   }
 
@@ -303,8 +312,25 @@ export const useSessionStore = create<SessionStore>((set, get) => {
     },
     becameVisible() {
       const { access } = get();
-      if (access.status === 'authenticated' && access.recovery?.status !== 'checking')
+      if (!active || frozen || writing) return;
+      // 后台期间 Cookie 可能已更换，旧请求不能确认本次回到前台的身份。
+      if (access.status === 'authenticated') {
+        cancelRead();
+        recheck(access);
+      } else if (access.status === 'checking' && !access.anonymous) {
+        cancelRead();
         void confirmIdentity();
+      }
+    },
+    recheckAnonymousSession() {
+      const { access } = get();
+      if (!active || frozen || writing) return;
+      if (access.status !== 'anonymous' && access.status !== 'checking') return;
+      const anonymous = access.status === 'anonymous' ? access : access.anonymous;
+      if (!anonymous) return;
+      cancelRead();
+      set({ access: { status: 'checking', anonymous } });
+      void confirmIdentity();
     },
     completeArrival(session) {
       if (get().access !== session || previousIdentity?.kind !== 'confirmed') return;

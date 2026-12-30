@@ -198,7 +198,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const language = useLanguage();
   const text = copy[language];
   const canAct = useSessionCanAct();
-  const { query, refreshProfile, saveProfile } = useProfile(scope);
+  const { query, refreshProfile, saveProfile, canWrite } = useProfile(scope);
   const id = React.useId();
   const profile = query.data;
   const mismatched = query.error instanceof ProfileAccountMismatch;
@@ -244,7 +244,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               scope={scope}
               userId={profile.userId}
               returnTo={returnTo}
-              allowStart={!query.error}
+              allowStart={canWrite}
               validateTarget={validateTarget}
               refreshProfile={refreshProfile}
             />
@@ -280,6 +280,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           <ProfileForms
             scope={scope}
             profile={profile}
+            canWrite={canWrite}
             saveProfile={saveProfile}
             refreshProfile={refreshProfile}
           />
@@ -302,7 +303,7 @@ export const BindingOnboardingPage: React.FC<BindingOnboardingPageProps> = ({
   const language = useLanguage();
   const text = copy[language];
   const canAct = useSessionCanAct();
-  const { query, refreshProfile } = useProfile(scope);
+  const { query, refreshProfile, canWrite } = useProfile(scope);
   const profile = query.error instanceof ProfileAccountMismatch ? undefined : query.data;
   const verified = profile?.userStatus === 'NORMAL' && !query.error;
   return (
@@ -317,7 +318,7 @@ export const BindingOnboardingPage: React.FC<BindingOnboardingPageProps> = ({
           scope={scope}
           userId={profile.userId}
           returnTo={returnTo}
-          allowStart={!query.error}
+          allowStart={canWrite}
           validateTarget={validateTarget}
           refreshProfile={refreshProfile}
         />

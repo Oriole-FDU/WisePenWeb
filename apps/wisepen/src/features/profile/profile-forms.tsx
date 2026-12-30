@@ -64,6 +64,7 @@ interface ProfileActivity {
 interface ProfileFormsProps {
   scope: number;
   profile: ProfileDetails;
+  canWrite: boolean;
   saveProfile: (
     group: ProfileGroup,
     patch: ProfilePatch,
@@ -405,6 +406,7 @@ const profileGroups = ['account', 'academic'] as const;
 export const ProfileForms: React.FC<ProfileFormsProps> = ({
   scope,
   profile,
+  canWrite,
   saveProfile,
   refreshProfile,
 }) => {
@@ -421,7 +423,8 @@ export const ProfileForms: React.FC<ProfileFormsProps> = ({
   const dirty = profileGroups.some(
     (group) => assessProfileDraft(group, profile, groups[group].draft).hasChanges
   );
-  const writesPaused = profileGroups.some((group) => Boolean(groups[group].pendingRead));
+  const hasPendingRead = profileGroups.some((group) => Boolean(groups[group].pendingRead));
+  const writesPaused = !canWrite || hasPendingRead;
 
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -487,7 +490,7 @@ export const ProfileForms: React.FC<ProfileFormsProps> = ({
     }
   };
 
-  if (profile.identityType !== 1 && profile.identityType !== 2 && !dirty && !writesPaused)
+  if (profile.identityType !== 1 && profile.identityType !== 2 && !dirty && !hasPendingRead)
     return null;
 
   return (
