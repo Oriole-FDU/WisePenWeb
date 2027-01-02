@@ -130,7 +130,17 @@
 
 .readonly {
   :global(.tiptap) {
+    min-height: 0;
     padding: 0;
+  }
+}
+
+.previewLines {
+  :global(.tiptap) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--rich-text-preview-lines);
   }
 }
 

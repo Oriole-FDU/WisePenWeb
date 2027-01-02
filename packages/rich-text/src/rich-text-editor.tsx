@@ -117,6 +117,7 @@ export interface RichTextEditorProps {
   initialMarkdown?: string;
   onChange: (markdown: string) => void;
   placeholder?: string;
+  previewLines?: number;
   readOnly?: boolean;
 }
 
@@ -532,6 +533,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   initialMarkdown = '',
   onChange,
   placeholder = '输入正文',
+  previewLines,
   readOnly = false,
 }) => {
   const [mode, setMode] = React.useState<EditorMode>('rich');
@@ -780,7 +782,15 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   return (
     <TooltipProvider delay={500}>
-      <div data-readonly={readOnly ? 'true' : undefined} className="@container">
+      <div
+        data-readonly={readOnly ? 'true' : undefined}
+        className="@container"
+        style={
+          previewLines
+            ? ({ '--rich-text-preview-lines': previewLines } as React.CSSProperties)
+            : undefined
+        }
+      >
         <div
           className={
             [
@@ -1070,8 +1080,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
             <EditorContent
               editor={editor}
               className={`${styles.editor} ${readOnly && !hasCardFrame ? styles.readonly : ''} ${
-                showAppendTrigger ? styles.withAppend : ''
-              }`}
+                previewLines ? styles.previewLines : ''
+              } ${showAppendTrigger ? styles.withAppend : ''}`}
             />
             {showAppendTrigger ? (
               <div className="px-4 pb-1">

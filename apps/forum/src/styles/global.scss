@@ -7,5 +7,6 @@
 
 @source '../../../../packages/auth/src';
 @source '../../../../packages/base-components/src';
+@source '../../../../packages/rich-text/src';
 
 @include meta.load-css('@wisepen/base-components/theme.scss');
