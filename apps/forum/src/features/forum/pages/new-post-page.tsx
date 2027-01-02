@@ -10,12 +10,12 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from '@wisepen/base-components/components/native-select';
+import { MediaGallery } from '@wisepen/media';
 import { RichTextEditor } from '@wisepen/rich-text';
-import { Check, FileText, Image as ImageIcon, Save, Send } from 'lucide-react';
+import { Check, FileText, Image as ImageIcon, Save, Send, Video } from 'lucide-react';
 import * as React from 'react';
 import { Link, useSearchParams } from 'react-router';
 
-import { PostAttachments } from '../components/content/post-attachments';
 import { ForumColumn } from '../components/layout/forum-column';
 import { ForumPageHeading } from '../components/layout/forum-page-heading';
 import { formatAttachmentType, formatFileSize } from '../lib/forum-attachments';
@@ -152,6 +152,8 @@ export const NewPostPage: React.FC = () => {
                   >
                     {attachment.kind === 'image' ? (
                       <ImageIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                    ) : attachment.kind === 'video' ? (
+                      <Video aria-hidden="true" className="size-3.5 shrink-0" />
                     ) : (
                       <FileText aria-hidden="true" className="size-3.5 shrink-0" />
                     )}
@@ -247,6 +249,13 @@ export const NewPostPage: React.FC = () => {
             />
             <FieldError id="new-post-title-error">{errors.title}</FieldError>
           </Field>
+          <MediaGallery
+            initialItems={initialDraft?.attachments ?? []}
+            onChange={(nextItems) => {
+              setAttachments(nextItems);
+              setDraftSaved(false);
+            }}
+          />
           <Field className="gap-2" data-invalid={Boolean(errors.body)}>
             <FieldLabel htmlFor="new-post-body">正文</FieldLabel>
             <RichTextEditor
@@ -258,13 +267,6 @@ export const NewPostPage: React.FC = () => {
                 setMarkdown(nextMarkdown);
                 setDraftSaved(false);
                 clearFieldError('body');
-              }}
-            />
-            <PostAttachments
-              initialAttachments={initialDraft?.attachments ?? []}
-              onChange={(nextAttachments) => {
-                setAttachments(nextAttachments);
-                setDraftSaved(false);
               }}
             />
             <FieldError id="new-post-body-error">{errors.body}</FieldError>

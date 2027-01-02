@@ -5,6 +5,7 @@
   "dependencies": {
     "@wisepen/auth": "workspace:*",
     "@wisepen/base-components": "workspace:*",
+    "@wisepen/media": "workspace:*",
     "@wisepen/rich-text": "workspace:*",
     "cn": "^0.5.2",
     "lucide-react": "^1.85.0",
