@@ -449,18 +449,6 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
               </span>
             </button>
           </li>
-          {[0, 1].map((slot) => (
-            <li key={slot} aria-hidden="true" className="min-w-0">
-              <div className="flex w-full flex-col overflow-hidden rounded-[10px] border border-dashed border-border/60 bg-neutral-50/30 text-muted-foreground/35">
-                <span className="flex aspect-video w-full items-center justify-center">
-                  <ImageIcon className="size-5" />
-                </span>
-                <span className="flex h-8 w-full items-center border-t border-border/60 px-2">
-                  <span className="h-1.5 w-14 rounded-full bg-muted" />
-                </span>
-              </div>
-            </li>
-          ))}
         </ul>
       ) : mode === 'preview' ? (
         <Carousel
