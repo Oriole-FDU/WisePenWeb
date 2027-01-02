@@ -45,7 +45,8 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
     >
       <DialogContent
         showCloseButton={false}
-        className="fixed top-0 right-0 bottom-0 left-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 items-center justify-center gap-0 rounded-none border-0 bg-black p-0 text-white ring-0 outline-none sm:max-w-none"
+        overlayClassName="bg-black/50 supports-backdrop-filter:backdrop-blur-none"
+        className="fixed top-0 right-0 bottom-0 left-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 items-center justify-center gap-0 rounded-none border-0 bg-transparent p-0 text-white ring-0 outline-none sm:max-w-none"
         onKeyDown={(event) => {
           if (event.target instanceof HTMLVideoElement) return;
           if (event.key === 'ArrowLeft') {
@@ -78,26 +79,30 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
 
         {hasMultipleItems && (
           <>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-lg"
-              aria-label="上一张"
-              className="absolute top-1/2 left-4 z-30 -translate-y-1/2 rounded-full bg-black/55 text-white hover:bg-black/80 hover:text-white"
-              onClick={() => goToOffset(-1)}
-            >
-              <ChevronLeft aria-hidden="true" className="size-6" />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-lg"
-              aria-label="下一张"
-              className="absolute top-1/2 right-4 z-30 -translate-y-1/2 rounded-full bg-black/55 text-white hover:bg-black/80 hover:text-white"
-              onClick={() => goToOffset(1)}
-            >
-              <ChevronRight aria-hidden="true" className="size-6" />
-            </Button>
+            <div className="absolute top-1/2 left-4 z-30 -translate-y-1/2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-lg"
+                aria-label="上一张"
+                className="rounded-full bg-black/55 text-white hover:bg-black/80 hover:text-white"
+                onClick={() => goToOffset(-1)}
+              >
+                <ChevronLeft aria-hidden="true" className="size-6" />
+              </Button>
+            </div>
+            <div className="absolute top-1/2 right-4 z-30 -translate-y-1/2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-lg"
+                aria-label="下一张"
+                className="rounded-full bg-black/55 text-white hover:bg-black/80 hover:text-white"
+                onClick={() => goToOffset(1)}
+              >
+                <ChevronRight aria-hidden="true" className="size-6" />
+              </Button>
+            </div>
           </>
         )}
 
