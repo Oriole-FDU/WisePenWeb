@@ -45,7 +45,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
     >
       <DialogContent
         showCloseButton={false}
-        overlayClassName="bg-black/50 supports-backdrop-filter:backdrop-blur-none"
+        overlayClassName="bg-black/70 supports-backdrop-filter:backdrop-blur-none"
         className="fixed top-0 right-0 bottom-0 left-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 items-center justify-center gap-0 rounded-none border-0 bg-transparent p-0 text-white ring-0 outline-none sm:max-w-none"
         onKeyDown={(event) => {
           if (event.target instanceof HTMLVideoElement) return;
