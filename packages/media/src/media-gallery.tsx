@@ -28,8 +28,14 @@ import {
 import { FieldTitle } from '@wisepen/base-components/components/field';
 import { createToastManager, Toaster } from '@wisepen/base-components/components/toast';
 import { ToggleGroup, ToggleGroupItem } from '@wisepen/base-components/components/toggle-group';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@wisepen/base-components/components/tooltip';
 import { cn } from 'cn';
-import { Image as ImageIcon, ImagePlus, Video } from 'lucide-react';
+import { Image as ImageIcon, ImagePlus, Info, Video } from 'lucide-react';
 import * as React from 'react';
 
 import { MediaAttachmentCard, type MediaAttachmentStatus } from './media-attachment';
@@ -380,6 +386,24 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
       <div className="flex min-h-5 items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <FieldTitle id={headingId}>图片或视频</FieldTitle>
+          <TooltipProvider delay={300}>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    aria-label="拖拽图片以排序"
+                    className="inline-flex size-5 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                  />
+                }
+              >
+                <Info aria-hidden="true" className="size-3.5" />
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={4}>
+                拖拽图片以排序
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
           <span
             aria-live="polite"
             className="text-xs tabular-nums text-muted-foreground"
