@@ -194,14 +194,6 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
           </output>
         )}
       </div>
-      <span className="flex h-8 w-full min-w-0 items-center border-t border-border px-2">
-        <span
-          title={item.name}
-          className="block min-w-0 truncate text-xs font-medium text-foreground"
-        >
-          {item.name}
-        </span>
-      </span>
     </Attachment>
   );
 };

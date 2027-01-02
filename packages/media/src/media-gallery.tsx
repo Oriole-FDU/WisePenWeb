@@ -131,10 +131,9 @@ const SortableGalleryItem: React.FC<SortableGalleryItemProps> = ({
       {isDragging && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex flex-col overflow-hidden rounded-[10px] border border-dashed bg-neutral-50/60"
+          className="pointer-events-none absolute inset-0 overflow-hidden rounded-[10px] border border-dashed bg-neutral-50/60"
         >
           <span className="aspect-video w-full" />
-          <span className="h-8 w-full" />
         </div>
       )}
     </li>
@@ -444,9 +443,6 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
                   <ImagePlus aria-hidden="true" className="size-4" />
                 </span>
               </span>
-              <span className="flex h-8 w-full items-center border-t border-border px-2 text-left text-xs font-medium">
-                添加
-              </span>
             </button>
           </li>
         </ul>
@@ -454,7 +450,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
         <Carousel
           opts={{ align: 'start', loop: items.length > 1 }}
           aria-label="图片或视频预览"
-          className="overflow-hidden rounded-[10px] border bg-neutral-950"
+          className="group/media-preview overflow-hidden rounded-[10px] border bg-neutral-950"
         >
           <CarouselContent className="ml-0">
             {items.map((item) => (
@@ -496,14 +492,14 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
             variant="secondary"
             size="icon"
             aria-label="上一张"
-            className="left-3 border-0 bg-black/55 text-white shadow-sm hover:bg-black/75 hover:text-white"
+            className="pointer-events-none left-3 border-0 bg-black/55 text-white opacity-0 shadow-sm transition-opacity duration-150 hover:bg-black/75 hover:text-white group-focus-within/media-preview:pointer-events-auto group-focus-within/media-preview:opacity-100 group-hover/media-preview:pointer-events-auto group-hover/media-preview:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 motion-reduce:transition-none"
           />
           <CarouselNext
             type="button"
             variant="secondary"
             size="icon"
             aria-label="下一张"
-            className="right-3 border-0 bg-black/55 text-white shadow-sm hover:bg-black/75 hover:text-white"
+            className="pointer-events-none right-3 border-0 bg-black/55 text-white opacity-0 shadow-sm transition-opacity duration-150 hover:bg-black/75 hover:text-white group-focus-within/media-preview:pointer-events-auto group-focus-within/media-preview:opacity-100 group-hover/media-preview:pointer-events-auto group-hover/media-preview:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 motion-reduce:transition-none"
           />
         </Carousel>
       ) : (
@@ -539,9 +535,6 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
                       <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-foreground/70 transition-colors group-hover:bg-background">
                         <ImagePlus aria-hidden="true" className="size-4" />
                       </span>
-                    </span>
-                    <span className="flex h-8 w-full items-center border-t border-border px-2 text-left text-xs font-medium">
-                      添加
                     </span>
                   </button>
                 </li>
