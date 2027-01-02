@@ -272,10 +272,10 @@ export const NewPostPage: React.FC = () => {
         </FieldGroup>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           {draftSaved && (
-            <span role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <output className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Check aria-hidden="true" className="size-3.5" />
               草稿已保存
-            </span>
+            </output>
           )}
           <div className="ml-auto flex items-center gap-2">
             <Button
