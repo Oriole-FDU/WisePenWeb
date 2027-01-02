@@ -5,7 +5,15 @@ import {
 } from '@wisepen/base-components/components/attachment';
 import { Spinner } from '@wisepen/base-components/components/spinner';
 import { cn } from 'cn';
-import { FileText, GripVertical, Image as ImageIcon, Play, RotateCw, Video, X } from 'lucide-react';
+import {
+  FileText,
+  GripVertical,
+  Image as ImageIcon,
+  Play,
+  RotateCw,
+  Trash2,
+  Video,
+} from 'lucide-react';
 import type * as React from 'react';
 
 import type { MediaItem } from './media-item';
@@ -45,7 +53,7 @@ function getStatusLabel(status: MediaAttachmentStatus): string {
 }
 
 function formatOrder(index: number): string {
-  return String(index + 1).padStart(2, '0');
+  return String(index + 1);
 }
 
 function stopSortableActivation(event: React.SyntheticEvent) {
@@ -133,10 +141,12 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-2 left-2 z-20 inline-flex items-center gap-1 rounded-md bg-background/90 px-1.5 py-1 text-[11px] leading-none font-medium text-foreground shadow-sm backdrop-blur-sm"
+        className="pointer-events-none absolute top-2 left-2 z-20 inline-flex h-5 items-center justify-center gap-1 rounded-md bg-neutral-950/60 px-1.5 text-[11px] leading-none font-medium text-white"
       >
-        {sortable && <GripVertical className="size-3.5 text-muted-foreground" />}
-        {formatOrder(index)}
+        {sortable && <GripVertical aria-hidden="true" className="size-3 text-white/70" />}
+        <span className="flex h-5 items-center tabular-nums leading-none">
+          {formatOrder(index)}
+        </span>
       </span>
       {hasActions && (
         <AttachmentActions className="top-2 right-2 gap-1">
@@ -144,7 +154,7 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
             <AttachmentAction
               type="button"
               size="xs"
-              className="bg-background/90 shadow-sm backdrop-blur-sm hover:bg-background"
+              className="bg-background/85 text-muted-foreground hover:bg-background hover:text-foreground"
               aria-label={`重试上传 ${item.name}`}
               title="重试"
               onMouseDown={stopSortableActivation}
@@ -159,7 +169,7 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
             <AttachmentAction
               type="button"
               size="xs"
-              className="bg-background/90 shadow-sm backdrop-blur-sm hover:bg-background"
+              className="bg-background/85 text-muted-foreground hover:bg-background hover:text-foreground"
               aria-label={`重新选择 ${item.name}`}
               title="重新选择"
               onMouseDown={stopSortableActivation}
@@ -174,7 +184,8 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
             <AttachmentAction
               type="button"
               size="xs"
-              className="bg-background/90 shadow-sm backdrop-blur-sm hover:bg-background"
+              variant="destructive"
+              className="shadow-none backdrop-blur-sm"
               aria-label={`删除 ${item.name}`}
               title="删除"
               onMouseDown={stopSortableActivation}
@@ -182,7 +193,7 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
               onKeyDown={stopSortableActivation}
               onClick={() => onRemove(item)}
             >
-              <X aria-hidden="true" />
+              <Trash2 aria-hidden="true" />
             </AttachmentAction>
           )}
         </AttachmentActions>
@@ -199,7 +210,7 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
           </output>
         )}
       </div>
-      <span className="flex h-8 w-full min-w-0 items-center px-2">
+      <span className="flex h-8 w-full min-w-0 items-center border-t border-border px-2">
         <span
           title={item.name}
           className="block min-w-0 truncate text-xs font-medium text-foreground"
