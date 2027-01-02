@@ -5,15 +5,7 @@ import {
 } from '@wisepen/base-components/components/attachment';
 import { Spinner } from '@wisepen/base-components/components/spinner';
 import { cn } from 'cn';
-import {
-  FileText,
-  GripVertical,
-  Image as ImageIcon,
-  Play,
-  RotateCw,
-  Trash2,
-  Video,
-} from 'lucide-react';
+import { FileText, Image as ImageIcon, Play, RotateCw, Trash2, Video } from 'lucide-react';
 import type * as React from 'react';
 
 import type { MediaItem } from './media-item';
@@ -140,20 +132,17 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-2 left-2 z-20 inline-flex h-5 items-center justify-center gap-1 rounded-md bg-neutral-950/60 px-1.5 text-[11px] leading-none font-medium text-white"
+        className="pointer-events-none absolute top-3 left-3 z-20 inline-flex size-6 items-center justify-center rounded-md bg-neutral-950/60 text-[11px] leading-none font-medium text-white"
       >
-        {sortable && <GripVertical aria-hidden="true" className="size-3 text-white/70" />}
-        <span className="flex h-5 items-center tabular-nums leading-none">
-          {formatOrder(index)}
-        </span>
+        <span className="translate-x-px">{formatOrder(index)}</span>
       </span>
       {hasActions && (
-        <AttachmentActions className="top-2 right-2 gap-1">
+        <AttachmentActions className="gap-1">
           {status === 'failed' && onRetry && (
             <AttachmentAction
               type="button"
               variant="outline"
-              className="text-muted-foreground hover:text-foreground"
+              className="size-6 rounded-md text-muted-foreground hover:text-foreground"
               aria-label={`重试上传 ${item.name}`}
               onMouseDown={stopSortableActivation}
               onTouchStart={stopSortableActivation}
@@ -167,7 +156,7 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
             <AttachmentAction
               type="button"
               variant="outline"
-              className="text-muted-foreground hover:text-foreground"
+              className="size-6 rounded-md text-muted-foreground hover:text-foreground"
               aria-label={`重新选择 ${item.name}`}
               onMouseDown={stopSortableActivation}
               onTouchStart={stopSortableActivation}
@@ -180,8 +169,8 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
           {onRemove && (
             <AttachmentAction
               type="button"
-              variant="outline"
-              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+              variant="ghost"
+              className="pointer-events-none size-6 rounded-md bg-neutral-950/60 text-destructive opacity-0 transition-opacity duration-150 group-hover/attachment:pointer-events-auto group-hover/attachment:opacity-100 hover:bg-neutral-950/75 hover:text-destructive focus-visible:pointer-events-auto focus-visible:opacity-100 motion-reduce:transition-none"
               aria-label={`删除 ${item.name}`}
               onMouseDown={stopSortableActivation}
               onTouchStart={stopSortableActivation}
