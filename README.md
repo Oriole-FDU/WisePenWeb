@@ -29,7 +29,7 @@ pnpm start
 | [开发指南](docs/DEVELOPMENT.md) | 查找代码目录、模块边界、React 写法、测试和构建命令 |
 | [论坛界面设计规范](apps/forum/DESIGN.md) | 核对论坛页面的布局、用色、文案和交互反馈 |
 | [基础组件指南](packages/base-components/docs/COMPONENTS.md) | 选择组件层级，维护 shadcn/ui 源码，用 `pnpm storybook` 预览基础组件 |
-| [富文本编辑器包](packages/rich-text/README.md) | 查看共用的正文编辑能力、职责边界和[验收标准](packages/rich-text/docs/ACCEPTANCE.md) |
+| [富文本编辑器包](packages/rich-text/README.md) | 查看共用的正文编辑能力、职责边界和[后续 TODO](packages/rich-text/docs/TODO.md) |
 | [贡献指南](CONTRIBUTING.md) | 准备提交、选择验证范围和发起 Pull Request |
 
 ## 许可证
