@@ -35,6 +35,7 @@ import {
   EmptyTitle,
 } from '@wisepen/base-components/components/empty';
 import { FieldTitle } from '@wisepen/base-components/components/field';
+import { createToastManager, Toaster } from '@wisepen/base-components/components/toast';
 import { ToggleGroup, ToggleGroupItem } from '@wisepen/base-components/components/toggle-group';
 import { cn } from 'cn';
 import { Image as ImageIcon, ImagePlus, Images, Video } from 'lucide-react';
@@ -167,6 +168,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
   defaultMode = 'edit',
 }) => {
   const headingId = React.useId();
+  const toastManager = React.useMemo(() => createToastManager(), []);
   const limit = Number.isFinite(maxItems) ? Math.max(1, Math.floor(maxItems)) : 9;
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
@@ -182,7 +184,6 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
     }))
   );
   const [activeId, setActiveId] = React.useState<string | null>(null);
-  const [limitMessage, setLimitMessage] = React.useState<string | null>(null);
   const [mode, setMode] = React.useState<MediaMode>(() =>
     initialItems.length > 0 ? defaultMode : 'edit'
   );
@@ -211,6 +212,15 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
     itemsRef.current = nextItems;
     setItems(nextItems);
     if (notify) onChange?.(toMediaItems(nextItems));
+  }
+
+  function showLimitToast() {
+    toastManager.add({
+      id: 'media-gallery-limit',
+      title: `最多添加 ${limit} 个图片或视频`,
+      type: 'warning',
+      timeout: 4000,
+    });
   }
 
   function clearUploadTimer(id: string) {
@@ -271,12 +281,12 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
     const currentItems = itemsRef.current;
     const remaining = limit - currentItems.length;
     if (remaining <= 0) {
-      setLimitMessage(`最多添加 ${limit} 个图片或视频`);
+      showLimitToast();
       return;
     }
 
     const acceptedFiles = mediaFiles.slice(0, remaining);
-    setLimitMessage(mediaFiles.length > remaining ? `最多添加 ${limit} 个图片或视频` : null);
+    if (mediaFiles.length > remaining) showLimitToast();
     const additions = acceptedFiles.map((file) => buildRuntimeItem(file));
     commitItems([...currentItems, ...additions]);
     setMode('edit');
@@ -325,7 +335,6 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
     releaseObjectUrl(item.id, item.previewUrl);
     const next = itemsRef.current.filter((current) => current.id !== item.id);
     commitItems(next);
-    setLimitMessage(null);
     if (next.length === 0) setMode('edit');
   }
 
@@ -557,11 +566,11 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
         </DndContext>
       )}
 
-      {limitMessage && (
-        <p role="alert" className="m-0 text-xs text-destructive">
-          {limitMessage}
-        </p>
-      )}
+      <Toaster
+        toastManager={toastManager}
+        position="top"
+        viewportClassName="top-4 bottom-auto sm:top-4 sm:bottom-auto"
+      />
     </fieldset>
   );
 };
