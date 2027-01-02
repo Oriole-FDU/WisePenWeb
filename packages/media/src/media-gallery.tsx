@@ -40,6 +40,7 @@ import * as React from 'react';
 
 import { MediaAttachmentCard, type MediaAttachmentStatus } from './media-attachment';
 import { createMediaId, getMediaKind, type MediaItem, type MediaMode } from './media-item';
+import { MediaLightbox } from './media-lightbox';
 
 interface RuntimeMediaItem extends MediaItem {
   previewUrl: string | null;
@@ -51,6 +52,7 @@ interface SortableGalleryItemProps {
   disabled: boolean;
   index: number;
   item: RuntimeMediaItem;
+  onOpen: (item: RuntimeMediaItem) => void;
   onRemove: (item: RuntimeMediaItem) => void;
   onReselect: (item: RuntimeMediaItem) => void;
   onRetry: (item: RuntimeMediaItem) => void;
@@ -98,6 +100,7 @@ const SortableGalleryItem: React.FC<SortableGalleryItemProps> = ({
   disabled,
   index,
   item,
+  onOpen,
   onRemove,
   onReselect,
   onRetry,
@@ -130,6 +133,7 @@ const SortableGalleryItem: React.FC<SortableGalleryItemProps> = ({
         status={item.status}
         dragging={isDragging}
         sortable={!disabled}
+        onOpen={() => onOpen(item)}
         onRemove={() => onRemove(item)}
         onReselect={() => onReselect(item)}
         onRetry={() => onRetry(item)}
@@ -180,10 +184,12 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
     }))
   );
   const [activeId, setActiveId] = React.useState<string | null>(null);
+  const [lightboxIndex, setLightboxIndex] = React.useState<number | null>(null);
   const [mode, setMode] = React.useState<MediaMode>(() =>
     initialItems.length > 0 ? defaultMode : 'edit'
   );
   const itemsRef = React.useRef(items);
+  const ignoreOpenUntilRef = React.useRef(0);
   const mediaInputRef = React.useRef<HTMLInputElement>(null);
   const replaceIdRef = React.useRef<string | null>(null);
   const objectUrlsRef = React.useRef(new Map<string, string>());
@@ -217,6 +223,17 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
       type: 'warning',
       timeout: 4000,
     });
+  }
+
+  function openLightbox(index: number) {
+    if (Date.now() < ignoreOpenUntilRef.current) return;
+    if (index < 0 || index >= itemsRef.current.length) return;
+    setLightboxIndex(index);
+  }
+
+  function openLightboxByItemId(itemId: string) {
+    const index = itemsRef.current.findIndex((item) => item.id === itemId);
+    if (index >= 0) openLightbox(index);
   }
 
   function clearUploadTimer(id: string) {
@@ -352,15 +369,18 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
     const [nextMode] = values;
     if (nextMode === 'edit' || nextMode === 'preview') {
       setActiveId(null);
+      setLightboxIndex(null);
       setMode(nextMode);
     }
   }
 
   function handleDragStart(event: DragStartEvent) {
+    ignoreOpenUntilRef.current = 0;
     setActiveId(String(event.active.id));
   }
 
   function handleDragEnd(event: DragEndEvent) {
+    ignoreOpenUntilRef.current = Date.now() + 150;
     setActiveId(null);
     const { active, over } = event;
     if (!over || active.id === over.id) return;
@@ -373,6 +393,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
   }
 
   function handleDragCancel() {
+    ignoreOpenUntilRef.current = Date.now() + 150;
     setActiveId(null);
   }
 
@@ -477,15 +498,23 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
           className="group/media-preview overflow-hidden rounded-[10px] border bg-neutral-950"
         >
           <CarouselContent className="ml-0">
-            {items.map((item) => (
+            {items.map((item, index) => (
               <CarouselItem key={item.id} className="pl-0">
                 <div className="flex aspect-video w-full items-center justify-center overflow-hidden bg-neutral-950">
                   {item.kind === 'image' && item.previewUrl ? (
-                    <img
-                      src={item.previewUrl}
-                      alt={item.name}
-                      className="size-full object-contain"
-                    />
+                    <button
+                      type="button"
+                      aria-label={`全屏查看 ${item.name}`}
+                      className="flex size-full cursor-zoom-in items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      onClick={() => openLightbox(index)}
+                    >
+                      <img
+                        src={item.previewUrl}
+                        alt={item.name}
+                        draggable={false}
+                        className="size-full object-contain"
+                      />
+                    </button>
                   ) : item.kind === 'video' && item.previewUrl ? (
                     <video
                       src={item.previewUrl}
@@ -542,6 +571,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
                   item={item}
                   index={index}
                   disabled={items.length <= 1}
+                  onOpen={(target) => openLightboxByItemId(target.id)}
                   onRemove={removeAttachment}
                   onReselect={(target) => openPicker(target.id)}
                   onRetry={retryAttachment}
@@ -579,6 +609,12 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
       )}
 
       <Toaster toastManager={toastManager} />
+      <MediaLightbox
+        items={items}
+        index={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onIndexChange={setLightboxIndex}
+      />
     </fieldset>
   );
 };

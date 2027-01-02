@@ -11,3 +11,4 @@ export {
   type MediaKind,
   type MediaMode,
 } from './media-item';
+export { MediaLightbox, type MediaLightboxProps } from './media-lightbox';

@@ -20,6 +20,7 @@ export interface MediaAttachmentCardProps {
   interactive?: boolean;
   sortable?: boolean;
   className?: string;
+  onOpen?: (item: MediaItem) => void;
   onRemove?: (item: MediaItem) => void;
   onRetry?: (item: MediaItem) => void;
   onReselect?: (item: MediaItem) => void;
@@ -108,6 +109,7 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
   interactive = true,
   sortable = false,
   className,
+  onOpen,
   onRemove,
   onRetry,
   onReselect,
@@ -116,6 +118,20 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
   const hasActions =
     interactive &&
     ((status === 'failed' && onRetry) || (status === 'needs-reselect' && onReselect) || onRemove);
+  const media = (
+    <>
+      <MediaThumbnail item={item} />
+      {statusLabel && (
+        <output
+          aria-live="polite"
+          className="absolute inset-0 z-10 flex items-center justify-center gap-1.5 bg-background/72 text-xs font-medium text-foreground backdrop-blur-[1px]"
+        >
+          {status === 'uploading' && <Spinner aria-hidden="true" className="size-3.5" />}
+          {statusLabel}
+        </output>
+      )}
+    </>
+  );
 
   return (
     <Attachment
@@ -182,18 +198,18 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
           )}
         </AttachmentActions>
       )}
-      <div className="relative aspect-video w-full overflow-hidden bg-neutral-100">
-        <MediaThumbnail item={item} />
-        {statusLabel && (
-          <output
-            aria-live="polite"
-            className="absolute inset-0 z-10 flex items-center justify-center gap-1.5 bg-background/72 text-xs font-medium text-foreground backdrop-blur-[1px]"
-          >
-            {status === 'uploading' && <Spinner aria-hidden="true" className="size-3.5" />}
-            {statusLabel}
-          </output>
-        )}
-      </div>
+      {onOpen ? (
+        <button
+          type="button"
+          aria-label={`全屏查看 ${item.name}`}
+          className="relative block aspect-video w-full cursor-zoom-in overflow-hidden bg-neutral-100 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          onClick={() => onOpen(item)}
+        >
+          {media}
+        </button>
+      ) : (
+        <div className="relative aspect-video w-full overflow-hidden bg-neutral-100">{media}</div>
+      )}
     </Attachment>
   );
 };
