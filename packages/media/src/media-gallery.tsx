@@ -566,11 +566,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
         </DndContext>
       )}
 
-      <Toaster
-        toastManager={toastManager}
-        position="top"
-        viewportClassName="top-4 bottom-auto sm:top-4 sm:bottom-auto"
-      />
+      <Toaster toastManager={toastManager} />
     </fieldset>
   );
 };

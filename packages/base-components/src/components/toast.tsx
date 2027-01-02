@@ -32,17 +32,12 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
   )
 }
 
-function Toast({
-  className,
-  position = "bottom",
-  ...props
-}: ToastPrimitive.Root.Props & { position?: "bottom" | "top" }) {
+function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
   return (
     <ToastPrimitive.Root
       data-slot="toast"
       className={cn(
         "group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl border bg-popover text-popover-foreground shadow-lg will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        position === "top" && "top-0 bottom-auto",
         "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
         "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
         "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
@@ -186,11 +181,11 @@ function ToastIcon({ type }: { type: string | undefined }) {
   )
 }
 
-function ToastList({ position = "bottom" }: { position?: "bottom" | "top" }) {
+function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager()
 
   return toasts.map((toastItem) => (
-    <Toast key={toastItem.id} toast={toastItem} position={position}>
+    <Toast key={toastItem.id} toast={toastItem}>
       <ToastContent>
         <ToastIcon type={toastItem.type} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -207,19 +202,14 @@ function ToastList({ position = "bottom" }: { position?: "bottom" | "top" }) {
 function Toaster({
   children,
   toastManager = toast,
-  position = "bottom",
-  viewportClassName,
   ...props
-}: ToastPrimitive.Provider.Props & {
-  position?: "bottom" | "top"
-  viewportClassName?: string
-}) {
+}: ToastPrimitive.Provider.Props) {
   return (
     <ToastProvider toastManager={toastManager} {...props}>
       {children}
       <ToastPortal>
-        <ToastViewport className={viewportClassName}>
-          <ToastList position={position} />
+        <ToastViewport>
+          <ToastList />
         </ToastViewport>
       </ToastPortal>
     </ToastProvider>
