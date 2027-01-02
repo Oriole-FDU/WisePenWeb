@@ -58,6 +58,7 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 | [`packages/auth/`](../packages/auth/) | 应用挂载、登录与会话、同源请求、路由保护和登录后回跳 |
 | [`packages/base-components/`](../packages/base-components/) | 共用基础组件、主题及 [Storybook 配置和示例](../packages/base-components/docs/COMPONENTS.md#storybook) |
 | [`packages/bff/`](../packages/bff/) | 浏览器内运行的私有 TypeScript 包，定义产品接口并适配现有后端 |
+| [`packages/media/`](../packages/media/) | 共用媒体图集、附件卡片、拖拽排序和媒体预览，供发帖编辑器组合使用 |
 | [`packages/rich-text/`](../packages/rich-text/) | 共用的正文富文本编辑、内容转换和后续只读渲染能力 |
 | [`configs/`](../configs/) | [应用清单](../configs/apps.mjs)、[共享 Rspack 配置](../configs/rspack.mjs)和 Oxlint 本地插件 |
 
@@ -74,6 +75,7 @@ Node.js 版本由 [`.nvmrc`](../.nvmrc) 指定，pnpm 版本由 [`package.json`]
 | `components/`、`hooks/`、`lib/` 等共用目录 | 共用代码不能依赖应用层或 `features/`。 |
 | `src/apis/`、`src/utils/`、`features/<name>/apis/`、`api.ts` 和 `*-api.ts` | 应用和登录包中的这些模块保持纯 TypeScript，不能引用 `react`、`react-dom` 或其子路径。旧写法 `*Api.ts` 也受此限制。 |
 | `packages/rich-text/` | 可以使用基础组件、富文本引擎和通用图标；不能依赖应用、登录包、BFF、路由或业务存储。应用只从 `@wisepen/rich-text` 公开入口导入。 |
+| `packages/media/` | 可以使用基础组件、媒体拖拽库和通用图标；不能依赖应用、登录包、BFF、路由或业务存储。应用只从 `@wisepen/media` 公开入口导入。 |
 
 两个应用只通过 `@wisepen/auth` 使用登录和会话功能。相对路径、`@/` 和包子路径都不能绕过公开入口访问登录包的目录、源码或索引文件。
 

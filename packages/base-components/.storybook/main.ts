@@ -6,6 +6,7 @@ import type { StorybookConfig } from 'storybook-react-rsbuild';
 const config: StorybookConfig = {
   stories: [
     '../src/stories/**/*.stories.@(ts|tsx)',
+    '../../media/src/stories/**/*.stories.@(ts|tsx)',
     '../../rich-text/src/stories/**/*.stories.@(ts|tsx)',
   ],
   framework: 'storybook-react-rsbuild',

@@ -1,16 +1,6 @@
-import type { PostAttachment, PostAttachmentKind } from '../types/forum-post';
+import { getMediaKind } from '@wisepen/media';
 
-const IMAGE_EXTENSION_PATTERN = /\.(?:avif|bmp|gif|heic|jpe?g|png|svg|webp)$/i;
-let attachmentSequence = 0;
-
-export function createAttachmentId(): string {
-  attachmentSequence += 1;
-  return `attachment-${Date.now()}-${attachmentSequence}`;
-}
-
-export function getAttachmentKind(name: string, type: string): PostAttachmentKind {
-  return type.startsWith('image/') || IMAGE_EXTENSION_PATTERN.test(name) ? 'image' : 'file';
-}
+import type { PostAttachment } from '../types/forum-post';
 
 export function parsePostAttachment(value: unknown): PostAttachment | null {
   if (value === null || typeof value !== 'object') return null;
@@ -30,9 +20,9 @@ export function parsePostAttachment(value: unknown): PostAttachment | null {
   }
 
   const kind =
-    candidate.kind === 'image' || candidate.kind === 'file'
+    candidate.kind === 'image' || candidate.kind === 'video' || candidate.kind === 'file'
       ? candidate.kind
-      : getAttachmentKind(candidate.name, candidate.type);
+      : getMediaKind(candidate.name, candidate.type);
 
   return {
     id: candidate.id,

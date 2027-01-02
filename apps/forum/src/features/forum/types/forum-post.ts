@@ -1,3 +1,5 @@
+import type { MediaItem } from '@wisepen/media';
+
 import type { ForumCommunityId } from './forum-community';
 
 export interface ForumPostStats {
@@ -15,15 +17,7 @@ export interface ForumPost {
   stats: ForumPostStats;
 }
 
-export type PostAttachmentKind = 'image' | 'file';
-
-export interface PostAttachment {
-  id: string;
-  name: string;
-  type: string;
-  size: number;
-  kind: PostAttachmentKind;
-}
+export type PostAttachment = MediaItem;
 
 export interface LocalForumPost {
   id: string;
