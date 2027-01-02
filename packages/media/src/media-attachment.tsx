@@ -131,7 +131,6 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
       size="sm"
       orientation="vertical"
       aria-label={`${index + 1}. ${item.name}`}
-      title={sortable ? '拖动调整顺序' : undefined}
       className={cn(
         'w-full gap-0 overflow-hidden rounded-[10px] border bg-card p-0 select-none',
         sortable && 'touch-manipulation',
@@ -153,10 +152,9 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
           {status === 'failed' && onRetry && (
             <AttachmentAction
               type="button"
-              size="xs"
-              className="bg-background/85 text-muted-foreground hover:bg-background hover:text-foreground"
+              variant="outline"
+              className="text-muted-foreground hover:text-foreground"
               aria-label={`重试上传 ${item.name}`}
-              title="重试"
               onMouseDown={stopSortableActivation}
               onTouchStart={stopSortableActivation}
               onKeyDown={stopSortableActivation}
@@ -168,10 +166,9 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
           {status === 'needs-reselect' && onReselect && (
             <AttachmentAction
               type="button"
-              size="xs"
-              className="bg-background/85 text-muted-foreground hover:bg-background hover:text-foreground"
+              variant="outline"
+              className="text-muted-foreground hover:text-foreground"
               aria-label={`重新选择 ${item.name}`}
-              title="重新选择"
               onMouseDown={stopSortableActivation}
               onTouchStart={stopSortableActivation}
               onKeyDown={stopSortableActivation}
@@ -183,11 +180,9 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
           {onRemove && (
             <AttachmentAction
               type="button"
-              size="xs"
-              variant="destructive"
-              className="shadow-none backdrop-blur-sm"
+              variant="outline"
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               aria-label={`删除 ${item.name}`}
-              title="删除"
               onMouseDown={stopSortableActivation}
               onTouchStart={stopSortableActivation}
               onKeyDown={stopSortableActivation}
