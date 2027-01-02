@@ -18,7 +18,6 @@ import {
   useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Button } from '@wisepen/base-components/components/button';
 import {
   Carousel,
   CarouselContent,
@@ -26,19 +25,11 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@wisepen/base-components/components/carousel';
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@wisepen/base-components/components/empty';
 import { FieldTitle } from '@wisepen/base-components/components/field';
 import { createToastManager, Toaster } from '@wisepen/base-components/components/toast';
 import { ToggleGroup, ToggleGroupItem } from '@wisepen/base-components/components/toggle-group';
 import { cn } from 'cn';
-import { Image as ImageIcon, ImagePlus, Images, Video } from 'lucide-react';
+import { Image as ImageIcon, ImagePlus, Video } from 'lucide-react';
 import * as React from 'react';
 
 import { MediaAttachmentCard, type MediaAttachmentStatus } from './media-attachment';
@@ -440,21 +431,37 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
       />
 
       {!hasItems ? (
-        <Empty className="min-h-40 gap-3 rounded-[10px] border border-dashed bg-neutral-50/60 p-4">
-          <EmptyHeader className="max-w-none gap-1">
-            <EmptyMedia variant="icon" className="mb-1">
-              <Images aria-hidden="true" />
-            </EmptyMedia>
-            <EmptyTitle>添加图片或视频</EmptyTitle>
-            <EmptyDescription>支持图片和视频，最多 {limit} 个</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent className="max-w-none">
-            <Button type="button" variant="outline" size="sm" onClick={() => openPicker()}>
-              <ImagePlus aria-hidden="true" />
-              选择图片或视频
-            </Button>
-          </EmptyContent>
-        </Empty>
+        <ul aria-label="图片或视频空状态" className="m-0 grid list-none grid-cols-3 gap-2 p-0">
+          <li className="min-w-0">
+            <button
+              type="button"
+              aria-label="选择图片或视频"
+              onClick={() => openPicker()}
+              className="group flex w-full flex-col overflow-hidden rounded-[10px] border border-dashed bg-neutral-50/50 text-muted-foreground transition-colors outline-none hover:border-border hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              <span className="flex aspect-video w-full items-center justify-center">
+                <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-foreground/70 transition-colors group-hover:bg-background">
+                  <ImagePlus aria-hidden="true" className="size-4" />
+                </span>
+              </span>
+              <span className="flex h-8 w-full items-center border-t border-border px-2 text-left text-xs font-medium">
+                添加
+              </span>
+            </button>
+          </li>
+          {[0, 1].map((slot) => (
+            <li key={slot} aria-hidden="true" className="min-w-0">
+              <div className="flex w-full flex-col overflow-hidden rounded-[10px] border border-dashed border-border/60 bg-neutral-50/30 text-muted-foreground/35">
+                <span className="flex aspect-video w-full items-center justify-center">
+                  <ImageIcon className="size-5" />
+                </span>
+                <span className="flex h-8 w-full items-center border-t border-border/60 px-2">
+                  <span className="h-1.5 w-14 rounded-full bg-muted" />
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
       ) : mode === 'preview' ? (
         <Carousel
           opts={{ align: 'start', loop: items.length > 1 }}
@@ -545,7 +552,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
                         <ImagePlus aria-hidden="true" className="size-4" />
                       </span>
                     </span>
-                    <span className="flex h-8 w-full items-center px-2 text-left text-xs font-medium">
+                    <span className="flex h-8 w-full items-center border-t border-border px-2 text-left text-xs font-medium">
                       添加
                     </span>
                   </button>

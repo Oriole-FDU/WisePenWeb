@@ -132,7 +132,7 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-3 left-3 z-20 inline-flex size-6 items-center justify-center rounded-md bg-neutral-950/60 text-[11px] leading-none font-medium text-white"
+        className="pointer-events-none absolute top-3 left-3 z-20 inline-flex size-7 items-center justify-center rounded-md bg-neutral-950/60 text-xs leading-none font-medium text-white"
       >
         <span className="translate-x-px">{formatOrder(index)}</span>
       </span>
@@ -142,7 +142,7 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
             <AttachmentAction
               type="button"
               variant="outline"
-              className="size-6 rounded-md text-muted-foreground hover:text-foreground"
+              className="size-7 rounded-md text-muted-foreground hover:text-foreground [&_svg]:size-4"
               aria-label={`重试上传 ${item.name}`}
               onMouseDown={stopSortableActivation}
               onTouchStart={stopSortableActivation}
@@ -156,7 +156,7 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
             <AttachmentAction
               type="button"
               variant="outline"
-              className="size-6 rounded-md text-muted-foreground hover:text-foreground"
+              className="size-7 rounded-md text-muted-foreground hover:text-foreground [&_svg]:size-4"
               aria-label={`重新选择 ${item.name}`}
               onMouseDown={stopSortableActivation}
               onTouchStart={stopSortableActivation}
@@ -170,7 +170,7 @@ export const MediaAttachmentCard: React.FC<MediaAttachmentCardProps> = ({
             <AttachmentAction
               type="button"
               variant="ghost"
-              className="pointer-events-none size-6 rounded-md bg-neutral-950/60 text-destructive opacity-0 transition-opacity duration-150 group-hover/attachment:pointer-events-auto group-hover/attachment:opacity-100 hover:bg-neutral-950/75 hover:text-destructive focus-visible:pointer-events-auto focus-visible:opacity-100 motion-reduce:transition-none"
+              className="pointer-events-none size-7 rounded-md bg-neutral-950/60 text-destructive opacity-0 transition-opacity duration-150 group-hover/attachment:pointer-events-auto group-hover/attachment:opacity-100 hover:bg-neutral-950/75 hover:text-destructive focus-visible:pointer-events-auto focus-visible:opacity-100 motion-reduce:transition-none [&_svg]:size-4"
               aria-label={`删除 ${item.name}`}
               onMouseDown={stopSortableActivation}
               onTouchStart={stopSortableActivation}
