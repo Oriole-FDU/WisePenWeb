@@ -4,6 +4,7 @@ import type * as React from 'react';
 import { RichTextEditor } from '../rich-text-editor';
 
 interface EditorPreviewProps {
+  frame?: 'card' | 'plain';
   initialMarkdown?: string;
   narrow?: boolean;
   readOnly?: boolean;
@@ -34,6 +35,7 @@ const sampleMarkdown = [
 ].join('\n');
 
 const EditorPreview: React.FC<EditorPreviewProps> = ({
+  frame,
   initialMarkdown = '',
   narrow = false,
   readOnly = false,
@@ -41,6 +43,7 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
   return (
     <div className={`w-full ${narrow ? 'max-w-[22.5rem]' : 'max-w-3xl'}`}>
       <RichTextEditor
+        frame={frame}
         id="rich-text-story-editor"
         initialMarkdown={initialMarkdown}
         readOnly={readOnly}
@@ -50,29 +53,47 @@ const EditorPreview: React.FC<EditorPreviewProps> = ({
   );
 };
 
+interface StoryArgs {
+  frame?: 'card' | 'plain';
+  narrow?: boolean;
+  readOnly?: boolean;
+}
+
 const meta = {
   title: '共享组件/富文本编辑器',
   parameters: { layout: 'padded' },
-} satisfies Meta;
+  args: { frame: 'card', narrow: false, readOnly: false },
+  argTypes: {
+    frame: {
+      control: 'inline-radio',
+      options: ['card', 'plain'],
+    },
+    narrow: { control: 'boolean' },
+    readOnly: { control: 'boolean' },
+  },
+  render: (args: StoryArgs) => <EditorPreview initialMarkdown={sampleMarkdown} {...args} />,
+} satisfies Meta<StoryArgs>;
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<StoryArgs>;
 
-export const Playground: Story = {
-  render: () => <EditorPreview initialMarkdown={sampleMarkdown} />,
-};
+export const Playground: Story = {};
 
 export const Empty: Story = {
-  render: () => <EditorPreview />,
+  render: (args) => <EditorPreview {...args} />,
 };
 
 export const NarrowEdit: Story = {
-  render: () => <EditorPreview initialMarkdown={sampleMarkdown} narrow />,
+  args: { frame: 'plain', narrow: true },
 };
 
 export const NarrowReadOnly: Story = {
-  render: () => <EditorPreview initialMarkdown={sampleMarkdown} narrow readOnly />,
+  args: { frame: 'plain', narrow: true, readOnly: true },
 };
 
 export const ReadOnly: Story = {
-  render: () => <EditorPreview initialMarkdown={sampleMarkdown} readOnly />,
+  args: { frame: 'plain', readOnly: true },
+};
+
+export const Plain: Story = {
+  args: { frame: 'plain' },
 };
