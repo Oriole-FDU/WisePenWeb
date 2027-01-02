@@ -7,7 +7,7 @@ import { ForumColumn } from '../components/layout/forum-column';
 import { ForumPageHeading } from '../components/layout/forum-page-heading';
 import { FORUM_HOME_PATH, forumPostPath } from '../lib/forum-routes';
 import { getForumCommunityById } from '../state/forum-community';
-import { readForumFeedPosts } from '../state/forum-feed';
+import { getForumPostExcerpt, readForumFeedPosts } from '../state/forum-feed';
 import {
   clearRecentPostViews,
   formatViewedAt,
@@ -32,10 +32,7 @@ function readEntries(): RecentPostEntry[] {
 }
 
 function postSummary(entry: RecentPostEntry): string {
-  const { content } = entry.post;
-  if (content.kind === 'text') return content.excerpt;
-  if (content.kind === 'image') return `图片 · ${content.alt}`;
-  return `视频 · ${content.duration} · ${content.alt}`;
+  return getForumPostExcerpt(entry.post.contentMarkdown);
 }
 
 export const ForumHistoryPage: React.FC = () => {

@@ -1,0 +1,188 @@
+// 富文本编辑器只维护正文内容排版，不承载论坛页面布局。
+.editor {
+  :global(.tiptap) {
+    min-height: 200px;
+    padding: 16px;
+    color: var(--foreground);
+    font-size: 15px;
+    line-height: 1.65;
+    outline: none;
+  }
+
+  :global(.tiptap > :first-child) {
+    margin-top: 0;
+  }
+
+  :global(.tiptap > :last-child) {
+    margin-bottom: 0;
+  }
+
+  :global(.tiptap p) {
+    margin: 6px 0;
+  }
+
+  :global(.tiptap h1) {
+    margin: 24px 0 8px;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  :global(.tiptap h2) {
+    margin: 20px 0 6px;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  :global(.tiptap h3) {
+    margin: 16px 0 4px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  :global(.tiptap ul) {
+    margin: 6px 0;
+    padding-left: 1.5em;
+    list-style: disc;
+  }
+
+  :global(.tiptap ol) {
+    margin: 6px 0;
+    padding-left: 1.5em;
+    list-style: decimal;
+  }
+
+  :global(.tiptap li > p) {
+    margin: 0;
+  }
+
+  :global(.tiptap li + li) {
+    margin-top: 2px;
+  }
+
+  :global(.tiptap li > ul),
+  :global(.tiptap li > ol) {
+    margin: 2px 0;
+  }
+
+  :global(.tiptap blockquote) {
+    margin: 0.75em 0;
+    padding-left: 12px;
+    border-left: 3px solid var(--border);
+    color: var(--muted-foreground);
+  }
+
+  :global(.tiptap :not(pre) > code) {
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: var(--muted);
+    font-size: 0.9em;
+  }
+
+  :global(.tiptap a) {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  :global(.tiptap strong) {
+    font-weight: 600;
+  }
+
+  :global(.tiptap em) {
+    font-style: italic;
+  }
+
+  :global(.tiptap img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 12px 0;
+    border-radius: 8px;
+  }
+
+  :global(.tiptap hr) {
+    margin: 1em 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  :global(.tiptap p.is-editor-empty:first-child::before) {
+    float: left;
+    height: 0;
+    color: var(--muted-foreground);
+    content: attr(data-placeholder);
+    pointer-events: none;
+  }
+
+  :global(.tiptap[contenteditable='false'] p.is-editor-empty:first-child::before) {
+    content: none;
+  }
+}
+
+.withAppend {
+  :global(.tiptap) {
+    padding-bottom: 4px;
+  }
+}
+
+.readonly {
+  :global(.tiptap) {
+    min-height: 0;
+    padding: 0;
+  }
+}
+
+.previewLines {
+  :global(.tiptap) {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--rich-text-preview-lines);
+  }
+}
+
+.codeBlockEditor {
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: transparent;
+  caret-color: var(--foreground);
+  outline: none;
+
+  :global([data-node-view-content-react]) {
+    display: block;
+    width: 100%;
+    min-height: 100%;
+    color: transparent;
+    caret-color: var(--foreground);
+    outline: none;
+    white-space: inherit !important;
+  }
+}
+
+.modeSerif {
+  font-family: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.modeGroupStart {
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+}
+
+.modeGroupEnd {
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+
+.modeMono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}

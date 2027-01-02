@@ -10,12 +10,12 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from '@wisepen/base-components/components/native-select';
+import { RichTextEditor } from '@wisepen/rich-text';
 import { Check, FileText, Image as ImageIcon, Save, Send } from 'lucide-react';
 import * as React from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { PostAttachments } from '../components/content/post-attachments';
-import { PostEditor } from '../components/content/post-editor';
 import { ForumColumn } from '../components/layout/forum-column';
 import { ForumPageHeading } from '../components/layout/forum-page-heading';
 import { formatAttachmentType, formatFileSize } from '../lib/forum-attachments';
@@ -249,9 +249,11 @@ export const NewPostPage: React.FC = () => {
           </Field>
           <Field className="gap-2" data-invalid={Boolean(errors.body)}>
             <FieldLabel htmlFor="new-post-body">正文</FieldLabel>
-            <PostEditor
+            <RichTextEditor
+              id="new-post-body"
+              ariaLabel="帖子正文"
+              ariaDescribedBy={errors.body ? 'new-post-body-error' : undefined}
               initialMarkdown={initialDraft?.contentMarkdown ?? ''}
-              invalid={Boolean(errors.body)}
               onChange={(nextMarkdown) => {
                 setMarkdown(nextMarkdown);
                 setDraftSaved(false);
@@ -270,10 +272,10 @@ export const NewPostPage: React.FC = () => {
         </FieldGroup>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           {draftSaved && (
-            <span role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <output className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Check aria-hidden="true" className="size-3.5" />
               草稿已保存
-            </span>
+            </output>
           )}
           <div className="ml-auto flex items-center gap-2">
             <Button

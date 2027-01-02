@@ -65,9 +65,11 @@ function localPostPublishedAt(createdAt: string): string {
   return new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric' }).format(date);
 }
 
-function markdownExcerpt(markdown: string): string {
+export function getForumPostExcerpt(markdown: string): string {
   return (
     markdown
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/~~~[\s\S]*?~~~/g, ' ')
       .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
       .replace(/[#>*_`~-]/g, ' ')
@@ -94,10 +96,7 @@ export function readForumFeedPosts(): ForumPost[] {
     communityId: post.communityId,
     publishedAt: localPostPublishedAt(post.createdAt),
     title: post.title,
-    content: {
-      kind: 'text',
-      excerpt: markdownExcerpt(post.contentMarkdown),
-    },
+    contentMarkdown: post.contentMarkdown,
     stats: {
       likes: 0,
       comments: 0,

@@ -1,17 +1,8 @@
 import { Button } from '@wisepen/base-components/components/button';
 import { Toggle } from '@wisepen/base-components/components/toggle';
+import { RichTextEditor } from '@wisepen/rich-text';
 import { cn } from 'cn';
-import {
-  Bookmark,
-  Ellipsis,
-  Heart,
-  Image as ImageIcon,
-  LockKeyhole,
-  MessageCircle,
-  Pin,
-  Play,
-  Share2,
-} from 'lucide-react';
+import { Bookmark, Ellipsis, Heart, LockKeyhole, MessageCircle, Pin, Share2 } from 'lucide-react';
 import * as React from 'react';
 import { Link } from 'react-router';
 
@@ -19,12 +10,13 @@ import { type PublicProfile, UserAvatar } from '@/features/account';
 
 import { forumCommunityPath } from '../../lib/forum-routes';
 import { getForumCommunityById, useForumCommunities } from '../../state/forum-community';
-import type { ForumPost, ForumPostContent } from '../../types/forum-post';
+import type { ForumPost } from '../../types/forum-post';
 import { ForumCommunityAvatar } from '../community/forum-community-avatar';
 
 interface ForumPostItemProps {
   author?: PublicProfile;
   authorHref?: string;
+  contentMode?: 'preview' | 'full';
   defaultBookmarked?: boolean;
   href?: string;
   locked?: boolean;
@@ -36,75 +28,29 @@ interface ForumPostItemProps {
   onShare?: (postId: string) => void;
 }
 
-interface ImagePlaceholderProps {
-  alt: string;
-}
-
-interface VideoPlaceholderProps {
-  alt: string;
-  duration: string;
-}
-
 interface PostBodyProps {
-  content: ForumPostContent;
+  contentMarkdown: string;
+  postId: string;
+  previewLines?: number;
+  title: string;
 }
 
-const ImagePlaceholder: React.FC<ImagePlaceholderProps> = ({ alt }) => {
-  return (
-    <div
-      role="img"
-      aria-label={alt}
-      className="relative aspect-[16/9] overflow-hidden rounded-md border border-neutral-200 bg-neutral-100"
-    >
-      <div className="absolute inset-0 bg-linear-to-br from-neutral-100 via-neutral-50 to-white" />
-      <div className="absolute -top-16 -left-10 size-56 rounded-full bg-white/80 blur-3xl" />
-      <div className="absolute right-0 -bottom-20 size-64 rounded-full bg-neutral-200/60 blur-3xl" />
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center">
-        <div className="flex size-14 items-center justify-center rounded-2xl border border-neutral-200 bg-white/80 text-neutral-600 shadow-sm backdrop-blur-sm">
-          <ImageIcon aria-hidden="true" className="size-6" />
-        </div>
-        <span className="text-sm font-medium text-neutral-600">图片占位</span>
-        <span className="max-w-sm text-xs text-neutral-500">{alt}</span>
-      </div>
-    </div>
-  );
-};
-
-const VideoPlaceholder: React.FC<VideoPlaceholderProps> = ({ alt, duration }) => {
-  return (
-    <div
-      role="img"
-      aria-label={alt}
-      className="relative aspect-video overflow-hidden rounded-md bg-linear-to-br from-neutral-900 via-neutral-950 to-neutral-900 text-white"
-    >
-      <div className="absolute -top-8 -left-12 size-56 rounded-full bg-white/10 blur-3xl" />
-      <div className="absolute right-0 -bottom-16 size-64 rounded-full bg-white/5 blur-3xl" />
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-        <span className="flex size-14 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
-          <Play aria-hidden="true" className="ml-0.5 size-6 fill-current" />
-        </span>
-        <span className="text-sm font-medium text-white/90">视频占位</span>
-      </div>
-      <span className="absolute right-3 bottom-3 rounded-md bg-black/55 px-2 py-0.5 text-xs font-medium text-white tabular-nums">
-        {duration}
-      </span>
-    </div>
-  );
-};
-
-const PostBody: React.FC<PostBodyProps> = ({ content }) => {
-  if (content.kind === 'image') {
-    return <ImagePlaceholder alt={content.alt} />;
-  }
-  if (content.kind === 'video') {
-    return <VideoPlaceholder alt={content.alt} duration={content.duration} />;
-  }
-  return <p className="m-0 text-[15px] leading-7 text-foreground">{content.excerpt}</p>;
-};
+const PostBody: React.FC<PostBodyProps> = ({ contentMarkdown, postId, previewLines, title }) => (
+  <RichTextEditor
+    frame="plain"
+    id={`forum-post-content-${postId}`}
+    ariaLabel={`${title}正文`}
+    initialMarkdown={contentMarkdown}
+    previewLines={previewLines}
+    readOnly
+    onChange={() => undefined}
+  />
+);
 
 export const ForumPostItem: React.FC<ForumPostItemProps> = ({
   author,
   authorHref,
+  contentMode = 'preview',
   defaultBookmarked = false,
   href,
   locked = false,
@@ -129,10 +75,24 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
         id={titleId}
         className="mt-3 mb-0 text-lg leading-7 font-semibold tracking-tight text-foreground decoration-current decoration-1 underline-offset-[3px] group-hover/post-link:underline group-focus-visible/post-link:underline sm:text-xl sm:leading-8"
       >
-        {post.title}
+        {href ? (
+          <Link
+            to={href}
+            className="group/post-link rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
+          >
+            {post.title}
+          </Link>
+        ) : (
+          post.title
+        )}
       </h2>
       <div className="mt-2.5">
-        <PostBody content={post.content} />
+        <PostBody
+          contentMarkdown={post.contentMarkdown}
+          postId={post.id}
+          previewLines={contentMode === 'full' ? undefined : 3}
+          title={post.title}
+        />
       </div>
     </>
   );
@@ -190,16 +150,7 @@ export const ForumPostItem: React.FC<ForumPostItemProps> = ({
           </span>
           <time className="shrink-0 text-xs text-muted-foreground">{post.publishedAt}</time>
         </header>
-        {href ? (
-          <Link
-            to={href}
-            className="group/post-link block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
-          >
-            {postContent}
-          </Link>
-        ) : (
-          postContent
-        )}
+        {postContent}
         <footer className="mt-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-0.5">
             <Toggle

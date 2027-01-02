@@ -82,6 +82,7 @@ export const ForumPostDetailPage: React.FC = () => {
           post={post}
           author={author}
           authorHref={author ? userProfilePath(author.username) : undefined}
+          contentMode="full"
           pinned={moderation.pinned}
           locked={moderation.locked}
         />
