@@ -392,7 +392,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
                 render={
                   <button
                     type="button"
-                    aria-label="拖拽图片以排序"
+                    aria-label="拖拽图片或视频以排序"
                     className="inline-flex size-5 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                   />
                 }
@@ -400,7 +400,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({
                 <Info aria-hidden="true" className="size-3.5" />
               </TooltipTrigger>
               <TooltipContent side="top" sideOffset={4}>
-                拖拽图片以排序
+                拖拽图片或视频以排序
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
