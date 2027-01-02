@@ -254,7 +254,6 @@ export const NewPostPage: React.FC = () => {
               ariaLabel="帖子正文"
               ariaDescribedBy={errors.body ? 'new-post-body-error' : undefined}
               initialMarkdown={initialDraft?.contentMarkdown ?? ''}
-              invalid={Boolean(errors.body)}
               onChange={(nextMarkdown) => {
                 setMarkdown(nextMarkdown);
                 setDraftSaved(false);

@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@tiptap/core": "3.35.3",
+    "@tiptap/extension-code-block": "3.35.3",
     "@tiptap/extension-image": "3.35.3",
     "@tiptap/extensions": "3.35.3",
     "@tiptap/markdown": "3.35.3",
@@ -25,6 +26,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@storybook/react": "10.6.10",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "react": "^19.3.1",
